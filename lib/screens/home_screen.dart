@@ -172,20 +172,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 s.homeHeadline,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: DuoTrapColors.ink,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  height: 1.25,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                s.homeSub,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
                   color: DuoTrapColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const Spacer(),

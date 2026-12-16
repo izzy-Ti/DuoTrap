@@ -17,6 +17,7 @@ class DuoTrapHostServer {
     DuoTrapEngine? engine,
     String? pin,
     this.port = GameConstants.defaultPort,
+    this.allowRemoteHostControls = false,
   }) : engine = engine ?? DuoTrapEngine(),
        pin = pin ?? _generatePin();
 
@@ -24,6 +25,7 @@ class DuoTrapHostServer {
   final DuoTrapEngine engine;
   final String pin;
   final int port;
+  final bool allowRemoteHostControls;
 
   HttpServer? _server;
   Timer? _tickTimer;
@@ -202,7 +204,7 @@ class DuoTrapHostServer {
             choice: choice,
           );
           if (err == null && engine.allPlayersSubmittedAction) {
-            engine.fastForwardTimerTo(3);
+            engine.fastForwardTimerTo(1);
           }
         }
         break;
@@ -225,7 +227,7 @@ class DuoTrapHostServer {
           targetTeamId: raw['targetTeamId'] as String? ?? '',
         );
         if (err == null && engine.allPlayersSubmittedVote) {
-          engine.fastForwardTimerTo(3);
+          engine.fastForwardTimerTo(1);
         }
         break;
       case WsMessageTypes.finalBetrayal:
@@ -235,8 +237,23 @@ class DuoTrapHostServer {
         } else {
           err = engine.submitBetrayal(playerId: playerId, choice: choice);
           if (err == null && engine.allPlayersSubmittedBetrayal) {
-            engine.fastForwardTimerTo(3);
+            engine.fastForwardTimerTo(1);
           }
+        }
+        break;
+      case WsMessageTypes.cancelMatch:
+        if (playerId == hostPlayerId || allowRemoteHostControls) {
+          engine.cancelToLobby();
+        } else {
+          err = 'Only the Host can cancel the match.';
+        }
+        break;
+      case WsMessageTypes.rematchRequest:
+        if (playerId == hostPlayerId || allowRemoteHostControls) {
+          final shuffle = raw['shufflePartners'] as bool? ?? false;
+          err = engine.rematch(shufflePartners: shuffle);
+        } else {
+          err = 'Only the Host can restart the match.';
         }
         break;
       default:
@@ -267,6 +284,11 @@ class DuoTrapHostServer {
       broadcastScopedStates();
     }
     return err;
+  }
+
+  void hostCancelMatch() {
+    engine.cancelToLobby();
+    broadcastScopedStates();
   }
 
   void _emitDispatchAndSync(EngineDispatch dispatch) {

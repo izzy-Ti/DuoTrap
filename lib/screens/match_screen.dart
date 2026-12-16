@@ -22,6 +22,58 @@ class MatchScreen extends StatelessWidget {
   final AppLanguage language;
   final VoidCallback onToggleLanguage;
 
+  Future<void> _confirmCancelOrLeave(BuildContext context, AppStrings s) async {
+    final hostIsBot = state.players.any(
+      (p) => p.isHost && p.playerId.startsWith('bot_'),
+    );
+    final canCancelForAll = session.isHostMode || hostIsBot;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          canCancelForAll ? s.cancelGame : s.leaveGame,
+          style: const TextStyle(
+            color: DuoTrapColors.ink,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          canCancelForAll ? s.cancelMatchConfirm : s.leaveMatchConfirm,
+          style: const TextStyle(
+            color: DuoTrapColors.muted,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(s.no),
+          ),
+          if (canCancelForAll)
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                session.hostCancelMatch();
+              },
+              child: Text(s.cancelGame),
+            ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              session.leaveSession();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: DuoTrapColors.coral,
+              minimumSize: const Size(100, 42),
+            ),
+            child: Text(s.leaveGame),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(language);
@@ -42,6 +94,7 @@ class MatchScreen extends StatelessWidget {
             state: state,
             strings: s,
             onToggleLanguage: onToggleLanguage,
+            onCancelOrLeave: () => _confirmCancelOrLeave(context, s),
           ),
           if (state.privateNotice != null && state.privateNotice!.isNotEmpty)
             Padding(
@@ -121,46 +174,39 @@ class _SecretDealBriefingView extends StatelessWidget {
       return SoftGameCard(
         color: DuoTrapColors.primarySoft,
         borderColor: DuoTrapColors.primary.withValues(alpha: 0.25),
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: DuoTrapColors.primary,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(
-                    Icons.auto_awesome_rounded,
-                    color: DuoTrapColors.card,
-                    size: 20,
-                  ),
+                const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: DuoTrapColors.primary,
+                  size: 22,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Text(
                   strings.secretDealTitle,
                   style: const TextStyle(
                     color: DuoTrapColors.primary,
                     fontWeight: FontWeight.w900,
-                    fontSize: 21,
+                    fontSize: 20,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             Text(
               strings.secretDealText(deal),
               style: const TextStyle(
                 color: DuoTrapColors.ink,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
-                height: 1.4,
+                height: 1.35,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Text(
               strings.secretDealSharedNote(state.partner?.name ?? 'partner'),
               style: const TextStyle(
@@ -178,26 +224,12 @@ class _SecretDealBriefingView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
       child: Column(
         children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: const BoxDecoration(
-              color: DuoTrapColors.primarySoft,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.hourglass_top_rounded,
-              size: 30,
-              color: DuoTrapColors.primary,
-            ),
-          ),
-          const SizedBox(height: 14),
           Text(
             strings.roundBriefingTitle(state.round),
             style: const TextStyle(
               color: DuoTrapColors.ink,
               fontWeight: FontWeight.w800,
-              fontSize: 22,
+              fontSize: 24,
             ),
           ),
           const SizedBox(height: 8),
@@ -206,9 +238,8 @@ class _SecretDealBriefingView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: DuoTrapColors.muted,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
               fontSize: 14,
-              height: 1.4,
             ),
           ),
         ],
@@ -246,26 +277,13 @@ class _ActionPhaseView extends StatelessWidget {
             color: DuoTrapColors.primarySoft,
             padding: const EdgeInsets.all(14),
             radius: 18,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 18,
-                  color: DuoTrapColors.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    s.secretDealText(deal),
-                    style: const TextStyle(
-                      color: DuoTrapColors.ink,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ],
+            child: Text(
+              s.secretDealText(deal),
+              style: const TextStyle(
+                color: DuoTrapColors.ink,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -275,25 +293,16 @@ class _ActionPhaseView extends StatelessWidget {
             if (state.myTeam != null)
               TeamEmblemChip(team: state.myTeam!, strings: s, compact: true),
             const Spacer(),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
+            Text(
+              state.partnerLocked
+                  ? s.partnerReady(partnerName)
+                  : s.partnerPicking(partnerName),
+              style: TextStyle(
                 color: state.partnerLocked
-                    ? DuoTrapColors.primarySoft
-                    : DuoTrapColors.card,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                state.partnerLocked
-                    ? s.partnerReady(partnerName)
-                    : s.partnerPicking(partnerName),
-                style: TextStyle(
-                  color: state.partnerLocked
-                      ? DuoTrapColors.primary
-                      : DuoTrapColors.muted,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
+                    ? DuoTrapColors.primary
+                    : DuoTrapColors.muted,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
               ),
             ),
           ],
@@ -303,8 +312,8 @@ class _ActionPhaseView extends StatelessWidget {
           s.actionInstruction(partnerName),
           style: const TextStyle(
             color: DuoTrapColors.ink,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 14),
@@ -315,7 +324,6 @@ class _ActionPhaseView extends StatelessWidget {
             GameConstants.helpBatteryDelta * multiplier,
             GameConstants.helpPointsPerPlayer * multiplier,
           ),
-          description: s.helpDesc,
           icon: Icons.bolt_rounded,
           accent: DuoTrapColors.primary,
           softAccent: DuoTrapColors.primarySoft,
@@ -330,35 +338,12 @@ class _ActionPhaseView extends StatelessWidget {
             GameConstants.stealBatteryDelta * multiplier,
             GameConstants.stealPointsPerPlayer * multiplier,
           ),
-          description: s.stealDesc,
           icon: Icons.flash_off_rounded,
           accent: DuoTrapColors.coral,
           softAccent: DuoTrapColors.coralSoft,
           selected: choice == ActionChoice.steal,
           onTap: () => session.submitAction(ActionChoice.steal),
         ),
-        if (choice != null) ...[
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: DuoTrapColors.card,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              s.lockedConfirmation(
-                choice == ActionChoice.help ? s.helpTitle : s.stealTitle,
-                partnerName,
-              ),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: DuoTrapColors.primary,
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -369,7 +354,6 @@ class _ActionChoiceCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.rewardText,
-    required this.description,
     required this.icon,
     required this.accent,
     required this.softAccent,
@@ -379,7 +363,6 @@ class _ActionChoiceCard extends StatelessWidget {
 
   final String title;
   final String rewardText;
-  final String description;
   final IconData icon;
   final Color accent;
   final Color softAccent;
@@ -408,12 +391,12 @@ class _ActionChoiceCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(22),
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
             child: Row(
               children: [
                 Container(
-                  width: 52,
-                  height: 52,
+                  width: 50,
+                  height: 50,
                   decoration: BoxDecoration(
                     color: selected
                         ? Colors.white.withValues(alpha: 0.22)
@@ -438,7 +421,7 @@ class _ActionChoiceCard extends StatelessWidget {
                               ? DuoTrapColors.card
                               : DuoTrapColors.ink,
                           fontWeight: FontWeight.w800,
-                          fontSize: 18,
+                          fontSize: 19,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -450,17 +433,6 @@ class _ActionChoiceCard extends StatelessWidget {
                               : accent,
                           fontWeight: FontWeight.w800,
                           fontSize: 13,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        description,
-                        style: TextStyle(
-                          color: selected
-                              ? DuoTrapColors.card.withValues(alpha: 0.85)
-                              : DuoTrapColors.muted,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 12,
                         ),
                       ),
                     ],
@@ -558,8 +530,8 @@ class _RoundSummaryView extends StatelessWidget {
               : DuoTrapColors.primarySoft,
           child: Text(
             result.bunkerShutDown
-                ? s.bunkerShutdownAlert
-                : s.batteryUpdateLine(
+                ? s.hpZeroAlert
+                : s.hpUpdateLine(
                     GameConstants.baselineRoundDrain,
                     result.previousBattery,
                     result.newBattery,
@@ -662,7 +634,7 @@ class _TrialVoteView extends StatelessWidget {
             fontSize: 22,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           s.trialSub,
           textAlign: TextAlign.center,
@@ -843,10 +815,10 @@ class _BetrayalPhaseView extends StatelessWidget {
           style: const TextStyle(
             color: DuoTrapColors.ink,
             fontWeight: FontWeight.w800,
-            fontSize: 24,
+            fontSize: 22,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           s.finalChoiceSub(partnerName),
           textAlign: TextAlign.center,
@@ -861,7 +833,6 @@ class _BetrayalPhaseView extends StatelessWidget {
           key: const Key('betrayal_loyal_button'),
           title: s.stayLoyalTitle,
           rewardText: s.stayLoyalReward,
-          description: s.stayLoyalDesc,
           icon: Icons.handshake_rounded,
           accent: DuoTrapColors.primary,
           softAccent: DuoTrapColors.primarySoft,
@@ -873,7 +844,6 @@ class _BetrayalPhaseView extends StatelessWidget {
           key: const Key('betrayal_betray_button'),
           title: s.betrayTitle,
           rewardText: s.betrayReward(partnerName),
-          description: s.betrayDesc,
           icon: Icons.gavel_rounded,
           accent: DuoTrapColors.coral,
           softAccent: DuoTrapColors.coralSoft,

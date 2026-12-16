@@ -36,6 +36,7 @@ Future<void> main(List<String> args) async {
     hostPlayerId: 'bot_0',
     pin: pin,
     port: port,
+    allowRemoteHostControls: true,
   );
   final boundPort = await server.start();
   final ips = await HotspotIpService.detectCandidateIps();
@@ -113,7 +114,6 @@ class _BotSwarm {
   final List<_BotClient> _bots = [];
 
   Timer? _autoStartTimer;
-  Timer? _autoRematchTimer;
   int _lastKnownHumanCount = 0;
 
   Future<void> start() async {
@@ -174,9 +174,6 @@ class _BotSwarm {
     }
 
     if (state.phase == GamePhase.lobby) {
-      _autoRematchTimer?.cancel();
-      _autoRematchTimer = null;
-
       final canStart =
           state.teams.length >= GameConstants.minTeamsToStart &&
           state.players.every((p) => p.teamId != null) &&
@@ -202,29 +199,18 @@ class _BotSwarm {
     } else if (state.phase == GamePhase.gameOver) {
       _autoStartTimer?.cancel();
       _autoStartTimer = null;
-      if (_autoRematchTimer == null) {
-        final summary = state.gameOverSummary;
-        stdout.writeln(
-          '[GAME OVER] Winner: ${summary?.winnerFaction} — ${summary?.winReason}',
-        );
-        stdout.writeln('[HOST] Auto-rematching in 25s (type "rematch" or "shuffle" anytime)...');
-        _autoRematchTimer = Timer(const Duration(seconds: 25), () {
-          _autoRematchTimer = null;
-          server.hostRematch(shufflePartners: false);
-          stdout.writeln('[HOST] Rematch started!');
-        });
-      }
+      final summary = state.gameOverSummary;
+      stdout.writeln(
+        '[GAME OVER] Winner: ${summary?.winnerFaction} — waiting for player to choose Play Again or Leave Game.',
+      );
     } else {
       _autoStartTimer?.cancel();
       _autoStartTimer = null;
-      _autoRematchTimer?.cancel();
-      _autoRematchTimer = null;
     }
   }
 
   Future<void> dispose() async {
     _autoStartTimer?.cancel();
-    _autoRematchTimer?.cancel();
     for (final bot in _bots) {
       await bot.close();
     }
@@ -316,6 +302,10 @@ class _BotClient {
       _handlePartnerLobby(state);
     }
 
+    if (isPartnerBot) {
+      _syncBotKodaWithHuman(state);
+    }
+
     final phaseKey = '${state.matchId}:${state.phase.wireValue}:${state.round}';
     if (phaseKey != _lastPhaseKey) {
       _lastPhaseKey = phaseKey;
@@ -323,6 +313,41 @@ class _BotClient {
       _actionTimer?.cancel();
       _fallbackTimer?.cancel();
       _schedulePhaseBehavior(state);
+    }
+  }
+
+  void _syncBotKodaWithHuman(ClientGameState state) {
+    if (!state.partnerLocked) return;
+
+    if (state.phase == GamePhase.action && state.myActionChoice == null) {
+      final choice = _requestedByPartner ??
+          (state.role == PlayerRole.imposter
+              ? ActionChoice.steal
+              : ActionChoice.help);
+      send(
+        WsOutboundBuilders.submitAction(
+          round: state.round,
+          choice: choice,
+        ),
+      );
+    } else if (state.phase == GamePhase.trial && state.myVoteTeamId == null) {
+      final candidates = state.teams
+          .where((t) => t.teamId != state.myTeamId)
+          .toList();
+      if (candidates.isNotEmpty) {
+        send(
+          WsOutboundBuilders.submitVote(
+            candidates[random.nextInt(candidates.length)].teamId,
+          ),
+        );
+      }
+    } else if (state.phase == GamePhase.betrayal &&
+        state.myBetrayalChoice == null) {
+      send(
+        WsOutboundBuilders.finalBetrayal(
+          random.nextBool() ? BetrayalChoice.loyal : BetrayalChoice.betray,
+        ),
+      );
     }
   }
 
@@ -374,23 +399,8 @@ class _BotClient {
             send(WsOutboundBuilders.partnerChat('Press HELP 🟢'));
           }
         });
-        _fallbackTimer = Timer(const Duration(seconds: 20), () {
-          final current = _state;
-          if (current == null || current.phase != GamePhase.action) return;
-          if (current.myActionChoice != null) return;
-          final fallback = _requestedByPartner ??
-              (current.role == PlayerRole.imposter
-                  ? ActionChoice.steal
-                  : ActionChoice.help);
-          send(
-            WsOutboundBuilders.submitAction(
-              round: current.round,
-              choice: fallback,
-            ),
-          );
-        });
       } else {
-        final delay = 10 + random.nextInt(8);
+        final delay = 3 + random.nextInt(3);
         _actionTimer = Timer(Duration(seconds: delay), () {
           final current = _state;
           if (current == null || current.phase != GamePhase.action) return;
@@ -411,8 +421,8 @@ class _BotClient {
           );
         });
       }
-    } else if (state.phase == GamePhase.trial) {
-      final delay = 18 + random.nextInt(12);
+    } else if (state.phase == GamePhase.trial && !isPartnerBot) {
+      final delay = 4 + random.nextInt(4);
       _actionTimer = Timer(Duration(seconds: delay), () {
         final current = _state;
         if (current == null || current.phase != GamePhase.trial) return;
@@ -423,8 +433,8 @@ class _BotClient {
         final pick = candidates[random.nextInt(candidates.length)];
         send(WsOutboundBuilders.submitVote(pick.teamId));
       });
-    } else if (state.phase == GamePhase.betrayal) {
-      final delay = 8 + random.nextInt(6);
+    } else if (state.phase == GamePhase.betrayal && !isPartnerBot) {
+      final delay = 3 + random.nextInt(3);
       _actionTimer = Timer(Duration(seconds: delay), () {
         final current = _state;
         if (current == null || current.phase != GamePhase.betrayal) return;

@@ -207,14 +207,14 @@ void main() {
     expect(DuoTrapColors.card, const Color(0xFFFFFFFF));
     expect(DuoTrapColors.primary, const Color(0xFF2B59FF));
     expect(DuoTrapColors.coral, const Color(0xFFE8544E));
-    expect(GameConstants.actionSeconds, 35);
-    expect(GameConstants.trialSeconds, 60);
-    expect(GameConstants.betrayalSeconds, 25);
+    expect(GameConstants.actionSeconds, 180);
+    expect(GameConstants.trialSeconds, 240);
+    expect(GameConstants.betrayalSeconds, 120);
 
     final am = const AppStrings(AppLanguage.am);
-    expect(am.avatarLabel('cat'), 'Dmet');
-    expect(am.hostGame, 'Chewata Kifet');
-    expect(am.joinGame, 'Chewata Giba');
+    expect(am.avatarLabel('cat'), 'ድመት');
+    expect(am.hostGame, 'ጨዋታ ክፈት');
+    expect(am.joinGame, 'ጨዋታ ግባ');
 
     final qr = JoinEndpoint.tryParseQr('ws://192.168.43.1:8080?pin=4829');
     expect(qr, isNotNull);
@@ -256,8 +256,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('language_toggle_pill')));
     await tester.pump();
-    expect(find.text('Chewata Kifet'), findsOneWidget);
-    expect(find.text('Chewata Giba'), findsOneWidget);
+    expect(find.text('ጨዋታ ክፈት'), findsOneWidget);
+    expect(find.text('ጨዋታ ግባ'), findsOneWidget);
   });
 
   testWidgets('Lobby, Action Phase chat preview & pills, Round 5 Betrayal, and GameOver render cleanly', (tester) async {
@@ -275,7 +275,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Paired Teams (3/3+)'), findsOneWidget);
+    expect(find.text('Teams (3/3+)'), findsOneWidget);
     expect(find.text('Team Blue'), findsWidgets);
 
     // Action phase with unread preview and quick-reply pills
@@ -300,13 +300,14 @@ void main() {
       ),
     );
     expect(find.byType(BunkerReactorMeter), findsOneWidget);
-    expect(find.text('Help Bunker'), findsOneWidget);
-    expect(find.text('Steal Power'), findsOneWidget);
+    expect(find.byKey(const Key('match_cancel_button')), findsOneWidget);
+    expect(find.text('Heal HP'), findsOneWidget);
+    expect(find.text('Steal HP'), findsOneWidget);
     expect(find.text('Sam: Press HELP 🟢'), findsOneWidget);
 
     await tester.tap(find.text('Sam: Press HELP 🟢'));
     await tester.pump();
-    expect(find.text('Chat with Sam'), findsOneWidget);
+    expect(find.text('Chat (Sam)'), findsOneWidget);
     for (final pill in GameConstants.quickReplies) {
       expect(find.text(pill), findsWidgets);
     }
@@ -327,9 +328,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Partner Chat Locked (Final Round)'), findsOneWidget);
+    expect(find.text('Chat Locked'), findsOneWidget);
     expect(find.text('Stay Loyal'), findsOneWidget);
-    expect(find.text('Betray Partner'), findsOneWidget);
+    expect(find.text('Betray'), findsOneWidget);
 
     // GameOver screen renders leaderboard & MVP in Amharic mode too
     await tester.pumpWidget(
@@ -343,10 +344,11 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Elif'));
+    await tester.tap(find.text('እለፍ'));
     await tester.pump();
-    expect(find.text('Tiru Sewoch Ashenefu!'), findsOneWidget);
-    expect(find.text('Ye Ashenafiwoch Zerzir'), findsOneWidget);
-    expect(find.text('70 netib'), findsOneWidget);
+    expect(find.text('ጥሩ ሰዎች አሸነፉ!'), findsOneWidget);
+    expect(find.text('ደረጃ'), findsOneWidget);
+    expect(find.text('70 ነጥብ'), findsOneWidget);
+    expect(find.byKey(const Key('gameover_leave_button')), findsOneWidget);
   });
 }

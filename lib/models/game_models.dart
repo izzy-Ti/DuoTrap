@@ -90,12 +90,12 @@ class GameConstants {
   static const int stealBatteryDelta = -10;
   static const int stealPointsPerPlayer = 35;
 
-  static const int secretDealSeconds = 12;
-  static const int actionSeconds = 35;
+  static const int secretDealSeconds = 15;
+  static const int actionSeconds = 180;
   static const int roundSummarySeconds = 12;
-  static const int trialSeconds = 60;
-  static const int trialResultSeconds = 10;
-  static const int betrayalSeconds = 25;
+  static const int trialSeconds = 240;
+  static const int trialResultSeconds = 12;
+  static const int betrayalSeconds = 120;
 
   static const int caughtImposterPenalty = 50;
   static const int votedInnocentPenalty = 30;

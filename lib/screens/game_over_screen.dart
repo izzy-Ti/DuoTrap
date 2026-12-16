@@ -96,6 +96,10 @@ class _GameOverScreenState extends State<GameOverScreen> {
     if (summary == null) return const SizedBox.shrink();
 
     final impostersWon = summary.winnerFaction == 'IMPOSTERS';
+    final hostIsBot = widget.state.players.any(
+      (p) => p.isHost && p.playerId.startsWith('bot_'),
+    );
+    final canRestart = widget.session.isHostMode || hostIsBot;
 
     return Scaffold(
       backgroundColor: DuoTrapColors.canvas,
@@ -117,10 +121,12 @@ class _GameOverScreenState extends State<GameOverScreen> {
             ),
         ],
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-          children: [
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+              children: [
             SoftGameCard(
               color: impostersWon
                   ? DuoTrapColors.coralSoft
@@ -328,35 +334,71 @@ class _GameOverScreenState extends State<GameOverScreen> {
                   ),
                 );
               }),
-              const SizedBox(height: 16),
-              if (widget.session.isHostMode) ...[
-                PlayfulButton(
-                  key: const Key('rematch_keep_teams_button'),
-                  label: s.playAgainKeep,
-                  primary: true,
-                  onPressed: () =>
-                      widget.session.hostRematch(shufflePartners: false),
-                ),
-                const SizedBox(height: 10),
-                PlayfulButton(
-                  key: const Key('rematch_shuffle_button'),
-                  label: s.shufflePartners,
-                  primary: false,
-                  onPressed: () =>
-                      widget.session.hostRematch(shufflePartners: true),
-                ),
-              ] else
-                Text(
-                  s.waitingHostRematch,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: DuoTrapColors.muted,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
             ],
           ],
-        ),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+            decoration: const BoxDecoration(
+              color: DuoTrapColors.card,
+              boxShadow: [
+                BoxShadow(
+                  color: DuoTrapColors.shadow,
+                  blurRadius: 16,
+                  offset: Offset(0, -4),
+                ),
+              ],
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (canRestart) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: PlayfulButton(
+                            key: const Key('gameover_leave_button'),
+                            label: s.leaveGame,
+                            primary: false,
+                            onPressed: () => widget.session.leaveSession(),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: PlayfulButton(
+                            key: const Key('rematch_keep_teams_button'),
+                            label: s.playAgainKeep,
+                            primary: true,
+                            onPressed: () => widget.session.hostRematch(
+                              shufflePartners: false,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    TextButton(
+                      key: const Key('rematch_shuffle_button'),
+                      onPressed: () =>
+                          widget.session.hostRematch(shufflePartners: true),
+                      child: Text(s.shufflePartners),
+                    ),
+                  ] else
+                    PlayfulButton(
+                      key: const Key('gameover_leave_button'),
+                      label: s.leaveGame,
+                      primary: false,
+                      onPressed: () => widget.session.leaveSession(),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
