@@ -504,6 +504,14 @@ class DuoTrapEngine {
     }
   }
 
+  /// Cancels an active match and returns all paired players/teams to lobby.
+  void cancelToLobby() {
+    _resetMatchStatsForStart();
+    _phase = GamePhase.lobby;
+    _round = 0;
+    _timer = 0;
+  }
+
   /// Decrements timer by 1 second and advances phase when timer hits 0.
   /// Returns any discrete protocol events generated on phase transitions.
   EngineDispatch tickSecond() {

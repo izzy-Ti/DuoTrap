@@ -300,18 +300,28 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
   }
 }
 
-/// Compact, clean white top HUD leaving generous room for gameplay.
+/// Compact, clean white top HUD with HP bar, role badge, timer, language
+/// toggle, and cancel/leave control.
 class TopBunkerHud extends StatelessWidget {
   const TopBunkerHud({
     super.key,
     required this.state,
     required this.strings,
     required this.onToggleLanguage,
+    required this.onCancelOrLeave,
   });
 
   final ClientGameState state;
   final AppStrings strings;
   final VoidCallback onToggleLanguage;
+  final VoidCallback onCancelOrLeave;
+
+  String _formatTimer(int seconds) {
+    if (seconds < 60) return '${seconds}s';
+    final m = seconds ~/ 60;
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -332,12 +342,28 @@ class TopBunkerHud extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          padding: const EdgeInsets.fromLTRB(12, 8, 14, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
+                  IconButton(
+                    key: const Key('match_cancel_button'),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 20,
+                      color: DuoTrapColors.muted,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
+                    tooltip: strings.cancelGame,
+                    onPressed: onCancelOrLeave,
+                  ),
+                  const SizedBox(width: 4),
                   Text(
                     strings.roundHeader(
                       state.round,
@@ -349,7 +375,7 @@ class TopBunkerHud extends StatelessWidget {
                       fontSize: 15,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       strings.phaseLabel(state.phase),
@@ -366,7 +392,7 @@ class TopBunkerHud extends StatelessWidget {
                     language: strings.lang,
                     onToggle: onToggleLanguage,
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   IconButton(
                     icon: const Icon(
                       Icons.help_outline_rounded,
@@ -375,8 +401,8 @@ class TopBunkerHud extends StatelessWidget {
                     ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(
-                      minWidth: 32,
-                      minHeight: 32,
+                      minWidth: 30,
+                      minHeight: 30,
                     ),
                     onPressed: () => showHowToPlayDialog(context, strings),
                   ),
@@ -393,7 +419,7 @@ class TopBunkerHud extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      '${state.timer}s',
+                      _formatTimer(state.timer),
                       style: TextStyle(
                         color: urgent
                             ? DuoTrapColors.card
@@ -405,12 +431,12 @@ class TopBunkerHud extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               BunkerReactorMeter(
                 battery: state.battery,
-                label: strings.bunkerPowerLabel,
+                label: strings.hpLabel,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Container(

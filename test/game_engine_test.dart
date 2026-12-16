@@ -389,6 +389,13 @@ void main() {
       expect(engine.rematch(shufflePartners: true), isNull);
       expect(engine.teamIds.length, 3);
       expect(engine.phase, GamePhase.action);
+
+      // Cancel mid-match returns all teams to lobby with reset state
+      engine.cancelToLobby();
+      expect(engine.phase, GamePhase.lobby);
+      expect(engine.round, 0);
+      expect(engine.battery, 100);
+      expect(engine.teamIds.length, 3);
     });
 
     test('voting an innocent team deducts -30 pts and awards Imposters +40 pts', () {

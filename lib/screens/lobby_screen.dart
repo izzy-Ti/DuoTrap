@@ -228,43 +228,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 if (widget.session.isHostMode &&
                     widget.session.hostQrPayload != null)
                   _HostQrCard(session: widget.session, strings: s),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 11,
-                  ),
-                  decoration: BoxDecoration(
-                    color: myTeam == null
-                        ? DuoTrapColors.primarySoft
-                        : DuoTrapColors.card,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        myTeam == null
-                            ? Icons.group_add_rounded
-                            : Icons.check_circle_rounded,
-                        size: 18,
-                        color: DuoTrapColors.primary,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          myTeam == null
-                              ? s.lobbyStepUnpaired
-                              : s.lobbyStepPaired,
-                          style: const TextStyle(
-                            color: DuoTrapColors.ink,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 if (me != null) ...[
                   const SizedBox(height: 10),
                   _MyProfileCard(

@@ -363,13 +363,25 @@ class DuoTrapSessionController extends ChangeNotifier {
 
   String? hostRematch({required bool shufflePartners}) {
     final server = _hostServer;
-    if (!_isHostMode || server == null) return 'Only the Host can rematch.';
-    final err = server.hostRematch(shufflePartners: shufflePartners);
-    if (err != null) {
-      _lastError = err;
-      notifyListeners();
+    if (_isHostMode && server != null) {
+      final err = server.hostRematch(shufflePartners: shufflePartners);
+      if (err != null) {
+        _lastError = err;
+        notifyListeners();
+      }
+      return err;
     }
-    return err;
+    _send(WsOutboundBuilders.rematchRequest(shufflePartners: shufflePartners));
+    return null;
+  }
+
+  void hostCancelMatch() {
+    final server = _hostServer;
+    if (_isHostMode && server != null) {
+      server.hostCancelMatch();
+      return;
+    }
+    _send(WsOutboundBuilders.cancelMatch());
   }
 
   Future<void> leaveSession() async {

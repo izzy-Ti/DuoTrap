@@ -318,16 +318,7 @@ class _JoinScreenState extends State<JoinScreen> {
                         fontSize: 16,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      s.connectHotspotSub,
-                      style: const TextStyle(
-                        color: DuoTrapColors.muted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     TextField(
                       key: const Key('join_host_ip_field'),
                       controller: _hostIpController,

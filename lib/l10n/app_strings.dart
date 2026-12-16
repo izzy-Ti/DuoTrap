@@ -2,16 +2,15 @@ import 'package:duotrap/models/game_models.dart';
 
 enum AppLanguage {
   en('EN', 'English'),
-  am('AM', 'Amharigna');
+  am('አማ', 'አማርኛ');
 
   const AppLanguage(this.shortCode, this.displayName);
   final String shortCode;
   final String displayName;
 }
 
-/// Complete English (`en`) and Romanized Amharic (`am`, Amharic written in
-/// English letters, e.g., `wsha`, `dmet`) translations for every UI label,
-/// dynamic game event, secret deal, verdict, and title.
+/// Complete English (`en`) and native Amharic (`am`, Ethiopic script)
+/// localization with concise copy and universal `HP` terminology.
 class AppStrings {
   const AppStrings(this.lang);
 
@@ -21,148 +20,125 @@ class AppStrings {
 
   String get appTitle => 'DuoTrap';
 
-  // Common / Language
-  String get langToggleLabel => isAm ? 'EN' : 'AM';
-  String get cancel => isAm ? 'Tew' : 'Cancel';
-  String get save => isAm ? 'Asqemit' : 'Save';
-  String get close => isAm ? 'Ziga' : 'Close';
-  String get skip => isAm ? 'Elif' : 'Skip';
-  String get yes => isAm ? 'Awo' : 'Yes';
-  String get no => isAm ? 'Ayi' : 'No';
-  String get accept => isAm ? 'Tekebel' : 'Accept';
-  String get reconnecting => isAm
-      ? 'Ginegnunet teqwartowal — wede Host eyetegenagne new...'
-      : 'Connection lost — reconnecting to Host...';
+  // Common
+  String get cancel => isAm ? 'ተው' : 'Cancel';
+  String get save => isAm ? 'አስቀምጥ' : 'Save';
+  String get close => isAm ? 'ዝጋ' : 'Close';
+  String get skip => isAm ? 'እለፍ' : 'Skip';
+  String get yes => isAm ? 'አዎ' : 'Yes';
+  String get no => isAm ? 'አይ' : 'No';
+  String get accept => isAm ? 'ተቀበል' : 'Accept';
+  String get leaveGame => isAm ? 'ጨዋታ ውጣ' : 'Leave Game';
+  String get cancelGame => isAm ? 'ጨዋታ አቋርጥ' : 'Cancel Game';
+  String get cancelMatchConfirm =>
+      isAm ? 'ጨዋታውን ለሁሉም ይቋረጥ?' : 'End match for everyone?';
+  String get leaveMatchConfirm =>
+      isAm ? 'ከጨዋታው መውጣት ትፈልጋለህ?' : 'Leave this match?';
+  String get reconnecting =>
+      isAm ? 'ግንኙነት ተቋርጧል — በመገናኘት ላይ...' : 'Reconnecting...';
 
   // Home Screen
-  String get homePill =>
-      isAm ? 'Yale Internet • Ye 2 Budn' : 'Offline Party Game • Teams of 2';
-  String get homeHeadline => isAm
-      ? 'Bunker-un asnesu.\nKeflun asbelutu.'
-      : 'Power the bunker.\nOutsmart the room.';
-  String get homeSub => isAm
-      ? 'Be and silk hotspot abro yichewotu.'
-      : 'Play together on one phone\'s hotspot.';
-  String get hostGame => isAm ? 'Chewata Kifet' : 'Host Game';
-  String get joinGame => isAm ? 'Chewata Giba' : 'Join Game';
+  String get homePill => isAm ? 'ያለ ኢንተርኔት • 2v2' : 'Offline • Teams of 2';
+  String get homeHeadline =>
+      isAm ? 'HP አድን። ጓደኛህን እመን።' : 'Save the HP. Outsmart the room.';
+  String get hostGame => isAm ? 'ጨዋታ ክፈት' : 'Host Game';
+  String get joinGame => isAm ? 'ጨዋታ ግባ' : 'Join Game';
 
-  // Profile Sheet
-  String get hostSheetTitle => isAm ? 'Chewata Kifet' : 'Host a Match';
+  // Profile Sheet & Join Screen
+  String get hostSheetTitle => isAm ? 'ጨዋታ ክፈት' : 'Host Game';
   String get hostSheetSub => isAm
-      ? 'Mejjemeria Wi-Fi hotspot abru (internet ayasfeligm). Ersowm yichewotalu!'
-      : 'Turn on your Wi-Fi hotspot first (no internet needed). You will also play!';
-  String get createRoom => isAm ? 'Kefel Fitir' : 'Create Room';
-  String get nickname => isAm ? 'Sime' : 'Nickname';
-  String get nicknameHint => isAm ? 'Alex' : 'Alex';
-  String get enterNicknameError =>
-      isAm ? 'Ebako sime yasgebu.' : 'Please enter a nickname.';
-  String get pickAvatar => isAm ? 'Misil Miret' : 'Pick your icon';
+      ? 'መጀመሪያ Wi-Fi Hotspot አብራ።'
+      : 'Turn on Wi-Fi hotspot first.';
+  String get createRoom => isAm ? 'ክፍል ፍጠር' : 'Create Room';
+  String get nickname => isAm ? 'ስም' : 'Name';
+  String get nicknameHint => isAm ? 'አሌክስ' : 'Alex';
+  String get enterNicknameError => isAm ? 'ስም አስገባ።' : 'Enter a name.';
+  String get pickAvatar => isAm ? 'ምስል ምረጥ' : 'Avatar';
 
   String avatarLabel(String id) {
     switch (id) {
       case 'fox':
-        return isAm ? 'Kebero' : 'Fox';
+        return isAm ? 'ቀበሮ' : 'Fox';
       case 'owl':
-        return isAm ? 'Gugut' : 'Owl';
+        return isAm ? 'ጉጉት' : 'Owl';
       case 'wolf':
-        return isAm ? 'Tekula' : 'Wolf';
+        return isAm ? 'ተኩላ' : 'Wolf';
       case 'cat':
-        return isAm ? 'Dmet' : 'Cat';
+        return isAm ? 'ድመት' : 'Cat';
       case 'raven':
-        return isAm ? 'Kura' : 'Raven';
+        return isAm ? 'ቁራ' : 'Raven';
       case 'bear':
-        return isAm ? 'Dib' : 'Bear';
+        return isAm ? 'ድብ' : 'Bear';
       case 'viper':
-        return isAm ? 'Ebab' : 'Viper';
+        return isAm ? 'እባብ' : 'Viper';
       case 'hawk':
-        return isAm ? 'Chilfit' : 'Hawk';
+        return isAm ? 'ጭልፊት' : 'Hawk';
       default:
         return id;
     }
   }
 
-  // Join Screen
-  String get playerProfile =>
-      isAm ? 'Ye Techawach Mereja' : 'Your Profile';
-  String get tabPinIp => isAm ? 'PIN ena IP' : 'PIN & IP';
-  String get tabScanQr => isAm ? 'QR Anibib' : 'Scan QR';
-  String get connectHotspotTitle =>
-      isAm ? 'Wede Host Hotspot Tegegenagn' : 'Join Host Hotspot';
-  String get connectHotspotSub => isAm
-      ? 'Mejjemeria ye Host Wi-Fi hotspot gibu, keza IP ena 4-ahaz PIN yasgebu.'
-      : 'Connect to the Host\'s Wi-Fi first, then enter their IP & PIN.';
-  String get hostIp => isAm ? 'Ye Host IP' : 'Host IP';
-  String get pinLabel => isAm ? '4-Ahaz PIN' : '4-Digit PIN';
-  String get connectToRoom => isAm ? 'Wede Kefel Giba' : 'Connect to Room';
-  String get invalidIpPin => isAm
-      ? 'Tikkiklegna IP ena 4-ahaz PIN yasgebu.'
-      : 'Enter a valid Host IP and 4-digit PIN.';
-  String get couldNotConnect => isAm
-      ? 'Ke Host gar megegenagnet altechalem.'
-      : 'Could not connect to Host.';
-  String cameraUnavailable(String code) => isAm
-      ? 'Kamera alseram ($code). PIN ena IP yiteqemu.'
-      : 'Camera unavailable ($code). Use PIN & IP.';
+  String get playerProfile => isAm ? 'መረጃ' : 'Profile';
+  String get tabPinIp => isAm ? 'PIN እና IP' : 'PIN & IP';
+  String get tabScanQr => isAm ? 'QR ስካን' : 'Scan QR';
+  String get connectHotspotTitle => isAm ? 'ክፍል ግባ' : 'Connect';
+  String get hostIp => isAm ? 'Host IP' : 'Host IP';
+  String get pinLabel => isAm ? '4-አሃዝ PIN' : '4-Digit PIN';
+  String get connectToRoom => isAm ? 'ግባ' : 'Join';
+  String get invalidIpPin =>
+      isAm ? 'ትክክለኛ IP እና PIN አስገባ።' : 'Enter valid IP & 4-digit PIN.';
+  String get couldNotConnect =>
+      isAm ? 'መገናኘት አልተቻለም።' : 'Could not connect.';
+  String cameraUnavailable(String code) =>
+      isAm ? 'ካሜራ አልሰራም ($code)። PIN ተጠቀም።' : 'Camera unavailable ($code). Use PIN.';
 
   // Lobby Screen
-  String get lobbyTitle => isAm ? 'Ye Chewata Mequoya' : 'Game Lobby';
-  String playersCount(int n) =>
-      isAm ? '$n Techawachoch' : '$n Players';
-  String get roomPin => isAm ? 'Ye Kefel PIN' : 'Room PIN';
-  String get detectingIp => isAm ? 'IP eyefelleqe new...' : 'Detecting IP...';
-  String codeTag(String code) => isAm ? 'Kod #$code' : 'Code #$code';
-  String get customizeTeam =>
-      isAm ? 'Budnihin Astekakil' : 'Edit Team';
-  String get teamName => isAm ? 'Ye Budn Sime' : 'Team Name';
-  String get teamShade => isAm ? 'Ye Budn Kelem' : 'Team Color';
-  String get teamEmblem => isAm ? 'Milikit' : 'Emblem';
-  String teamInvite(String name) => isAm
-      ? '$name ke-ante gar budn mehon yifelgal!'
-      : '$name wants to team up with you!';
-  String get pairCodeHintLabel =>
-      isAm ? '2-Ahaz Ye Budn Kod' : '2-Digit Pair Code';
-  String get pairButton => isAm ? 'Teqoragn' : 'Pair';
-  String get lobbyStepUnpaired => isAm
-      ? 'Deleja 1: Techawach yinku weym 2-ahaz kod asgebitew budn yisru.'
-      : 'Step 1: Tap a player below or enter their 2-digit code to pair up.';
-  String get lobbyStepPaired => isAm
-      ? 'Zigiju new! Host chewatawun eskimjemir tebequ.'
-      : 'Team locked! Waiting for the Host to start.';
-  String pairedTeamsTitle(int count, int minTeams) => isAm
-      ? 'Ye Teqoragnu Budnoch ($count/$minTeams+)'
-      : 'Paired Teams ($count/$minTeams+)';
-  String get noTeamsYet => isAm
-      ? 'Genna budn alteseram.'
-      : 'No teams paired yet.';
-  String unpairedTitle(int count) => isAm
-      ? 'Gwadenya Yemifeligu ($count)'
-      : 'Looking for a Partner ($count)';
-  String get youTag => isAm ? 'Ene' : 'You';
-  String get invitedTag => isAm ? 'Telikowal' : 'Invited';
-  String pairWithCode(String code) => isAm ? 'Teqoragn #$code' : 'Pair #$code';
-  String get startGame => isAm ? 'Chewata Jemir' : 'Start Game';
-  String needMoreTeams(int count, int minTeams) => isAm
-      ? '$minTeams+ Budn Yasfelgal ($count/$minTeams)'
-      : 'Need $minTeams+ Teams ($count/$minTeams)';
-  String get waitingHostStart => isAm
-      ? 'Host chewatawun eskimjemir tebequ...'
-      : 'Waiting for the Host to start...';
+  String get lobbyTitle => isAm ? 'ሎቢ' : 'Lobby';
+  String playersCount(int n) => isAm ? '$n ተጫዋቾች' : '$n Players';
+  String get roomPin => isAm ? 'PIN' : 'PIN';
+  String get detectingIp => isAm ? 'IP በመፈለግ ላይ...' : 'Detecting IP...';
+  String codeTag(String code) => '#$code';
+  String get customizeTeam => isAm ? 'ቡድን አስተካክል' : 'Edit Team';
+  String get teamName => isAm ? 'የቡድን ስም' : 'Team Name';
+  String get teamShade => isAm ? 'ቀለም' : 'Color';
+  String get teamEmblem => isAm ? 'ምልክት' : 'Icon';
+  String teamInvite(String name) =>
+      isAm ? '$name ጋብዞሃል!' : '$name invited you!';
+  String get pairCodeHintLabel => isAm ? '2-አሃዝ ኮድ' : '2-Digit Code';
+  String get pairButton => isAm ? 'ተጣመር' : 'Pair';
+  String get lobbyStepUnpaired =>
+      isAm ? 'ጓደኛ ምረጥ ወይም ኮድ አስገባ።' : 'Tap a player or enter code to pair.';
+  String get lobbyStepPaired =>
+      isAm ? 'ዝግጁ! ሆስቱን ጠብቅ።' : 'Paired! Waiting for Host.';
+  String pairedTeamsTitle(int count, int minTeams) =>
+      isAm ? 'ቡድኖች ($count/$minTeams+)' : 'Teams ($count/$minTeams+)';
+  String get noTeamsYet => isAm ? 'ገና ቡድን የለም።' : 'No teams yet.';
+  String unpairedTitle(int count) =>
+      isAm ? 'ያልተጣመሩ ($count)' : 'Unpaired ($count)';
+  String get youTag => isAm ? 'አንተ' : 'You';
+  String get invitedTag => isAm ? 'ተልኳል' : 'Invited';
+  String pairWithCode(String code) => isAm ? 'ተጣመር #$code' : 'Pair #$code';
+  String get startGame => isAm ? 'ጨዋታ ጀምር' : 'Start Game';
+  String needMoreTeams(int count, int minTeams) =>
+      isAm ? '$minTeams+ ቡድን ያስፈልጋል ($count/$minTeams)' : 'Need $minTeams+ Teams ($count/$minTeams)';
+  String get waitingHostStart =>
+      isAm ? 'ሆስቱን ይጠብቁ...' : 'Waiting for Host...';
 
   String teamPresetName(String id, String rawName) {
     if (!isAm) return rawName;
     switch (id) {
       case 'blue':
-        return 'Budn Semayawi';
+        return 'ሰማያዊ ቡድን';
       case 'coral':
-        return 'Budn Qey';
+        return 'ቀይ ቡድን';
+      case 'slate':
+        return 'ጥቁር ቡድን';
       case 'mint':
-        return 'Budn Mint';
+        return 'ሞገድ ቡድን';
       case 'violet':
-        return 'Budn Hamlawi';
+        return 'ንብረት ቡድን';
       case 'gold':
-        return 'Budn Werq';
-      case 'sky':
-        return 'Budn Berhan';
+        return 'ብርሃን ቡድን';
       default:
         return rawName;
     }
@@ -171,9 +147,9 @@ class AppStrings {
   String teamStyleLabel(String id) {
     switch (id) {
       case 'blue':
-        return isAm ? 'Semayawi' : 'Blue';
+        return isAm ? 'ሰማያዊ' : 'Blue';
       case 'coral':
-        return isAm ? 'Qey' : 'Coral';
+        return isAm ? 'ቀይ' : 'Red';
       default:
         return id;
     }
@@ -181,31 +157,30 @@ class AppStrings {
 
   // Match HUD & Roles
   String roundHeader(int round, int total) =>
-      isAm ? 'Zure $round/$total' : 'Round $round/$total';
-  String get bunkerPowerLabel =>
-      isAm ? 'Ye Bunker Hayl' : 'Bunker Power';
-  String pointsLabel(int pts) => isAm ? '$pts netib' : '$pts pts';
+      isAm ? 'ዙር $round/$total' : 'Round $round/$total';
+  String get hpLabel => 'HP';
+  String pointsLabel(int pts) => isAm ? '$pts ነጥብ' : '$pts pts';
   String roleName(PlayerRole role) {
     if (role == PlayerRole.imposter) {
-      return isAm ? 'Asmesay' : 'Imposter';
+      return isAm ? 'አስመሳይ' : 'Imposter';
     }
-    return isAm ? 'Tiru Sew' : 'Good Guy';
+    return isAm ? 'ጥሩ ሰው' : 'Good Guy';
   }
 
   String phaseLabel(GamePhase phase) {
     switch (phase) {
       case GamePhase.secretDeal:
-        return isAm ? 'Memeriya' : 'Briefing';
+        return isAm ? 'ስምምነት' : 'Deal';
       case GamePhase.action:
-        return isAm ? 'Mircha' : 'Choose Move';
+        return isAm ? 'ምርጫ' : 'Action';
       case GamePhase.roundSummary:
-        return isAm ? 'Wutet' : 'Summary';
+        return isAm ? 'ውጤት' : 'Result';
       case GamePhase.trial:
-        return isAm ? 'Chilot ena Dimts' : 'Trial & Vote';
+        return isAm ? 'ድምጽ' : 'Trial';
       case GamePhase.trialResult:
-        return isAm ? 'Fird' : 'Verdict';
+        return isAm ? 'ፍርድ' : 'Verdict';
       case GamePhase.betrayal:
-        return isAm ? 'Mecherecha' : 'Final Choice';
+        return isAm ? 'መጨረሻ' : 'Betrayal';
       case GamePhase.lobby:
       case GamePhase.gameOver:
         return '';
@@ -214,132 +189,101 @@ class AppStrings {
 
   // Secret Deal
   String get secretDealTitle =>
-      isAm ? 'Mistirawi Simiminet!' : 'Secret Deal!';
+      isAm ? 'ሚስጥራዊ ስምምነት' : 'Secret Deal';
   String secretDealSharedNote(String partnerName) => isAm
-      ? 'Yihin kard ante ena $partnerName bicha nachihu yemitayut.'
-      : 'Only you and $partnerName can see this offer.';
+      ? 'ለአንተ እና ለ$partnerName ብቻ'
+      : 'Only you & $partnerName see this';
   String roundBriefingTitle(int round) =>
-      isAm ? 'Ye Zure $round Memeriya' : 'Round $round Briefing';
-  String roundBriefingBody(int seconds) => isAm
-      ? 'Mistirawi simiminetoch eyetelaku new. Mircha be ${seconds}s yijemiral!'
-      : 'Secret Deals are going out. Action starts in ${seconds}s!';
+      isAm ? 'ዙር $round' : 'Round $round';
+  String roundBriefingBody(int seconds) =>
+      isAm ? 'በ$seconds ሰ ይጀምራል...' : 'Starting in ${seconds}s...';
 
   String secretDealText(SecretDeal deal) {
     if (!isAm) return deal.description;
     switch (deal.type) {
       case SecretDealType.stealAndStayClean:
-        return 'Be-zih zure STEAL miret. Be-qetayu chilot 0 dimts ke-agegnachihu hulettachihum +${GameConstants.stealCleanDealBonus} netib tagenyalachihu!';
+        return 'በዚህ ዙር ስረቅ ምረጥ። በችሎቱ 0 ድምጽ ካገኛችሁ +${GameConstants.stealCleanDealBonus} ነጥብ!';
       case SecretDealType.frameTeam:
-        final target = deal.targetTeamName ?? 'lela budn';
-        return 'Be-qetayu chilot $target endigalet adirigu — hulettachihum +${GameConstants.frameTeamDealBonus} netib tagenyalachihu!';
+        final target = deal.targetTeamName ?? 'ሌላ ቡድን';
+        return '$target በችሎቱ እንዲጋለጥ አድርጉ — +${GameConstants.frameTeamDealBonus} ነጥብ!';
       case SecretDealType.doubleStakes:
-        return 'Etf Hayl: Be-zih zure yemimertut mircha 2x netib ena 2x hayl lewut yisetal.';
+        return 'እጥፍ: በዚህ ዙር 2x ነጥብ እና 2x HP ለውጥ!';
     }
   }
 
   // Action Phase
-  String partnerReady(String name) =>
-      isAm ? '$name zegtoal ✓' : '$name ready ✓';
+  String partnerReady(String name) => isAm ? '$name ዝግጁ ✓' : '$name ready ✓';
   String partnerPicking(String name) =>
-      isAm ? '$name eyemerete new...' : '$name picking...';
+      isAm ? '$name በመምረጥ ላይ...' : '$name picking...';
   String actionInstruction(String partnerName) => isAm
-      ? 'Ke $partnerName gar and aynet mircha miret (yalhonen 0 netib).'
-      : 'Pick the exact same move as $partnerName or both get 0 pts.';
-  String get helpTitle => isAm ? 'Bunker-un Erda' : 'Help Bunker';
-  String helpReward(int bat, int pts) =>
-      isAm ? '+$bat% Hayl • +$pts netib' : '+$bat% Power • +$pts pts';
-  String get helpDesc => isAm
-      ? 'Bunker-un lemadagn hayl chemmir.'
-      : 'Recharge the bunker with your partner.';
-  String get stealTitle => isAm ? 'Hayl Serek' : 'Steal Power';
-  String stealReward(int bat, int pts) =>
-      isAm ? '$bat% Hayl • +$pts netib' : '$bat% Power • +$pts pts';
-  String get stealDesc => isAm
-      ? 'Le-gil tiliq netib hayl wused.'
-      : 'Drain bunker power for big personal points.';
+      ? 'ከ$partnerName ጋር አንድ አይነት ምረጥ'
+      : 'Match $partnerName\'s move';
+  String get helpTitle => isAm ? 'HP ጨምር' : 'Heal HP';
+  String helpReward(int hp, int pts) =>
+      isAm ? '+$hp% HP • +$pts ነጥብ' : '+$hp% HP • +$pts pts';
+  String get stealTitle => isAm ? 'HP ስረቅ' : 'Steal HP';
+  String stealReward(int hp, int pts) =>
+      isAm ? '$hp% HP • +$pts ነጥብ' : '$hp% HP • +$pts pts';
   String lockedConfirmation(String choiceLabel, String partnerName) => isAm
-      ? 'Tezegtoal: $choiceLabel — $partnerName-n tebequ'
-      : 'Locked: $choiceLabel — waiting for $partnerName';
+      ? 'ተመርጧል: $choiceLabel'
+      : 'Locked: $choiceLabel';
 
   // Round Summary
   String roundResultsTitle(int round) =>
-      isAm ? 'Ye Zure $round Wutet' : 'Round $round Results';
-  String get helpedLabel => isAm ? 'Yereddu' : 'Helped';
-  String get stoleLabel => isAm ? 'Yeserequ' : 'Stole';
-  String get missedLabel => isAm ? 'Yaltesmamu' : 'Missed';
-  String failedSyncBanner(int n) => isAm
-      ? '$n ${n == 1 ? 'budn' : 'budnoch'} alitesmamam!'
-      : '$n ${n == 1 ? 'team' : 'teams'} failed to agree!';
-  String get bunkerShutdownAlert => isAm
-      ? 'Ye Bunker hayl 0% geba — Asmesayoch ashenefu!'
-      : 'Bunker Power hit 0% — Imposters win!';
-  String batteryUpdateLine(int drain, int prev, int next) => isAm
-      ? 'Ke -$drain% qinesha behwala: $prev% → $next%'
-      : 'After -$drain% drain: $prev% → $next%';
+      isAm ? 'ዙር $round ውጤት' : 'Round $round Result';
+  String get helpedLabel => isAm ? 'ረዱ' : 'Healed';
+  String get stoleLabel => isAm ? 'ሰረቁ' : 'Stole';
+  String get missedLabel => isAm ? 'ተለያዩ' : 'Missed';
+  String failedSyncBanner(int n) =>
+      isAm ? '$n ቡድን አልተስማማም!' : '$n failed to match!';
+  String get hpZeroAlert =>
+      isAm ? 'HP 0% ገባ — አስመሳዮች አሸነፉ!' : 'HP hit 0% — Imposters win!';
+  String hpUpdateLine(int drain, int prev, int next) => isAm
+      ? 'ከ-$drain% በኋላ: $prev% → $next%'
+      : 'After -$drain%: $prev% → $next%';
 
   // Trial & Vote
-  String get trialTitle =>
-      isAm ? 'Asmesayochu Man Nachew?' : 'Who Are the Imposters?';
-  String get trialSub => isAm
-      ? 'Be keflu wust aweru, keza ke-tach bemistir dimts satu.'
-      : 'Talk out loud in the room, then vote secretly below.';
-  String votesCount(int count) => isAm
-      ? '$count ${count == 1 ? 'dimts' : 'dimtsoch'}'
-      : '$count ${count == 1 ? 'vote' : 'votes'}';
+  String get trialTitle => isAm ? 'አስመሳዩን ምረጥ' : 'Vote Imposter';
+  String get trialSub => isAm ? 'ተነጋገሩና ድምጽ ስጡ።' : 'Discuss & vote secretly.';
+  String votesCount(int count) => isAm ? '$count ድምጽ' : '$count votes';
 
   String trialHeadline(TrialResultSummary res) {
     if (!isAm) return res.headline;
     if (res.exposedTeamId == null) {
-      return res.tieOccurred
-          ? 'Dimts tekekele! Manim aligaletem.'
-          : 'Dimts altesettem — manim aligaletem.';
+      return res.tieOccurred ? 'ድምጽ ተመሳሰለ!' : 'ምንም ድምጽ የለም።';
     }
-    final name = res.exposedTeamName ?? 'Budn';
+    final name = res.exposedTeamName ?? 'ቡድን';
     if (res.wasImposter == true) {
-      return '$name Asmesay hono TEGALETE! (-${GameConstants.caughtImposterPenalty} netib)';
+      return '$name አስመሳይ ሆኖ ተጋለጠ! (-${GameConstants.caughtImposterPenalty} ነጥብ)';
     }
-    return '$name NITSUNEBRE (-${GameConstants.votedInnocentPenalty} netib)!';
+    return '$name ንጹህ ነበር (-${GameConstants.votedInnocentPenalty} ነጥብ)!';
   }
 
   // Partner Betrayal
-  String get finalChoiceTitle =>
-      isAm ? 'Ye Mecherecha Mircha' : 'Final Choice';
-  String finalChoiceSub(String partnerName) => isAm
-      ? 'Ke $partnerName-m tedebiqowal. Tamenaleh weys tikedaleh?'
-      : 'Hidden from $partnerName. Stay loyal or betray?';
-  String get stayLoyalTitle => isAm ? 'Tamagn Hun' : 'Stay Loyal';
-  String get stayLoyalReward => isAm
-      ? 'Hulettum tamagn kehonu +25 netib'
-      : '+25 pts each if both stay loyal';
-  String get stayLoyalDesc => isAm
-      ? 'Netibihin 100% astekikileh tichimari agign.'
-      : 'Keep 100% of your wallet and share the bonus.';
-  String get betrayTitle => isAm ? 'Gwadenyahin Kida' : 'Betray Partner';
-  String betrayReward(String partnerName) => isAm
-      ? 'Ye $partnerName 50% netib wused'
-      : 'Steal 50% of $partnerName\'s points';
-  String get betrayDesc => isAm
-      ? 'Hulettum kekedu 40% yiqensal.'
-      : 'If both betray, both lose 40%.';
+  String get finalChoiceTitle => isAm ? 'የመጨረሻ ምርጫ' : 'Final Choice';
+  String finalChoiceSub(String partnerName) =>
+      isAm ? 'ከ$partnerName ተደብቋል።' : 'Hidden from $partnerName.';
+  String get stayLoyalTitle => isAm ? 'ታማኝ ሁን' : 'Stay Loyal';
+  String get stayLoyalReward =>
+      isAm ? 'ሁለቱም ታማኝ = +25 ነጥብ' : 'Both loyal = +25 pts';
+  String get betrayTitle => isAm ? 'ክዳ' : 'Betray';
+  String betrayReward(String partnerName) =>
+      isAm ? 'የ$partnerName 50% ስረቅ' : 'Steal 50% of $partnerName';
 
   // Partner Chat
-  String get chatLockedTitle => isAm
-      ? 'Ye Gwadenya Were Tezegtoal (Mecherecha Zure)'
-      : 'Partner Chat Locked (Final Round)';
-  String chatWithTitle(String name) =>
-      isAm ? 'Ke $name gar Mistir Were' : 'Chat with $name';
-  String chatEmptyHint(String name) => isAm
-      ? 'Le $name tsef — ante ena esu bicha nachihu yemitayut.'
-      : 'Message $name — only you two can see this.';
-  String get chatInputHint =>
-      isAm ? 'Le gwadenyah tsef...' : 'Message partner...';
+  String get chatLockedTitle =>
+      isAm ? 'ቻት ተቆልፏል' : 'Chat Locked';
+  String chatWithTitle(String name) => isAm ? 'ቻት ($name)' : 'Chat ($name)';
+  String chatEmptyHint(String name) =>
+      isAm ? 'ለ$name ጻፍ' : 'Message $name';
+  String get chatInputHint => isAm ? 'ጻፍ...' : 'Message...';
 
   List<String> get quickReplies => isAm
       ? const [
-          'HELP nika 🟢',
-          'STEAL nika 🔴',
-          'Simiminet wesed 🤝',
-          'Normal mesel 👀',
+          'HELP ንካ 🟢',
+          'STEAL ንካ 🔴',
+          'ስምምነቱን ውሰድ 🤝',
+          'ኖርማል ምሰል 👀',
         ]
       : GameConstants.quickReplies;
 
@@ -347,87 +291,77 @@ class AppStrings {
   String translateNotice(String raw) {
     if (!isAm) return raw;
     if (raw.contains('SECRET CONVERSION')) {
-      return 'MISTIRAWI QEYER: Ahum enante addis Asmesayoch nachihu!';
+      return 'አሁን እናንተ አዲስ አስመሳዮች ናችሁ!';
     }
     if (raw.contains('EXPOSED!')) {
-      return 'TEGALETACHIHU! -${GameConstants.caughtImposterPenalty} netib qenesachu ena Tiru Sew honachihu.';
+      return 'ተጋልጣችኋል! -${GameConstants.caughtImposterPenalty} ነጥብ።';
     }
     if (raw.contains('WRONGFULLY ACCUSED')) {
-      return 'BE-SIHTET TEKEDADACHIHU! -${GameConstants.votedInnocentPenalty} netib qenesachu.';
+      return 'በስህተት ተመረጣችሁ! -${GameConstants.votedInnocentPenalty} ነጥብ።';
     }
     if (raw.contains('IMPOSTER BONUS')) {
-      return 'YE ASMESAY BONUS! +${GameConstants.imposterEscapedTrialBonus} netib agenyachihu.';
+      return 'የአስመሳይ ቦነስ! +${GameConstants.imposterEscapedTrialBonus} ነጥብ።';
     }
     if (raw.contains('SECRET DEAL PAID OUT')) {
-      return 'MISTIRAWI SIMIMINET TEKAFELE! Bonus netib agenyachihu.';
+      return 'ሚስጥራዊ ስምምነት ተሳካ! ቦነስ ነጥብ።';
     }
     return raw;
   }
 
   // Game Over
-  String get finalRevealTitle =>
-      isAm ? 'Ye Mecherecha Meglecha' : 'Final Reveal';
+  String get finalRevealTitle => isAm ? 'ውጤት' : 'Final Reveal';
   String get impostersWin =>
-      isAm ? 'Asmesayoch Ashenefu!' : 'Imposters Win!';
+      isAm ? 'አስመሳዮች አሸነፉ!' : 'Imposters Win!';
   String get goodGuysWin =>
-      isAm ? 'Tiru Sewoch Ashenefu!' : 'Good Guys Win!';
-  String get impostersWere =>
-      isAm ? 'Asmesayochu Ye-neberut' : 'The Imposters Were';
-  String get betrayalRevealTitle =>
-      isAm ? 'Ye Kedat Meglecha' : 'Betrayal Reveal';
-  String get loyalBadge => isAm ? 'Tamagn' : 'Loyal';
-  String get betrayBadge => isAm ? 'Keda' : 'Betray';
-  String get leaderboardTitle =>
-      isAm ? 'Ye Ashenafiwoch Zerzir' : 'Leaderboard';
-  String get playAgainKeep =>
-      isAm ? 'Degimeh Techewet (Budn Asqoy)' : 'Play Again (Keep Teams)';
-  String get shufflePartners =>
-      isAm ? 'Gwadenyochun Qelaqil' : 'Shuffle Partners';
-  String get waitingHostRematch => isAm
-      ? 'Host qetayun chewata eskimjemir tebequ...'
-      : 'Waiting for Host to start next match...';
+      isAm ? 'ጥሩ ሰዎች አሸነፉ!' : 'Good Guys Win!';
+  String get impostersWere => isAm ? 'አስመሳዮቹ' : 'Imposters';
+  String get betrayalRevealTitle => isAm ? 'ክህደት' : 'Betrayals';
+  String get loyalBadge => isAm ? 'ታማኝ' : 'Loyal';
+  String get betrayBadge => isAm ? 'ከዳ' : 'Betrayed';
+  String get leaderboardTitle => isAm ? 'ደረጃ' : 'Leaderboard';
+  String get playAgainKeep => isAm ? 'ደግመህ ተጫወት' : 'Play Again';
+  String get shufflePartners => isAm ? 'ቡድን ቀላቅል' : 'Shuffle Teams';
 
   String translateWinReason(GameOverSummary summary) {
     if (!isAm) return summary.winReason;
     if (summary.winReason.contains('0%')) {
-      return 'Ye Bunker hayl 0% geba — Asmesayoch wediyawnu ashenefu!';
+      return 'HP 0% ገባ — አስመሳዮች አሸነፉ!';
     }
     if (summary.winnerFaction == 'IMPOSTERS') {
-      return 'Bunker dinwal, gin Asmesay behubetegna netib ashenefe!';
+      return 'አስመሳይ በከፍተኛ ነጥብ አሸነፈ!';
     }
-    return 'Bunker be-5-tu zuroch dinewal — Tiru Sewoch ashenefu!';
+    return 'HP በ5ቱ ዙር ተረፈ!';
   }
 
   String? translatePlayerTitle(String? title) {
     if (title == null || !isAm) return title;
     switch (title) {
       case 'MVP':
-        return 'Ye Chewataw Kokeb (MVP)';
+        return 'ኮከብ (MVP)';
       case 'Cold-Blooded Backstabber':
-        return 'Tiliq Kedatenga';
+        return 'ትልቅ ከዳተኛ';
       case 'Master Manipulator':
-        return 'Yebela Asmesay';
+        return 'ብልጥ አስመሳይ';
       case 'Loyal Soul':
-        return 'Tamagn Leb';
+        return 'ታማኝ';
       default:
         return title;
     }
   }
 
-  // How to Play Guide
-  String get howToPlayTitle =>
-      isAm ? 'Endet Yichewetal?' : 'How to Play';
+  // How to Play
+  String get howToPlayTitle => isAm ? 'አጨዋወት' : 'How to Play';
   List<String> get howToPlayBullets => isAm
       ? const [
-          '1. 2-sew budn yisru (3+ budnoch). And budn bemistir Asmesay new.',
-          '2. Be-iyandandu zure ante ena gwadenyah and aynet HELP weym STEAL miret.',
-          '3. Bunker-u be-zure -20% yiqensal. 0% kegeba Asmesayoch yashenefalu.',
-          '4. Be-Zure 5 were yizegal — tamagn hun weym gwadenyahin kida!',
+          '1. 2-ሰው ቡድን ሁኑ። አንድ ቡድን አስመሳይ ነው።',
+          '2. ከጓደኛህ ጋር አንድ አይነት (HP ጨምር / ስረቅ) ምረጥ።',
+          '3. በዙር -20% HP ይቀንሳል። 0% ከገባ አስመሳዮች ያሸንፋሉ።',
+          '4. በዙር 5 ቻት ይዘጋል — ታማኝ ሁን ወይም ክዳ!',
         ]
       : const [
-          '1. Pair into Teams of 2 (3+ teams). One team is secretly the Imposters.',
-          '2. Pick the exact same move as your partner: Help (+15% power, +10 pts) or Steal (-10% power, +35 pts).',
-          '3. The Bunker drains -20% each round. If it hits 0%, Imposters win immediately.',
-          '4. In Round 5 chat locks — stay loyal (+25 pts) or betray your partner to steal 50%!',
+          '1. Pair into Teams of 2. One team is secretly the Imposters.',
+          '2. Match your partner\'s move: Heal HP (+15% HP, +10 pts) or Steal (-10% HP, +35 pts).',
+          '3. HP drops -20% every round. At 0%, Imposters win immediately.',
+          '4. In Round 5 chat locks — Stay Loyal (+25 pts) or Betray (steal 50%)!',
         ];
 }

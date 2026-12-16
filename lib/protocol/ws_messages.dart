@@ -16,6 +16,8 @@ class WsMessageTypes {
   static const String partnerChat = 'PARTNER_CHAT';
   static const String submitVote = 'SUBMIT_VOTE';
   static const String finalBetrayal = 'FINAL_BETRAYAL';
+  static const String cancelMatch = 'CANCEL_MATCH';
+  static const String rematchRequest = 'REMATCH_REQUEST';
 
   // Host -> Client
   static const String stateSync = 'STATE_SYNC';
@@ -109,6 +111,14 @@ class WsOutboundBuilders {
   static String finalBetrayal(BetrayalChoice choice) => jsonEncode({
     'type': WsMessageTypes.finalBetrayal,
     'choice': choice.wireValue,
+  });
+
+  static String cancelMatch() =>
+      jsonEncode({'type': WsMessageTypes.cancelMatch});
+
+  static String rematchRequest({bool shufflePartners = false}) => jsonEncode({
+    'type': WsMessageTypes.rematchRequest,
+    'shufflePartners': shufflePartners,
   });
 
   static String secretDeal(SecretDeal deal) => jsonEncode({
