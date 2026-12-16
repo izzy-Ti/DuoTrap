@@ -1,43 +1,43 @@
 import 'package:flutter/material.dart';
 
-/// Restrained, airy white mobile game palette:
-/// - Clean white surfaces (`#F6F7FB` / `#FFFFFF`)
-/// - Royal Blue (`#2B59FF`) primary accent
-/// - Coral Red (`#E8544E`) alert/heist accent
+/// Restrained editorial tabletop-game palette:
+/// Paper canvas, pure cards, deep charcoal ink, warm stone grey, and ONE vermilion accent.
 class DuoTrapColors {
   DuoTrapColors._();
 
-  static const Color canvas = Color(0xFFF6F7FB);
+  static const Color canvas = Color(0xFFFAF9F5);
   static const Color card = Color(0xFFFFFFFF);
-  static const Color inputFill = Color(0xFFF0F3FA);
+  static const Color inputFill = Color(0xFFF2F0EA);
 
-  static const Color primary = Color(0xFF2B59FF);
-  static const Color primaryDeep = Color(0xFF1F45D8);
-  static const Color primarySoft = Color(0xFFEEF2FF);
+  // Single signature chromatic accent: Signal Vermilion
+  static const Color primary = Color(0xFFE03E2D);
+  static const Color primaryDeep = Color(0xFFB82E20);
+  static const Color primarySoft = Color(0xFFFDECE9);
 
-  static const Color coral = Color(0xFFE8544E);
-  static const Color coralSoft = Color(0xFFFFF0EF);
+  // Kept as semantic alias for danger/steal/imposter emphasis (same single accent family)
+  static const Color coral = primary;
+  static const Color coralSoft = primarySoft;
 
-  static const Color ink = Color(0xFF191D32);
-  static const Color muted = Color(0xFF6B7394);
-  static const Color border = Color(0xFFE6EAF5);
-  static const Color shadow = Color(0x101E2B64);
+  static const Color ink = Color(0xFF141417);
+  static const Color muted = Color(0xFF6E6E75);
+  static const Color border = Color(0xFFE5E3DC);
+  static const Color shadow = Color(0x00000000);
 }
 
 class TeamStylePreset {
   const TeamStylePreset({
     required this.id,
+    required this.label,
+    required this.color,
+    required this.tint,
     required this.defaultName,
-    required this.fillColor,
-    required this.borderColor,
-    required this.foregroundColor,
   });
 
   final String id;
+  final String label;
+  final Color color;
+  final Color tint;
   final String defaultName;
-  final Color fillColor;
-  final Color borderColor;
-  final Color foregroundColor;
 }
 
 class TeamIconOption {
@@ -55,162 +55,146 @@ class TeamIconOption {
 class AvatarOption {
   const AvatarOption({
     required this.id,
+    required this.label,
     required this.icon,
-    required this.tint,
-    required this.softTint,
+    required this.color,
   });
 
   final String id;
+  final String label;
   final IconData icon;
-  final Color tint;
-  final Color softTint;
+  final Color color;
 }
 
 class DuoTrapCatalog {
   DuoTrapCatalog._();
 
+  // Internal style IDs ('blue', 'coral', 'mint', 'violet', 'gold', 'sky') remain intact
+  // for protocol compatibility while rendering strictly in our monochrome + vermilion palette.
   static const List<TeamStylePreset> teamStyles = [
     TeamStylePreset(
       id: 'blue',
-      defaultName: 'Team Blue',
-      fillColor: DuoTrapColors.primarySoft,
-      borderColor: DuoTrapColors.primary,
-      foregroundColor: DuoTrapColors.primary,
+      label: 'Ink',
+      color: DuoTrapColors.ink,
+      tint: DuoTrapColors.inputFill,
+      defaultName: 'Team Ink',
     ),
     TeamStylePreset(
       id: 'coral',
-      defaultName: 'Team Coral',
-      fillColor: DuoTrapColors.coralSoft,
-      borderColor: DuoTrapColors.coral,
-      foregroundColor: DuoTrapColors.coral,
-    ),
-    TeamStylePreset(
-      id: 'slate',
-      defaultName: 'Team Slate',
-      fillColor: DuoTrapColors.inputFill,
-      borderColor: DuoTrapColors.ink,
-      foregroundColor: DuoTrapColors.ink,
+      label: 'Red',
+      color: DuoTrapColors.primary,
+      tint: DuoTrapColors.primarySoft,
+      defaultName: 'Team Red',
     ),
     TeamStylePreset(
       id: 'mint',
-      defaultName: 'Team Wave',
-      fillColor: DuoTrapColors.primarySoft,
-      borderColor: DuoTrapColors.primaryDeep,
-      foregroundColor: DuoTrapColors.primaryDeep,
+      label: 'Slate',
+      color: Color(0xFF2B2B31),
+      tint: DuoTrapColors.inputFill,
+      defaultName: 'Team Slate',
     ),
     TeamStylePreset(
       id: 'violet',
-      defaultName: 'Team Pulse',
-      fillColor: DuoTrapColors.coralSoft,
-      borderColor: DuoTrapColors.ink,
-      foregroundColor: DuoTrapColors.ink,
+      label: 'Rust',
+      color: DuoTrapColors.primaryDeep,
+      tint: DuoTrapColors.primarySoft,
+      defaultName: 'Team Rust',
     ),
     TeamStylePreset(
       id: 'gold',
-      defaultName: 'Team Spark',
-      fillColor: DuoTrapColors.card,
-      borderColor: DuoTrapColors.primary,
-      foregroundColor: DuoTrapColors.primary,
+      label: 'Stone',
+      color: Color(0xFF4A4A52),
+      tint: DuoTrapColors.inputFill,
+      defaultName: 'Team Stone',
+    ),
+    TeamStylePreset(
+      id: 'sky',
+      label: 'Flare',
+      color: DuoTrapColors.primary,
+      tint: DuoTrapColors.primarySoft,
+      defaultName: 'Team Flare',
     ),
   ];
 
   static const List<TeamIconOption> teamIcons = [
+    TeamIconOption(id: 'shield', label: 'Shield', icon: Icons.shield_outlined),
     TeamIconOption(id: 'bolt', label: 'Bolt', icon: Icons.bolt_rounded),
-    TeamIconOption(id: 'shield', label: 'Shield', icon: Icons.shield_rounded),
-    TeamIconOption(id: 'moon', label: 'Moon', icon: Icons.nightlight_round),
-    TeamIconOption(id: 'hexagon', label: 'Hex', icon: Icons.hexagon_rounded),
-    TeamIconOption(id: 'star', label: 'Star', icon: Icons.auto_awesome_rounded),
-    TeamIconOption(
-      id: 'flame',
-      label: 'Flame',
-      icon: Icons.local_fire_department_rounded,
-    ),
-    TeamIconOption(id: 'diamond', label: 'Gem', icon: Icons.diamond_rounded),
-    TeamIconOption(id: 'compass', label: 'Radar', icon: Icons.radar_rounded),
+    TeamIconOption(id: 'flare', label: 'Star', icon: Icons.star_outline_rounded),
+    TeamIconOption(id: 'rocket', label: 'Diamond', icon: Icons.diamond_outlined),
+    TeamIconOption(id: 'crown', label: 'Hex', icon: Icons.hexagon_outlined),
+    TeamIconOption(id: 'planet', label: 'Circle', icon: Icons.radio_button_checked_rounded),
   ];
 
   static const List<AvatarOption> avatars = [
     AvatarOption(
       id: 'fox',
+      label: 'Fox',
       icon: Icons.pets_rounded,
-      tint: DuoTrapColors.coral,
-      softTint: DuoTrapColors.coralSoft,
+      color: DuoTrapColors.ink,
     ),
     AvatarOption(
       id: 'owl',
-      icon: Icons.visibility_rounded,
-      tint: DuoTrapColors.primary,
-      softTint: DuoTrapColors.primarySoft,
+      label: 'Owl',
+      icon: Icons.visibility_outlined,
+      color: DuoTrapColors.ink,
     ),
     AvatarOption(
       id: 'wolf',
-      icon: Icons.shield_moon_rounded,
-      tint: DuoTrapColors.primary,
-      softTint: DuoTrapColors.primarySoft,
+      label: 'Wolf',
+      icon: Icons.change_history_rounded,
+      color: DuoTrapColors.primary,
     ),
     AvatarOption(
-      id: 'cat',
+      id: 'lynx',
+      label: 'Lynx',
       icon: Icons.bolt_rounded,
-      tint: DuoTrapColors.coral,
-      softTint: DuoTrapColors.coralSoft,
-    ),
-    AvatarOption(
-      id: 'raven',
-      icon: Icons.flight_takeoff_rounded,
-      tint: DuoTrapColors.primary,
-      softTint: DuoTrapColors.primarySoft,
+      color: DuoTrapColors.ink,
     ),
     AvatarOption(
       id: 'bear',
-      icon: Icons.emoji_nature_rounded,
-      tint: DuoTrapColors.coral,
-      softTint: DuoTrapColors.coralSoft,
-    ),
-    AvatarOption(
-      id: 'viper',
-      icon: Icons.track_changes_rounded,
-      tint: DuoTrapColors.primary,
-      softTint: DuoTrapColors.primarySoft,
+      label: 'Bear',
+      icon: Icons.square_outlined,
+      color: DuoTrapColors.ink,
     ),
     AvatarOption(
       id: 'hawk',
-      icon: Icons.explore_rounded,
-      tint: DuoTrapColors.coral,
-      softTint: DuoTrapColors.coralSoft,
+      label: 'Hawk',
+      icon: Icons.navigation_outlined,
+      color: DuoTrapColors.primary,
     ),
   ];
 
-  static TeamStylePreset styleFor(String id) {
-    for (final preset in teamStyles) {
-      if (preset.id == id) return preset;
-    }
-    return teamStyles.first;
+  static TeamStylePreset styleFor(String colorId) {
+    return teamStyles.firstWhere(
+      (s) => s.id == colorId,
+      orElse: () => teamStyles.first,
+    );
   }
 
-  static IconData teamIconFor(String id) {
-    for (final item in teamIcons) {
-      if (item.id == id) return item.icon;
-    }
-    return teamIcons.first.icon;
+  static TeamIconOption teamIconFor(String iconId) {
+    return teamIcons.firstWhere(
+      (i) => i.id == iconId,
+      orElse: () => teamIcons.first,
+    );
   }
 
-  static AvatarOption avatarFor(String id) {
-    for (final item in avatars) {
-      if (item.id == id) return item;
-    }
-    return avatars.first;
+  static AvatarOption avatarFor(String avatarId) {
+    return avatars.firstWhere(
+      (a) => a.id == avatarId,
+      orElse: () => avatars.first,
+    );
   }
 }
 
 ThemeData buildDuoTrapTheme() {
   const colorScheme = ColorScheme(
     brightness: Brightness.light,
-    primary: DuoTrapColors.primary,
-    onPrimary: DuoTrapColors.card,
-    secondary: DuoTrapColors.coral,
-    onSecondary: DuoTrapColors.card,
-    error: DuoTrapColors.coral,
-    onError: DuoTrapColors.card,
+    primary: DuoTrapColors.ink,
+    onPrimary: Colors.white,
+    secondary: DuoTrapColors.primary,
+    onSecondary: Colors.white,
+    error: DuoTrapColors.primary,
+    onError: Colors.white,
     surface: DuoTrapColors.card,
     onSurface: DuoTrapColors.ink,
   );
@@ -221,93 +205,80 @@ ThemeData buildDuoTrapTheme() {
     colorScheme: colorScheme,
     scaffoldBackgroundColor: DuoTrapColors.canvas,
     canvasColor: DuoTrapColors.canvas,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: DuoTrapColors.canvas,
-      foregroundColor: DuoTrapColors.ink,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      centerTitle: true,
-      titleTextStyle: TextStyle(
-        color: DuoTrapColors.ink,
-        fontSize: 19,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.2,
-      ),
-    ),
+    dividerColor: DuoTrapColors.border,
     dividerTheme: const DividerThemeData(
       color: DuoTrapColors.border,
       thickness: 1,
+      space: 1,
     ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: DuoTrapColors.primary,
-        foregroundColor: DuoTrapColors.card,
-        disabledBackgroundColor: DuoTrapColors.border,
-        disabledForegroundColor: DuoTrapColors.muted,
-        elevation: 0,
-        minimumSize: const Size.fromHeight(54),
-        textStyle: const TextStyle(
-          fontWeight: FontWeight.w800,
-          fontSize: 16,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        backgroundColor: DuoTrapColors.card,
-        foregroundColor: DuoTrapColors.ink,
-        side: const BorderSide(color: DuoTrapColors.border, width: 1.5),
-        minimumSize: const Size.fromHeight(54),
-        textStyle: const TextStyle(
-          fontWeight: FontWeight.w800,
-          fontSize: 16,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: DuoTrapColors.primary,
-        textStyle: const TextStyle(fontWeight: FontWeight.w800),
+    fontFamilyFallback: const [
+      'Nyala',
+      'Ebrima',
+      'Noto Sans Ethiopic',
+      'Abyssinica SIL',
+      'sans-serif',
+    ],
+    appBarTheme: const AppBarTheme(
+      backgroundColor: DuoTrapColors.canvas,
+      foregroundColor: DuoTrapColors.ink,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+        color: DuoTrapColors.ink,
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.4,
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: DuoTrapColors.inputFill,
-      hintStyle: const TextStyle(color: DuoTrapColors.muted),
-      labelStyle: const TextStyle(
-        color: DuoTrapColors.muted,
-        fontWeight: FontWeight.w700,
-      ),
+      fillColor: DuoTrapColors.card,
+      hintStyle: const TextStyle(color: DuoTrapColors.muted, fontSize: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: DuoTrapColors.border, width: 1.5),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: DuoTrapColors.border, width: 1),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: DuoTrapColors.border, width: 1.5),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: DuoTrapColors.primary, width: 2),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: DuoTrapColors.ink, width: 2),
       ),
     ),
-    dialogTheme: DialogThemeData(
-      backgroundColor: DuoTrapColors.card,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-    ),
-    snackBarTheme: SnackBarThemeData(
-      backgroundColor: DuoTrapColors.ink,
-      contentTextStyle: const TextStyle(
-        color: DuoTrapColors.card,
-        fontWeight: FontWeight.w700,
+    textTheme: const TextTheme(
+      displaySmall: TextStyle(
+        color: DuoTrapColors.ink,
+        fontSize: 34,
+        fontWeight: FontWeight.w900,
+        letterSpacing: -1.1,
+        height: 1.05,
       ),
-      behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      headlineMedium: TextStyle(
+        color: DuoTrapColors.ink,
+        fontSize: 22,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.5,
+      ),
+      titleLarge: TextStyle(
+        color: DuoTrapColors.ink,
+        fontSize: 17,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.3,
+      ),
+      bodyLarge: TextStyle(
+        color: DuoTrapColors.ink,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+      ),
+      bodyMedium: TextStyle(
+        color: DuoTrapColors.muted,
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+      ),
     ),
   );
 }

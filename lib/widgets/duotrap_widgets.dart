@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import 'package:duotrap/l10n/app_strings.dart';
-import 'package:duotrap/models/game_models.dart';
-import 'package:duotrap/theme/duotrap_theme.dart';
-import 'package:duotrap/widgets/bunker_art.dart';
+import '../l10n/app_strings.dart';
+import '../models/game_models.dart';
+import '../theme/duotrap_theme.dart';
+import 'bunker_art.dart';
 
+/// Minimal geometric player badge using monochrome ink or single vermilion accent.
 class PlayerAvatarBadge extends StatelessWidget {
   const PlayerAvatarBadge({
     super.key,
     required this.avatarId,
-    this.size = 40,
+    this.size = 38,
     this.inverted = false,
   });
 
@@ -20,20 +22,26 @@ class PlayerAvatarBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final option = DuoTrapCatalog.avatarFor(avatarId);
-    final bg = inverted ? option.tint : option.softTint;
-    final fg = inverted ? DuoTrapColors.card : option.tint;
+    final bg = inverted ? option.color : DuoTrapColors.inputFill;
+    final fg = inverted ? Colors.white : option.color;
+
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         color: bg,
-        shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(size * 0.28),
+        border: Border.all(
+          color: inverted ? option.color : DuoTrapColors.border,
+          width: 1.25,
+        ),
       ),
-      child: Icon(option.icon, color: fg, size: size * 0.52),
+      child: Icon(option.icon, color: fg, size: size * 0.5),
     );
   }
 }
 
+/// Editorial square-cut team marker in monochrome Ink / Stone or Vermilion.
 class TeamEmblemChip extends StatelessWidget {
   const TeamEmblemChip({
     super.key,
@@ -50,29 +58,32 @@ class TeamEmblemChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = DuoTrapCatalog.styleFor(team.colorId);
     final icon = DuoTrapCatalog.teamIconFor(team.iconId);
+    final displayName = strings.teamPresetName(team.colorId, team.name);
+
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 10 : 12,
-        vertical: compact ? 5 : 6,
+        horizontal: compact ? 8 : 10,
+        vertical: compact ? 4 : 6,
       ),
       decoration: BoxDecoration(
-        color: style.fillColor,
-        borderRadius: BorderRadius.circular(999),
+        color: style.tint,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: style.color.withValues(alpha: 0.35), width: 1.25),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: compact ? 14 : 16, color: style.foregroundColor),
+          Icon(icon.icon, color: style.color, size: compact ? 13 : 15),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
-              strings.teamPresetName(team.colorId, team.name),
+              displayName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: style.foregroundColor,
-                fontWeight: FontWeight.w800,
+                color: DuoTrapColors.ink,
                 fontSize: compact ? 12 : 13,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -83,46 +94,90 @@ class TeamEmblemChip extends StatelessWidget {
 }
 
 Future<void> showHowToPlayDialog(BuildContext context, AppStrings strings) {
-  return showDialog<void>(
+  return showModalBottomSheet<void>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(
-        strings.howToPlayTitle,
-        style: const TextStyle(
-          color: DuoTrapColors.ink,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: strings.howToPlayBullets
-            .map(
-              (line) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
-                  line,
-                  style: const TextStyle(
-                    color: DuoTrapColors.ink,
-                    fontSize: 13,
-                    height: 1.4,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            )
-            .toList(),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(strings.close),
-        ),
-      ],
+    backgroundColor: DuoTrapColors.card,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
     ),
+    builder: (ctx) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    strings.howToPlayTitle,
+                    style: const TextStyle(
+                      color: DuoTrapColors.ink,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    icon: const Icon(Icons.close_rounded, color: DuoTrapColors.muted),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Divider(),
+              const SizedBox(height: 12),
+              ...List.generate(strings.howToPlayBullets.length, (i) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 24,
+                        child: Text(
+                          '0${i + 1}',
+                          style: const TextStyle(
+                            color: DuoTrapColors.primary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          strings.howToPlayBullets[i],
+                          style: const TextStyle(
+                            color: DuoTrapColors.ink,
+                            fontSize: 14,
+                            height: 1.4,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+              const SizedBox(height: 6),
+              PlayfulButton(
+                label: strings.close,
+                onPressed: () => Navigator.of(ctx).pop(),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }
 
+/// Clean bottom sheet for Host setup (name + mark).
 class ProfileEditorSheet extends StatefulWidget {
   const ProfileEditorSheet({
     super.key,
@@ -177,131 +232,132 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final s = widget.strings;
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: DuoTrapColors.card,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      padding: EdgeInsets.fromLTRB(22, 14, 22, 22 + bottomInset),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: DuoTrapColors.border,
-                  borderRadius: BorderRadius.circular(999),
-                ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(22, 16, 22, 22 + bottomInset),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: DuoTrapColors.border,
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 14),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            widget.title,
+            style: const TextStyle(
+              color: DuoTrapColors.ink,
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.5,
+            ),
+          ),
+          if (widget.subtitle != null) ...[
+            const SizedBox(height: 4),
             Text(
-              widget.title,
-              style: const TextStyle(
-                color: DuoTrapColors.ink,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            if (widget.subtitle != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                widget.subtitle!,
-                style: const TextStyle(
-                  color: DuoTrapColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            TextField(
-              controller: _nameController,
-              maxLength: 18,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              style: const TextStyle(
-                color: DuoTrapColors.ink,
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-              ),
-              decoration: InputDecoration(
-                labelText: s.nickname,
-                hintText: s.nicknameHint,
-                counterText: '',
-                errorText: _error,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              s.pickAvatar,
-              style: const TextStyle(
-                color: DuoTrapColors.muted,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-              ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 74,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: DuoTrapCatalog.avatars.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (context, index) {
-                  final item = DuoTrapCatalog.avatars[index];
-                  final selected = item.id == _avatar;
-                  return GestureDetector(
-                    onTap: () => setState(() => _avatar = item.id),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      width: 66,
-                      decoration: BoxDecoration(
-                        color: selected ? item.tint : item.softTint,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            item.icon,
-                            size: 22,
-                            color: selected ? DuoTrapColors.card : item.tint,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            s.avatarLabel(item.id),
-                            style: TextStyle(
-                              color: selected ? DuoTrapColors.card : item.tint,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 20),
-            PlayfulButton(
-              label: widget.confirmLabel,
-              onPressed: _submit,
+              widget.subtitle!,
+              style: const TextStyle(color: DuoTrapColors.muted, fontSize: 13),
             ),
           ],
-        ),
+          const SizedBox(height: 18),
+          Text(
+            s.nickname.toUpperCase(),
+            style: const TextStyle(
+              color: DuoTrapColors.muted,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.9,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _nameController,
+            textCapitalization: TextCapitalization.words,
+            maxLength: 16,
+            style: const TextStyle(
+              color: DuoTrapColors.ink,
+              fontWeight: FontWeight.w700,
+            ),
+            decoration: InputDecoration(
+              counterText: '',
+              hintText: s.nicknameHint,
+              errorText: _error,
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            s.pickAvatar.toUpperCase(),
+            style: const TextStyle(
+              color: DuoTrapColors.muted,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.9,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: List.generate(DuoTrapCatalog.avatars.length, (index) {
+              final item = DuoTrapCatalog.avatars[index];
+              final selected = item.id == _avatar;
+              return GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _avatar = item.id);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: selected ? DuoTrapColors.ink : DuoTrapColors.inputFill,
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(
+                      color: selected ? DuoTrapColors.ink : DuoTrapColors.border,
+                      width: 1.25,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        item.icon,
+                        size: 16,
+                        color: selected ? Colors.white : DuoTrapColors.ink,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        s.avatarLabel(item.id),
+                        style: TextStyle(
+                          color: selected ? Colors.white : DuoTrapColors.ink,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 22),
+          PlayfulButton(
+            label: widget.confirmLabel,
+            onPressed: _submit,
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Compact, clean white top HUD with HP bar, role badge, timer, language
-/// toggle, and cancel/leave control.
+/// Sleek flat header bar with round, tabular countdown, HP meter, role & wallet strip.
 class TopBunkerHud extends StatelessWidget {
   const TopBunkerHud({
     super.key,
@@ -317,7 +373,6 @@ class TopBunkerHud extends StatelessWidget {
   final VoidCallback onCancelOrLeave;
 
   String _formatTimer(int seconds) {
-    if (seconds < 60) return '${seconds}s';
     final m = seconds ~/ 60;
     final s = (seconds % 60).toString().padLeft(2, '0');
     return '$m:$s';
@@ -326,191 +381,123 @@ class TopBunkerHud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isImposter = state.role == PlayerRole.imposter;
-    final urgent = state.timer <= 5;
+    final urgent = state.timer <= 10;
 
     return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       decoration: const BoxDecoration(
         color: DuoTrapColors.card,
-        boxShadow: [
-          BoxShadow(
-            color: DuoTrapColors.shadow,
-            blurRadius: 14,
-            offset: Offset(0, 4),
-          ),
-        ],
+        border: Border(
+          bottom: BorderSide(color: DuoTrapColors.border, width: 1.25),
+        ),
       ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 14, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Column(
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    key: const Key('match_cancel_button'),
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      size: 20,
-                      color: DuoTrapColors.muted,
-                    ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 32,
-                      minHeight: 32,
-                    ),
-                    tooltip: strings.cancelGame,
-                    onPressed: onCancelOrLeave,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    strings.roundHeader(
-                      state.round,
-                      GameConstants.totalRounds,
-                    ),
-                    style: const TextStyle(
-                      color: DuoTrapColors.ink,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      strings.phaseLabel(state.phase),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: DuoTrapColors.muted,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                  LanguageTogglePill(
-                    language: strings.lang,
-                    onToggle: onToggleLanguage,
-                  ),
-                  const SizedBox(width: 4),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.help_outline_rounded,
-                      size: 20,
-                      color: DuoTrapColors.muted,
-                    ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 30,
-                      minHeight: 30,
-                    ),
-                    onPressed: () => showHowToPlayDialog(context, strings),
-                  ),
-                  const SizedBox(width: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: urgent
-                          ? DuoTrapColors.coral
-                          : DuoTrapColors.primarySoft,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      _formatTimer(state.timer),
-                      style: TextStyle(
-                        color: urgent
-                            ? DuoTrapColors.card
-                            : DuoTrapColors.primary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ],
+              // Round label & phase tag
+              Text(
+                strings.roundHeader(state.round, GameConstants.totalRounds),
+                style: const TextStyle(
+                  color: DuoTrapColors.ink,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.3,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
               ),
-              const SizedBox(height: 8),
-              BunkerReactorMeter(
-                battery: state.battery,
-                label: strings.hpLabel,
+              const SizedBox(width: 8),
+              Text(
+                '·  ${strings.phaseLabel(state.phase)}',
+                style: const TextStyle(
+                  color: DuoTrapColors.muted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: DuoTrapColors.inputFill,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.stars_rounded,
-                          size: 15,
-                          color: DuoTrapColors.primary,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          strings.pointsLabel(state.wallet),
-                          style: const TextStyle(
-                            color: DuoTrapColors.ink,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
+              const Spacer(),
+              // Countdown
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: urgent ? DuoTrapColors.primarySoft : DuoTrapColors.inputFill,
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(
+                    color: urgent ? DuoTrapColors.primary : DuoTrapColors.border,
+                    width: 1,
                   ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isImposter
-                          ? DuoTrapColors.coralSoft
-                          : DuoTrapColors.primarySoft,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isImposter
-                              ? Icons.local_fire_department_rounded
-                              : Icons.verified_user_rounded,
-                          size: 14,
-                          color: isImposter
-                              ? DuoTrapColors.coral
-                              : DuoTrapColors.primary,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          strings.roleName(state.role),
-                          style: TextStyle(
-                            color: isImposter
-                                ? DuoTrapColors.coral
-                                : DuoTrapColors.primary,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
+                ),
+                child: Text(
+                  _formatTimer(state.timer),
+                  style: TextStyle(
+                    color: urgent ? DuoTrapColors.primary : DuoTrapColors.ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              LanguageTogglePill(
+                language: strings.lang,
+                onToggle: onToggleLanguage,
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                key: const Key('match_cancel_button'),
+                tooltip: strings.leaveGame,
+                visualDensity: VisualDensity.compact,
+                onPressed: onCancelOrLeave,
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: DuoTrapColors.ink,
+                  size: 21,
+                ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 10),
+          BunkerReactorMeter(
+            battery: state.battery,
+            label: strings.hpLabel,
+            compact: true,
+          ),
+          const SizedBox(height: 10),
+          const Divider(),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              // Role indicator (no bubbly pills)
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isImposter ? DuoTrapColors.primary : DuoTrapColors.ink,
+                ),
+              ),
+              const SizedBox(width: 7),
+              Text(
+                strings.roleName(state.role),
+                style: TextStyle(
+                  color: isImposter ? DuoTrapColors.primary : DuoTrapColors.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                strings.pointsLabel(state.wallet),
+                style: const TextStyle(
+                  color: DuoTrapColors.ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

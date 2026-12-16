@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import 'package:duotrap/l10n/app_strings.dart';
-import 'package:duotrap/network/duotrap_client.dart';
-import 'package:duotrap/network/hotspot_ip_service.dart';
-import 'package:duotrap/services/player_identity_service.dart';
-import 'package:duotrap/theme/duotrap_theme.dart';
-import 'package:duotrap/widgets/bunker_art.dart';
+import '../l10n/app_strings.dart';
+import '../network/duotrap_client.dart';
+import '../network/hotspot_ip_service.dart';
+import '../services/player_identity_service.dart';
+import '../theme/duotrap_theme.dart';
+import '../widgets/bunker_art.dart';
 
 class JoinScreen extends StatefulWidget {
   const JoinScreen({
@@ -32,11 +33,12 @@ class _JoinScreenState extends State<JoinScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _hostIpController;
   late final TextEditingController _pinController;
+
   late String _avatar;
   late AppLanguage _lang;
-
-  bool _scannerMode = false;
+  int _tabIndex = 0; // 0 = PIN & IP, 1 = Scan QR
   bool _connecting = false;
+  bool _handledQr = false;
   String? _error;
 
   @override
@@ -49,6 +51,13 @@ class _JoinScreenState extends State<JoinScreen> {
     _lang = widget.language;
   }
 
+  void _toggleLocalLanguage() {
+    widget.onToggleLanguage();
+    setState(() {
+      _lang = _lang == AppLanguage.en ? AppLanguage.am : AppLanguage.en;
+    });
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -57,15 +66,7 @@ class _JoinScreenState extends State<JoinScreen> {
     super.dispose();
   }
 
-  void _toggleLang() {
-    widget.onToggleLanguage();
-    setState(() {
-      _lang = _lang == AppLanguage.en ? AppLanguage.am : AppLanguage.en;
-    });
-  }
-
-  Future<void> _connectWithEndpoint(JoinEndpoint endpoint) async {
-    final s = AppStrings(_lang);
+  Future<void> _connectWithEndpoint(JoinEndpoint endpoint, AppStrings s) async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       setState(() => _error = s.enterNicknameError);
@@ -75,52 +76,51 @@ class _JoinScreenState extends State<JoinScreen> {
     setState(() {
       _connecting = true;
       _error = null;
-      _scannerMode = false;
     });
 
     await widget.identityService.saveProfile(name: name, avatar: _avatar);
+
     final ok = await widget.session.joinGame(
       endpoint: endpoint,
       playerId: widget.initialIdentity.playerId,
       name: name,
       avatar: _avatar,
     );
-    if (!mounted) return;
 
+    if (!mounted) return;
     if (ok) {
       Navigator.of(context).pop();
     } else {
       setState(() {
         _connecting = false;
+        _handledQr = false;
         _error = widget.session.lastError ?? s.couldNotConnect;
       });
     }
   }
 
-  void _submitManual() {
-    final s = AppStrings(_lang);
+  void _connectManual(AppStrings s) {
     final endpoint = JoinEndpoint.tryParseManual(
-      hostInput: _hostIpController.text,
-      pinInput: _pinController.text,
+      hostInput: _hostIpController.text.trim(),
+      pinInput: _pinController.text.trim(),
     );
     if (endpoint == null) {
       setState(() => _error = s.invalidIpPin);
       return;
     }
-    _connectWithEndpoint(endpoint);
+    _connectWithEndpoint(endpoint, s);
   }
 
-  void _onQrDetected(BarcodeCapture capture) {
-    if (_connecting) return;
+  void _onDetectQr(BarcodeCapture capture, AppStrings s) {
+    if (_handledQr || _connecting) return;
     for (final barcode in capture.barcodes) {
       final raw = barcode.rawValue;
       if (raw == null) continue;
       final endpoint = JoinEndpoint.tryParseQr(raw);
       if (endpoint != null) {
-        _hostIpController.text = '${endpoint.host}:${endpoint.port}';
-        _pinController.text = endpoint.pin;
-        _connectWithEndpoint(endpoint);
-        return;
+        _handledQr = true;
+        _connectWithEndpoint(endpoint, s);
+        break;
       }
     }
   }
@@ -130,294 +130,269 @@ class _JoinScreenState extends State<JoinScreen> {
     final s = AppStrings(_lang);
 
     return Scaffold(
+      backgroundColor: DuoTrapColors.canvas,
       appBar: AppBar(
         title: Text(s.joinGame),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 14),
-            child: Center(
-              child: LanguageTogglePill(
-                language: _lang,
-                onToggle: _toggleLang,
-              ),
+            padding: const EdgeInsets.only(right: 16),
+            child: LanguageTogglePill(
+              language: _lang,
+              onToggle: _toggleLocalLanguage,
             ),
           ),
         ],
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          children: [
-            SoftGameCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    s.playerProfile,
-                    style: const TextStyle(
-                      color: DuoTrapColors.ink,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              children: [
+                // Profile section (flat, open layout — no nested card boxes)
+                Text(
+                  s.nickname.toUpperCase(),
+                  style: const TextStyle(
+                    color: DuoTrapColors.muted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  key: const Key('join_name_field'),
+                  controller: _nameController,
+                  textCapitalization: TextCapitalization.words,
+                  maxLength: 16,
+                  style: const TextStyle(
+                    color: DuoTrapColors.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  decoration: InputDecoration(
+                    counterText: '',
+                    hintText: s.nicknameHint,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  s.pickAvatar.toUpperCase(),
+                  style: const TextStyle(
+                    color: DuoTrapColors.muted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: List.generate(DuoTrapCatalog.avatars.length, (index) {
+                    final item = DuoTrapCatalog.avatars[index];
+                    final selected = item.id == _avatar;
+                    return GestureDetector(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _avatar = item.id);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 11, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? DuoTrapColors.ink
+                              : DuoTrapColors.card,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(
+                            color: selected
+                                ? DuoTrapColors.ink
+                                : DuoTrapColors.border,
+                            width: 1.25,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              item.icon,
+                              size: 15,
+                              color: selected ? Colors.white : DuoTrapColors.ink,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              s.avatarLabel(item.id),
+                              style: TextStyle(
+                                color: selected ? Colors.white : DuoTrapColors.ink,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+
+                const SizedBox(height: 22),
+                const Divider(),
+                const SizedBox(height: 18),
+
+                // Flat segmented switcher
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: DuoTrapColors.inputFill,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: DuoTrapColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      _JoinModeTab(
+                        label: s.tabPinIp,
+                        icon: Icons.dialpad_rounded,
+                        selected: _tabIndex == 0,
+                        onTap: () => setState(() {
+                          _tabIndex = 0;
+                          _error = null;
+                        }),
+                      ),
+                      _JoinModeTab(
+                        label: s.tabScanQr,
+                        icon: Icons.qr_code_scanner_rounded,
+                        selected: _tabIndex == 1,
+                        onTap: () => setState(() {
+                          _tabIndex = 1;
+                          _error = null;
+                          _handledQr = false;
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                if (_error != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: DuoTrapColors.primarySoft,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                          color: DuoTrapColors.primary, width: 1.25),
+                    ),
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(
+                        color: DuoTrapColors.primary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
+                ],
+
+                if (_tabIndex == 0) ...[
+                  Text(
+                    s.hostIp.toUpperCase(),
+                    style: const TextStyle(
+                      color: DuoTrapColors.muted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   TextField(
-                    key: const Key('join_name_field'),
-                    controller: _nameController,
-                    maxLength: 18,
+                    key: const Key('join_host_ip_field'),
+                    controller: _hostIpController,
+                    keyboardType: TextInputType.url,
                     style: const TextStyle(
                       color: DuoTrapColors.ink,
                       fontWeight: FontWeight.w700,
-                      fontSize: 16,
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
-                    decoration: InputDecoration(
-                      labelText: s.nickname,
-                      hintText: s.nicknameHint,
+                    decoration: const InputDecoration(
+                      hintText: '192.168.43.1',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    s.pinLabel.toUpperCase(),
+                    style: const TextStyle(
+                      color: DuoTrapColors.muted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    key: const Key('join_pin_field'),
+                    controller: _pinController,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    style: const TextStyle(
+                      color: DuoTrapColors.ink,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 6,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                    decoration: const InputDecoration(
                       counterText: '',
+                      hintText: '4829',
                     ),
+                    onSubmitted: (_) => _connectManual(s),
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 68,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: DuoTrapCatalog.avatars.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, index) {
-                        final item = DuoTrapCatalog.avatars[index];
-                        final selected = item.id == _avatar;
-                        return GestureDetector(
-                          onTap: () => setState(() => _avatar = item.id),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
-                            width: 62,
-                            decoration: BoxDecoration(
-                              color: selected ? item.tint : item.softTint,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  item.icon,
-                                  size: 20,
-                                  color: selected
-                                      ? DuoTrapColors.card
-                                      : item.tint,
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  s.avatarLabel(item.id),
-                                  style: TextStyle(
-                                    color: selected
-                                        ? DuoTrapColors.card
-                                        : item.tint,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                  const SizedBox(height: 20),
+                  PlayfulButton(
+                    key: const Key('join_connect_button'),
+                    label: _connecting ? '...' : s.connectToRoom,
+                    onPressed: _connecting ? null : () => _connectManual(s),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: DuoTrapColors.card,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: const [
-                  BoxShadow(
-                    color: DuoTrapColors.shadow,
-                    blurRadius: 14,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _ModeTabButton(
-                      label: s.tabPinIp,
-                      icon: Icons.dialpad_rounded,
-                      selected: !_scannerMode,
-                      onTap: () => setState(() => _scannerMode = false),
-                    ),
-                  ),
-                  Expanded(
-                    child: _ModeTabButton(
-                      label: s.tabScanQr,
-                      icon: Icons.qr_code_scanner_rounded,
-                      selected: _scannerMode,
-                      onTap: () => setState(() => _scannerMode = true),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            if (_scannerMode)
-              SoftGameCard(
-                padding: EdgeInsets.zero,
-                child: SizedBox(
-                  height: 280,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(22),
-                    child: Stack(
-                      children: [
-                        MobileScanner(
-                          onDetect: _onQrDetected,
-                          errorBuilder: (context, error) => Center(
+                ] else ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      height: 280,
+                      decoration: BoxDecoration(
+                        color: DuoTrapColors.ink,
+                        border: Border.all(color: DuoTrapColors.ink, width: 1.5),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: MobileScanner(
+                        onDetect: (capture) => _onDetectQr(capture, s),
+                        errorBuilder: (context, error) {
+                          return Center(
                             child: Padding(
                               padding: const EdgeInsets.all(20),
                               child: Text(
                                 s.cameraUnavailable(error.errorCode.name),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  color: DuoTrapColors.ink,
+                                  color: Colors.white,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                        Center(
-                          child: Container(
-                            width: 180,
-                            height: 180,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                color: DuoTrapColors.card,
-                                width: 3,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                          );
+                        },
+                      ),
                     ),
                   ),
-                ),
-              )
-            else
-              SoftGameCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      s.connectHotspotTitle,
-                      style: const TextStyle(
-                        color: DuoTrapColors.ink,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      key: const Key('join_host_ip_field'),
-                      controller: _hostIpController,
-                      style: const TextStyle(
-                        color: DuoTrapColors.ink,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: s.hostIp,
-                        hintText: '192.168.43.1',
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        ActionChip(
-                          label: const Text('Android (192.168.43.1)'),
-                          backgroundColor: DuoTrapColors.primarySoft,
-                          side: BorderSide.none,
-                          labelStyle: const TextStyle(
-                            color: DuoTrapColors.primary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
-                          onPressed: () =>
-                              _hostIpController.text = '192.168.43.1',
-                        ),
-                        ActionChip(
-                          label: const Text('iOS (172.20.10.1)'),
-                          backgroundColor: DuoTrapColors.primarySoft,
-                          side: BorderSide.none,
-                          labelStyle: const TextStyle(
-                            color: DuoTrapColors.primary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
-                          onPressed: () =>
-                              _hostIpController.text = '172.20.10.1',
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      key: const Key('join_pin_field'),
-                      controller: _pinController,
-                      keyboardType: TextInputType.number,
-                      maxLength: 4,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: DuoTrapColors.ink,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 10,
-                        fontSize: 26,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: s.pinLabel,
-                        hintText: '4829',
-                        counterText: '',
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    PlayfulButton(
-                      key: const Key('join_connect_button'),
-                      label: s.connectToRoom,
-                      loading: _connecting,
-                      onPressed: _connecting ? null : _submitManual,
-                    ),
-                  ],
-                ),
-              ),
-            if (_error != null) ...[
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: DuoTrapColors.coralSoft,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  _error!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: DuoTrapColors.coral,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ],
+                ],
+              ],
         ),
       ),
     );
   }
 }
 
-class _ModeTabButton extends StatelessWidget {
-  const _ModeTabButton({
+class _JoinModeTab extends StatelessWidget {
+  const _JoinModeTab({
     required this.label,
     required this.icon,
     required this.selected,
@@ -431,34 +406,34 @@ class _ModeTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: selected ? DuoTrapColors.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: selected ? DuoTrapColors.card : DuoTrapColors.muted,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(
-                color: selected ? DuoTrapColors.card : DuoTrapColors.muted,
-                fontWeight: FontWeight.w800,
-                fontSize: 14,
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? DuoTrapColors.card : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? DuoTrapColors.ink : DuoTrapColors.muted,
               ),
-            ),
-          ],
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  color: selected ? DuoTrapColors.ink : DuoTrapColors.muted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

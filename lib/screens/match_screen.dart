@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import 'package:duotrap/l10n/app_strings.dart';
-import 'package:duotrap/models/game_models.dart';
-import 'package:duotrap/network/duotrap_client.dart';
-import 'package:duotrap/theme/duotrap_theme.dart';
-import 'package:duotrap/widgets/bunker_art.dart';
-import 'package:duotrap/widgets/duotrap_widgets.dart';
-import 'package:duotrap/widgets/partner_chat_drawer.dart';
+import '../l10n/app_strings.dart';
+import '../models/game_models.dart';
+import '../network/duotrap_client.dart';
+import '../theme/duotrap_theme.dart';
+import '../widgets/bunker_art.dart';
+import '../widgets/duotrap_widgets.dart';
+import '../widgets/partner_chat_drawer.dart';
 
 class MatchScreen extends StatelessWidget {
   const MatchScreen({
@@ -28,136 +29,157 @@ class MatchScreen extends StatelessWidget {
     );
     final canCancelForAll = session.isHostMode || hostIsBot;
 
-    await showDialog<void>(
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (ctx) => AlertDialog(
+        backgroundColor: DuoTrapColors.card,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: DuoTrapColors.ink, width: 1.5),
+        ),
         title: Text(
           canCancelForAll ? s.cancelGame : s.leaveGame,
           style: const TextStyle(
             color: DuoTrapColors.ink,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w900,
           ),
         ),
         content: Text(
           canCancelForAll ? s.cancelMatchConfirm : s.leaveMatchConfirm,
-          style: const TextStyle(
-            color: DuoTrapColors.muted,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(color: DuoTrapColors.muted, fontSize: 14),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(s.no),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(
+              s.no,
+              style: const TextStyle(
+                color: DuoTrapColors.muted,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-          if (canCancelForAll)
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                session.hostCancelMatch();
-              },
-              child: Text(s.cancelGame),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              s.yes,
+              style: const TextStyle(
+                color: DuoTrapColors.primary,
+                fontWeight: FontWeight.w900,
+              ),
             ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              session.leaveSession();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: DuoTrapColors.coral,
-              minimumSize: const Size(100, 42),
-            ),
-            child: Text(s.leaveGame),
           ),
         ],
       ),
     );
+
+    if (confirmed != true) return;
+    if (canCancelForAll) {
+      session.hostCancelMatch();
+    } else {
+      await session.leaveSession();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(language);
     final partnerName = state.partner?.name ?? 'Partner';
-    final showChatDrawer =
-        state.phase == GamePhase.action ||
-        state.phase == GamePhase.secretDeal ||
-        state.phase == GamePhase.roundSummary ||
-        state.phase == GamePhase.trial ||
-        state.phase == GamePhase.trialResult ||
-        state.phase == GamePhase.betrayal;
 
     return Scaffold(
       backgroundColor: DuoTrapColors.canvas,
-      body: Column(
-        children: [
-          TopBunkerHud(
-            state: state,
-            strings: s,
-            onToggleLanguage: onToggleLanguage,
-            onCancelOrLeave: () => _confirmCancelOrLeave(context, s),
-          ),
-          if (state.privateNotice != null && state.privateNotice!.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Container(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            TopBunkerHud(
+              state: state,
+              strings: s,
+              onToggleLanguage: onToggleLanguage,
+              onCancelOrLeave: () => _confirmCancelOrLeave(context, s),
+            ),
+
+            if (session.status == ConnectionStatus.reconnecting)
+              Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+                color: DuoTrapColors.primarySoft,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: Text(
+                  s.reconnecting,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: DuoTrapColors.primary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-                decoration: BoxDecoration(
+              ),
+
+            if (state.privateNotice != null)
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                decoration: const BoxDecoration(
                   color: DuoTrapColors.primarySoft,
-                  borderRadius: BorderRadius.circular(14),
+                  border: Border(
+                    bottom:
+                        BorderSide(color: DuoTrapColors.primary, width: 1),
+                  ),
                 ),
                 child: Text(
                   s.translateNotice(state.privateNotice!),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: DuoTrapColors.primary,
-                    fontWeight: FontWeight.w800,
                     fontSize: 12,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
+
+            Expanded(
+              child: switch (state.phase) {
+                GamePhase.secretDeal =>
+                  _SecretDealBriefingView(state: state, strings: s),
+                GamePhase.action => _ActionPhaseView(
+                    session: session,
+                    state: state,
+                    strings: s,
+                  ),
+                GamePhase.roundSummary =>
+                  _RoundSummaryView(state: state, strings: s),
+                GamePhase.trial => _TrialVoteView(
+                    session: session,
+                    state: state,
+                    strings: s,
+                  ),
+                GamePhase.trialResult =>
+                  _TrialResultView(state: state, strings: s),
+                GamePhase.betrayal => _BetrayalPhaseView(
+                    session: session,
+                    state: state,
+                    strings: s,
+                  ),
+                _ => const SizedBox.shrink(),
+              },
             ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
-              child: _buildPhaseBody(s),
-            ),
-          ),
-          if (showChatDrawer)
+
             PartnerChatDrawer(
               myPlayerId: state.myPlayerId,
               partnerName: partnerName,
               messages: state.partnerMessages,
-              chatLocked: state.chatLocked,
+              chatLocked:
+                  state.chatLocked || state.phase == GamePhase.betrayal,
               strings: s,
               onSendMessage: session.sendPartnerChat,
             ),
-        ],
+          ],
+        ),
       ),
     );
-  }
-
-  Widget _buildPhaseBody(AppStrings s) {
-    switch (state.phase) {
-      case GamePhase.secretDeal:
-        return _SecretDealBriefingView(state: state, strings: s);
-      case GamePhase.action:
-        return _ActionPhaseView(session: session, state: state, strings: s);
-      case GamePhase.roundSummary:
-        return _RoundSummaryView(state: state, strings: s);
-      case GamePhase.trial:
-        return _TrialVoteView(session: session, state: state, strings: s);
-      case GamePhase.trialResult:
-        return _TrialResultView(state: state, strings: s);
-      case GamePhase.betrayal:
-        return _BetrayalPhaseView(session: session, state: state, strings: s);
-      case GamePhase.lobby:
-      case GamePhase.gameOver:
-        return const SizedBox.shrink();
-    }
   }
 }
 
@@ -169,81 +191,79 @@ class _SecretDealBriefingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings;
     final deal = state.secretDeal;
-    if (deal != null) {
-      return SoftGameCard(
-        color: DuoTrapColors.primarySoft,
-        borderColor: DuoTrapColors.primary.withValues(alpha: 0.25),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    final partnerName = state.partner?.name ?? 'Partner';
+    final hasDeal = deal != null && deal.roundIssued == state.round;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      children: [
+        if (hasDeal) ...[
+          SoftGameCard(
+            color: DuoTrapColors.primarySoft,
+            borderColor: DuoTrapColors.primary,
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.auto_awesome_rounded,
-                  color: DuoTrapColors.primary,
-                  size: 22,
-                ),
-                const SizedBox(width: 8),
                 Text(
-                  strings.secretDealTitle,
+                  s.secretDealTitle.toUpperCase(),
                   style: const TextStyle(
                     color: DuoTrapColors.primary,
+                    fontSize: 11,
                     fontWeight: FontWeight.w900,
-                    fontSize: 20,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  s.secretDealText(deal),
+                  style: const TextStyle(
+                    color: DuoTrapColors.ink,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Divider(),
+                const SizedBox(height: 10),
+                Text(
+                  s.secretDealSharedNote(partnerName),
+                  style: const TextStyle(
+                    color: DuoTrapColors.muted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              strings.secretDealText(deal),
-              style: const TextStyle(
-                color: DuoTrapColors.ink,
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              strings.secretDealSharedNote(state.partner?.name ?? 'partner'),
-              style: const TextStyle(
-                color: DuoTrapColors.muted,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return SoftGameCard(
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
-      child: Column(
-        children: [
+          ),
+        ] else ...[
+          const SizedBox(height: 40),
           Text(
-            strings.roundBriefingTitle(state.round),
+            s.roundBriefingTitle(state.round),
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: DuoTrapColors.ink,
-              fontWeight: FontWeight.w800,
-              fontSize: 24,
+              fontSize: 28,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.8,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text(
-            strings.roundBriefingBody(state.timer),
+            s.roundBriefingBody(state.timer),
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: DuoTrapColors.muted,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
-              fontSize: 14,
             ),
           ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -264,86 +284,132 @@ class _ActionPhaseView extends StatelessWidget {
     final s = strings;
     final deal = state.secretDeal;
     final hasActiveDeal = deal != null && deal.roundIssued == state.round;
-    final multiplier =
-        hasActiveDeal && deal.type == SecretDealType.doubleStakes ? 2 : 1;
     final choice = state.myActionChoice;
     final partnerName = state.partner?.name ?? 'Partner';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
       children: [
         if (hasActiveDeal) ...[
-          SoftGameCard(
-            color: DuoTrapColors.primarySoft,
-            padding: const EdgeInsets.all(14),
-            radius: 18,
-            child: Text(
-              s.secretDealText(deal),
-              style: const TextStyle(
-                color: DuoTrapColors.ink,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-              ),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: DuoTrapColors.primarySoft,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: DuoTrapColors.primary, width: 1.25),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s.secretDealTitle.toUpperCase(),
+                  style: const TextStyle(
+                    color: DuoTrapColors.primary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  s.secretDealText(deal),
+                  style: const TextStyle(
+                    color: DuoTrapColors.ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
         ],
+
+        // Clean hairline partner sync status bar
         Row(
           children: [
-            if (state.myTeam != null)
-              TeamEmblemChip(team: state.myTeam!, strings: s, compact: true),
-            const Spacer(),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: state.partnerLocked
+                    ? DuoTrapColors.ink
+                    : DuoTrapColors.border,
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(
               state.partnerLocked
                   ? s.partnerReady(partnerName)
                   : s.partnerPicking(partnerName),
               style: TextStyle(
                 color: state.partnerLocked
-                    ? DuoTrapColors.primary
+                    ? DuoTrapColors.ink
                     : DuoTrapColors.muted,
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Text(
           s.actionInstruction(partnerName),
           style: const TextStyle(
-            color: DuoTrapColors.ink,
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
+            color: DuoTrapColors.muted,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 18),
+
+        // Two bold physical tabletop game cards (Heal vs Steal)
         _ActionChoiceCard(
           key: const Key('action_help_button'),
           title: s.helpTitle,
           rewardText: s.helpReward(
-            GameConstants.helpBatteryDelta * multiplier,
-            GameConstants.helpPointsPerPlayer * multiplier,
-          ),
-          icon: Icons.bolt_rounded,
-          accent: DuoTrapColors.primary,
-          softAccent: DuoTrapColors.primarySoft,
+              GameConstants.helpBatteryDelta, GameConstants.helpPointsPerPlayer),
+          icon: Icons.favorite_border_rounded,
+          accent: DuoTrapColors.ink,
+          softAccent: DuoTrapColors.inputFill,
           selected: choice == ActionChoice.help,
-          onTap: () => session.submitAction(ActionChoice.help),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            session.submitAction(ActionChoice.help);
+          },
         ),
         const SizedBox(height: 12),
         _ActionChoiceCard(
           key: const Key('action_steal_button'),
           title: s.stealTitle,
-          rewardText: s.stealReward(
-            GameConstants.stealBatteryDelta * multiplier,
-            GameConstants.stealPointsPerPlayer * multiplier,
-          ),
-          icon: Icons.flash_off_rounded,
-          accent: DuoTrapColors.coral,
-          softAccent: DuoTrapColors.coralSoft,
+          rewardText: s.stealReward(GameConstants.stealBatteryDelta,
+              GameConstants.stealPointsPerPlayer),
+          icon: Icons.bolt_rounded,
+          accent: DuoTrapColors.primary,
+          softAccent: DuoTrapColors.primarySoft,
           selected: choice == ActionChoice.steal,
-          onTap: () => session.submitAction(ActionChoice.steal),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            session.submitAction(ActionChoice.steal);
+          },
         ),
+
+        if (choice != null) ...[
+          const SizedBox(height: 16),
+          Text(
+            s.lockedConfirmation(
+              choice == ActionChoice.help ? s.helpTitle : s.stealTitle,
+              partnerName,
+            ),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: DuoTrapColors.ink,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -371,82 +437,75 @@ class _ActionChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: selected ? accent : DuoTrapColors.card,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: selected
-                ? accent.withValues(alpha: 0.28)
-                : DuoTrapColors.shadow,
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 100),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+        decoration: BoxDecoration(
+          color: selected ? softAccent : DuoTrapColors.card,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? accent : DuoTrapColors.border,
+            width: selected ? 2.2 : 1.5,
           ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(22),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-            child: Row(
-              children: [
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? Colors.white.withValues(alpha: 0.22)
-                        : softAccent,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 28,
-                    color: selected ? DuoTrapColors.card : accent,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          color: selected
-                              ? DuoTrapColors.card
-                              : DuoTrapColors.ink,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 19,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        rewardText,
-                        style: TextStyle(
-                          color: selected
-                              ? DuoTrapColors.card.withValues(alpha: 0.92)
-                              : accent,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (selected)
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    color: DuoTrapColors.card,
-                    size: 24,
-                  ),
-              ],
+          boxShadow: [
+            BoxShadow(
+              color: selected ? accent : DuoTrapColors.border,
+              offset: Offset(0, selected ? 2 : 3),
+              blurRadius: 0,
             ),
-          ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: accent, size: 24),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: DuoTrapColors.ink,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    rewardText,
+                    style: TextStyle(
+                      color: accent == DuoTrapColors.primary
+                          ? DuoTrapColors.primary
+                          : DuoTrapColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected ? accent : Colors.transparent,
+                border: Border.all(
+                  color: selected ? accent : DuoTrapColors.border,
+                  width: 1.5,
+                ),
+              ),
+              child: selected
+                  ? const Icon(Icons.check_rounded,
+                      size: 14, color: Colors.white)
+                  : null,
+            ),
+          ],
         ),
       ),
     );
@@ -465,85 +524,78 @@ class _RoundSummaryView extends StatelessWidget {
     final result = state.lastRoundResult;
     if (result == null) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
       children: [
         Text(
           s.roundResultsTitle(result.round),
-          textAlign: TextAlign.center,
           style: const TextStyle(
             color: DuoTrapColors.ink,
-            fontWeight: FontWeight.w800,
-            fontSize: 22,
+            fontSize: 26,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.7,
           ),
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _SummaryStatCard(
-                icon: Icons.bolt_rounded,
+        const SizedBox(height: 18),
+        const Divider(),
+        IntrinsicHeight(
+          child: Row(
+            children: [
+              _SummaryStatCell(
                 label: s.helpedLabel,
                 value: '${result.helpedCount}',
-                accent: DuoTrapColors.primary,
-                softBg: DuoTrapColors.primarySoft,
+                accent: DuoTrapColors.ink,
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _SummaryStatCard(
-                icon: Icons.flash_off_rounded,
+              const VerticalDivider(),
+              _SummaryStatCell(
                 label: s.stoleLabel,
                 value: '${result.stoleCount}',
-                accent: DuoTrapColors.coral,
-                softBg: DuoTrapColors.coralSoft,
+                accent: DuoTrapColors.primary,
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _SummaryStatCard(
-                icon: Icons.sync_problem_rounded,
+              const VerticalDivider(),
+              _SummaryStatCell(
                 label: s.missedLabel,
                 value: '${result.failedSyncCount}',
                 accent: DuoTrapColors.muted,
-                softBg: DuoTrapColors.inputFill,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        const Divider(),
+        const SizedBox(height: 18),
         if (result.failedSyncCount > 0) ...[
-          const SizedBox(height: 12),
           Text(
             s.failedSyncBanner(result.failedSyncCount),
-            textAlign: TextAlign.center,
             style: const TextStyle(
-              color: DuoTrapColors.coral,
+              color: DuoTrapColors.primary,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
-              fontSize: 14,
             ),
           ),
+          const SizedBox(height: 10),
         ],
-        const SizedBox(height: 16),
-        SoftGameCard(
-          color: result.bunkerShutDown
-              ? DuoTrapColors.coralSoft
-              : DuoTrapColors.primarySoft,
-          child: Text(
-            result.bunkerShutDown
-                ? s.hpZeroAlert
-                : s.hpUpdateLine(
-                    GameConstants.baselineRoundDrain,
-                    result.previousBattery,
-                    result.newBattery,
-                  ),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: result.bunkerShutDown
-                  ? DuoTrapColors.coral
-                  : DuoTrapColors.primary,
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
+        if (result.bunkerShutDown) ...[
+          Text(
+            s.hpZeroAlert,
+            style: const TextStyle(
+              color: DuoTrapColors.primary,
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
             ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        Text(
+          s.hpUpdateLine(
+            GameConstants.baselineRoundDrain,
+            result.previousBattery,
+            result.newBattery,
+          ),
+          style: const TextStyle(
+            color: DuoTrapColors.ink,
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            fontFeatures: [FontFeature.tabularFigures()],
           ),
         ),
       ],
@@ -551,55 +603,46 @@ class _RoundSummaryView extends StatelessWidget {
   }
 }
 
-class _SummaryStatCard extends StatelessWidget {
-  const _SummaryStatCard({
-    required this.icon,
+class _SummaryStatCell extends StatelessWidget {
+  const _SummaryStatCell({
     required this.label,
     required this.value,
     required this.accent,
-    required this.softBg,
   });
 
-  final IconData icon;
   final String label;
   final String value;
   final Color accent;
-  final Color softBg;
 
   @override
   Widget build(BuildContext context) {
-    return SoftGameCard(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      child: Column(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: softBg,
-              borderRadius: BorderRadius.circular(12),
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                color: accent,
+                fontSize: 34,
+                fontWeight: FontWeight.w900,
+                height: 1.0,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-            child: Icon(icon, color: accent, size: 20),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(
-              color: DuoTrapColors.ink,
-              fontWeight: FontWeight.w900,
-              fontSize: 28,
+            const SizedBox(height: 6),
+            Text(
+              label.toUpperCase(),
+              style: const TextStyle(
+                color: DuoTrapColors.muted,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.8,
+              ),
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(
-              color: DuoTrapColors.muted,
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -619,109 +662,105 @@ class _TrialVoteView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = strings;
-    final otherTeams =
-        state.teams.where((t) => t.teamId != state.myTeamId).toList();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
       children: [
         Text(
           s.trialTitle,
-          textAlign: TextAlign.center,
           style: const TextStyle(
             color: DuoTrapColors.ink,
-            fontWeight: FontWeight.w800,
-            fontSize: 22,
+            fontSize: 26,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.7,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           s.trialSub,
-          textAlign: TextAlign.center,
           style: const TextStyle(
             color: DuoTrapColors.muted,
-            fontWeight: FontWeight.w500,
-            fontSize: 13,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 16),
-        ...otherTeams.map((team) {
+        const Divider(),
+        ...List.generate(state.teams.length, (i) {
+          final team = state.teams[i];
           final selected = state.myVoteTeamId == team.teamId;
           final members = team.playerIds
-              .map(
-                (pid) => state.players
-                    .firstWhere(
-                      (p) => p.playerId == pid,
-                      orElse: () => PlayerInfo(
-                        playerId: pid,
-                        name: 'Player',
-                        avatar: 'fox',
-                        pairCode: '--',
-                        teamId: team.teamId,
-                        connected: true,
-                        isHost: false,
-                        hasSubmitted: false,
-                      ),
-                    )
-                    .name,
-              )
+              .map((pid) => state.players
+                  .firstWhere(
+                    (p) => p.playerId == pid,
+                    orElse: () => PlayerInfo(
+                      playerId: pid,
+                      name: pid,
+                      avatar: 'fox',
+                      pairCode: '--',
+                      teamId: null,
+                      connected: true,
+                      isHost: false,
+                      hasSubmitted: false,
+                    ),
+                  )
+                  .name)
               .join(' & ');
 
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: SoftGameCard(
-              padding: EdgeInsets.zero,
-              color: selected ? DuoTrapColors.primary : DuoTrapColors.card,
-              child: InkWell(
-                onTap: () => session.submitVote(team.teamId),
-                borderRadius: BorderRadius.circular(22),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
+          return Column(
+            children: [
+              InkWell(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  session.submitVote(team.teamId);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+                  color: selected
+                      ? DuoTrapColors.primarySoft
+                      : Colors.transparent,
                   child: Row(
                     children: [
-                      if (!selected)
-                        TeamEmblemChip(
-                          team: team,
-                          strings: s,
-                          compact: true,
-                        ),
-                      if (selected)
-                        Text(
-                          s.teamPresetName(team.colorId, team.name),
-                          style: const TextStyle(
-                            color: DuoTrapColors.card,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                          ),
-                        ),
-                      const SizedBox(width: 10),
+                      TeamEmblemChip(team: team, strings: s, compact: true),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           members,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: selected
-                                ? DuoTrapColors.card.withValues(alpha: 0.85)
-                                : DuoTrapColors.muted,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
+                          style: const TextStyle(
+                            color: DuoTrapColors.ink,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      Icon(
-                        selected
-                            ? Icons.check_circle_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        color: selected
-                            ? DuoTrapColors.card
-                            : DuoTrapColors.muted,
+                      Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: selected
+                              ? DuoTrapColors.primary
+                              : Colors.transparent,
+                          border: Border.all(
+                            color: selected
+                                ? DuoTrapColors.primary
+                                : DuoTrapColors.border,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: selected
+                            ? const Icon(Icons.check_rounded,
+                                size: 14, color: Colors.white)
+                            : null,
                       ),
                     ],
                   ),
                 ),
               ),
-            ),
+              const Divider(),
+            ],
           );
         }),
       ],
@@ -741,47 +780,54 @@ class _TrialResultView extends StatelessWidget {
     final res = state.lastTrialResult;
     if (res == null) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final isImposterCaught = res.wasImposter == true;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       children: [
         SoftGameCard(
-          color: res.wasImposter == true
-              ? DuoTrapColors.primarySoft
-              : DuoTrapColors.coralSoft,
+          color: isImposterCaught
+              ? DuoTrapColors.inputFill
+              : DuoTrapColors.primarySoft,
+          borderColor:
+              isImposterCaught ? DuoTrapColors.ink : DuoTrapColors.primary,
+          padding: const EdgeInsets.all(18),
           child: Text(
             s.trialHeadline(res),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: res.wasImposter == true
-                  ? DuoTrapColors.primary
-                  : DuoTrapColors.coral,
-              fontWeight: FontWeight.w800,
+            style: const TextStyle(
+              color: DuoTrapColors.ink,
               fontSize: 17,
+              fontWeight: FontWeight.w900,
+              height: 1.3,
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 18),
+        const Divider(),
         ...state.teams.map((team) {
           final count = res.voteCounts[team.teamId] ?? 0;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: SoftGameCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              radius: 18,
-              child: Row(
-                children: [
-                  TeamEmblemChip(team: team, strings: s, compact: true),
-                  const Spacer(),
-                  Text(
-                    s.votesCount(count),
-                    style: const TextStyle(
-                      color: DuoTrapColors.ink,
-                      fontWeight: FontWeight.w800,
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                child: Row(
+                  children: [
+                    TeamEmblemChip(team: team, strings: s, compact: true),
+                    const Spacer(),
+                    Text(
+                      s.votesCount(count),
+                      style: const TextStyle(
+                        color: DuoTrapColors.ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+              const Divider(),
+            ],
           );
         }),
       ],
@@ -806,49 +852,55 @@ class _BetrayalPhaseView extends StatelessWidget {
     final choice = state.myBetrayalChoice;
     final partnerName = state.partner?.name ?? 'Partner';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 24),
       children: [
         Text(
           s.finalChoiceTitle,
-          textAlign: TextAlign.center,
           style: const TextStyle(
             color: DuoTrapColors.ink,
-            fontWeight: FontWeight.w800,
-            fontSize: 22,
+            fontSize: 28,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.8,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
           s.finalChoiceSub(partnerName),
-          textAlign: TextAlign.center,
           style: const TextStyle(
             color: DuoTrapColors.muted,
-            fontWeight: FontWeight.w500,
-            fontSize: 13,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 22),
+
         _ActionChoiceCard(
           key: const Key('betrayal_loyal_button'),
           title: s.stayLoyalTitle,
           rewardText: s.stayLoyalReward,
-          icon: Icons.handshake_rounded,
-          accent: DuoTrapColors.primary,
-          softAccent: DuoTrapColors.primarySoft,
+          icon: Icons.handshake_outlined,
+          accent: DuoTrapColors.ink,
+          softAccent: DuoTrapColors.inputFill,
           selected: choice == BetrayalChoice.loyal,
-          onTap: () => session.submitBetrayal(BetrayalChoice.loyal),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            session.submitBetrayal(BetrayalChoice.loyal);
+          },
         ),
         const SizedBox(height: 12),
         _ActionChoiceCard(
           key: const Key('betrayal_betray_button'),
           title: s.betrayTitle,
           rewardText: s.betrayReward(partnerName),
-          icon: Icons.gavel_rounded,
-          accent: DuoTrapColors.coral,
-          softAccent: DuoTrapColors.coralSoft,
+          icon: Icons.cut_rounded,
+          accent: DuoTrapColors.primary,
+          softAccent: DuoTrapColors.primarySoft,
           selected: choice == BetrayalChoice.betray,
-          onTap: () => session.submitBetrayal(BetrayalChoice.betray),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            session.submitBetrayal(BetrayalChoice.betray);
+          },
         ),
       ],
     );
