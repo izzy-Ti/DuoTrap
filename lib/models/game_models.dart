@@ -113,6 +113,26 @@ class GameConstants {
     'Take the Deal 🤝',
     'Act normal 👀',
   ];
+
+  static const List<({String id, String defaultName})> teamStyleRefs = [
+    (id: 'volt', defaultName: 'Team Volt'),
+    (id: 'blackout', defaultName: 'Team Blackout'),
+    (id: 'surge', defaultName: 'Team Surge'),
+    (id: 'strike', defaultName: 'Team Strike'),
+    (id: 'pulse', defaultName: 'Team Pulse'),
+    (id: 'apex', defaultName: 'Team Apex'),
+  ];
+
+  static const List<String> teamIconIds = [
+    'bolt',
+    'shield',
+    'moon',
+    'hexagon',
+    'star',
+    'flame',
+    'diamond',
+    'compass',
+  ];
 }
 
 class PlayerInfo {

@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:duotrap/models/game_models.dart';
-import 'package:duotrap/theme/duotrap_theme.dart';
 
 class EnginePlayerRecord {
   EnginePlayerRecord({
@@ -243,17 +242,17 @@ class DuoTrapEngine {
   String? _createTeamPair(String playerAId, String playerBId) {
     _teamSequence++;
     final preset =
-        DuoTrapCatalog.teamStyles[(_teamSequence - 1) %
-            DuoTrapCatalog.teamStyles.length];
-    final icon =
-        DuoTrapCatalog.teamIcons[(_teamSequence - 1) %
-            DuoTrapCatalog.teamIcons.length];
+        GameConstants.teamStyleRefs[(_teamSequence - 1) %
+            GameConstants.teamStyleRefs.length];
+    final iconId =
+        GameConstants.teamIconIds[(_teamSequence - 1) %
+            GameConstants.teamIconIds.length];
     final teamId = 'team_$_teamSequence';
     final team = EngineTeamRecord(
       teamId: teamId,
       name: preset.defaultName,
       colorId: preset.id,
-      iconId: icon.id,
+      iconId: iconId,
       playerIds: [playerAId, playerBId],
     );
     _teams[teamId] = team;
