@@ -186,7 +186,7 @@ class DuoTrapHostServer {
         err = engine.updateTeamIdentity(
           playerId: playerId,
           name: raw['name'] as String? ?? '',
-          colorId: raw['colorId'] as String? ?? 'grenadine',
+          colorId: raw['colorId'] as String? ?? 'volt',
           iconId: raw['iconId'] as String? ?? 'shield',
         );
         break;
