@@ -101,22 +101,22 @@ ClientGameState _sampleState({
   const teams = [
     TeamInfo(
       teamId: 'team_1',
-      name: 'Team Amber',
-      colorId: 'amber',
+      name: 'Team Blue',
+      colorId: 'blue',
       iconId: 'bolt',
       playerIds: ['p0', 'p1'],
     ),
     TeamInfo(
       teamId: 'team_2',
-      name: 'Team Obsidian',
-      colorId: 'obsidian',
+      name: 'Team Coral',
+      colorId: 'coral',
       iconId: 'shield',
       playerIds: ['p2', 'p3'],
     ),
     TeamInfo(
       teamId: 'team_3',
-      name: 'Team Reactor',
-      colorId: 'reactor',
+      name: 'Team Mint',
+      colorId: 'mint',
       iconId: 'moon',
       playerIds: ['p4', 'p5'],
     ),
@@ -195,9 +195,10 @@ ClientGameState _sampleState({
 }
 
 void main() {
-  test('bold black/amber palette, longer timers, and JoinEndpoint work accurately', () {
-    expect(DuoTrapColors.amber, const Color(0xFFFF9F1C));
-    expect(DuoTrapColors.black, const Color(0xFF0A0A0E));
+  test('white theme palette, longer timers, and JoinEndpoint work accurately', () {
+    expect(DuoTrapColors.canvas, const Color(0xFFF5F7FC));
+    expect(DuoTrapColors.card, const Color(0xFFFFFFFF));
+    expect(DuoTrapColors.primary, const Color(0xFF2B59FF));
     expect(GameConstants.actionSeconds, 35);
     expect(GameConstants.trialSeconds, 60);
     expect(GameConstants.betrayalSeconds, 25);
@@ -254,8 +255,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('PAIRED TEAMS (3/3+)'), findsOneWidget);
-    expect(find.text('TEAM AMBER'), findsWidgets);
+    expect(find.text('Paired Teams (3/3+)'), findsOneWidget);
+    expect(find.text('Team Blue'), findsWidgets);
 
     // Action phase with quick-reply pills
     await tester.pumpWidget(
@@ -277,8 +278,8 @@ void main() {
       ),
     );
     expect(find.byType(BunkerReactorMeter), findsOneWidget);
-    expect(find.text('HELP BUNKER'), findsOneWidget);
-    expect(find.text('STEAL POWER'), findsOneWidget);
+    expect(find.text('Help Bunker'), findsOneWidget);
+    expect(find.text('Steal Power'), findsOneWidget);
     expect(find.text('Private Chat with Sam'), findsOneWidget);
 
     await tester.tap(find.text('Private Chat with Sam'));
@@ -302,8 +303,8 @@ void main() {
       ),
     );
     expect(find.text('Partner Chat Locked (Final Round)'), findsOneWidget);
-    expect(find.text('STAY LOYAL'), findsOneWidget);
-    expect(find.text('BETRAY PARTNER'), findsOneWidget);
+    expect(find.text('Stay Loyal'), findsOneWidget);
+    expect(find.text('Betray Partner'), findsOneWidget);
 
     // GameOver screen renders leaderboard & MVP
     await tester.pumpWidget(
@@ -317,8 +318,8 @@ void main() {
     );
     await tester.tap(find.text('Skip'));
     await tester.pump();
-    expect(find.text('GOOD GUYS WIN!'), findsOneWidget);
-    expect(find.text('LEADERBOARD'), findsOneWidget);
+    expect(find.text('Good Guys Win!'), findsOneWidget);
+    expect(find.text('Leaderboard'), findsOneWidget);
     expect(find.text('70 pts'), findsOneWidget);
   });
 }

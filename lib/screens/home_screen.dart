@@ -7,8 +7,8 @@ import 'package:duotrap/theme/duotrap_theme.dart';
 import 'package:duotrap/widgets/bunker_art.dart';
 import 'package:duotrap/widgets/duotrap_widgets.dart';
 
-/// Bold game Home Screen with a figurative Bunker graphic and two buttons only:
-/// **Host Game** and **Join Game**.
+/// Light, playful Home Screen with the custom 3D DuoTrap hero illustration and
+/// two buttons only: **Host Game** and **Join Game**.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -48,12 +48,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final profile = await showModalBottomSheet<({String name, String avatar})>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: DuoTrapColors.black,
+      backgroundColor: Colors.transparent,
       builder: (_) => ProfileEditorSheet(
         initialName: identity.name,
         initialAvatar: identity.avatar,
-        title: 'Host Game',
-        subtitle: 'Turn on Wi-Fi Hotspot first. Internet can stay off.',
+        title: 'Host a Match',
+        subtitle:
+            'Turn on your Wi-Fi hotspot first (no internet needed). You will also play!',
         confirmLabel: 'Create Room',
       ),
     );
@@ -103,59 +104,101 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: DuoTrapColors.black,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              const BunkerHeroGraphic(height: 158),
-              const SizedBox(height: 18),
-              const Text(
-                'DuoTrap',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: DuoTrapColors.amber,
-                  fontSize: 54,
-                  fontWeight: FontWeight.w900,
-                  height: 0.95,
-                  letterSpacing: -1.8,
+      backgroundColor: DuoTrapColors.canvas,
+      body: Column(
+        children: [
+          CurvedGameHeader(
+            padding: const EdgeInsets.fromLTRB(24, 18, 24, 34),
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    'Offline Party Game  •  Teams of 2',
+                    style: TextStyle(
+                      color: DuoTrapColors.card,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                '2 PLAYERS PER TEAM  •  KEEP THE BUNKER ALIVE',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: DuoTrapColors.amberMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.0,
+                const SizedBox(height: 10),
+                const Text(
+                  'DuoTrap',
+                  style: TextStyle(
+                    color: DuoTrapColors.card,
+                    fontSize: 40,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -1.0,
+                  ),
                 ),
-              ),
-              const Spacer(flex: 2),
-              ArcadeButton(
-                key: const Key('home_host_button'),
-                label: 'Host Game',
-                icon: Icons.cell_tower_rounded,
-                filled: true,
-                loading: _busy,
-                onPressed: _busy ? null : _onHostTapped,
-              ),
-              const SizedBox(height: 16),
-              ArcadeButton(
-                key: const Key('home_join_button'),
-                label: 'Join Game',
-                icon: Icons.qr_code_scanner_rounded,
-                filled: false,
-                onPressed: _busy ? null : _onJoinTapped,
-              ),
-              const SizedBox(height: 14),
-            ],
+              ],
+            ),
           ),
-        ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 6, 24, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Spacer(),
+                  Flexible(
+                    flex: 5,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 235),
+                      child: const BunkerHeroGraphic(height: 235),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Power the bunker.\nOutsmart the room.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: DuoTrapColors.ink,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Connect over one phone\'s hotspot — no internet required.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: DuoTrapColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const Spacer(),
+                  PlayfulButton(
+                    key: const Key('home_host_button'),
+                    label: 'Host Game',
+                    icon: Icons.wifi_tethering_rounded,
+                    primary: true,
+                    loading: _busy,
+                    onPressed: _busy ? null : _onHostTapped,
+                  ),
+                  const SizedBox(height: 12),
+                  PlayfulButton(
+                    key: const Key('home_join_button'),
+                    label: 'Join Game',
+                    icon: Icons.qr_code_scanner_rounded,
+                    primary: false,
+                    onPressed: _busy ? null : _onJoinTapped,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
