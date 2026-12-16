@@ -4,9 +4,11 @@ import 'package:duotrap/network/duotrap_client.dart';
 import 'package:duotrap/screens/join_screen.dart';
 import 'package:duotrap/services/player_identity_service.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
+import 'package:duotrap/widgets/bunker_art.dart';
 import 'package:duotrap/widgets/duotrap_widgets.dart';
 
-/// Bold minimalist Home Screen with two buttons only: **Host Game** and **Join Game**.
+/// Bold game Home Screen with a figurative Bunker graphic and two buttons only:
+/// **Host Game** and **Join Game**.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -104,82 +106,53 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: DuoTrapColors.black,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Spacer(flex: 2),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: DuoTrapColors.volt,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    '2 PLAYERS • 1 TRAP',
-                    style: TextStyle(
-                      color: DuoTrapColors.black,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 12,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
+              const Spacer(),
+              const BunkerHeroGraphic(height: 158),
+              const SizedBox(height: 18),
               const Text(
                 'DuoTrap',
+                textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: DuoTrapColors.volt,
-                  fontSize: 58,
+                  color: DuoTrapColors.amber,
+                  fontSize: 54,
                   fontWeight: FontWeight.w900,
                   height: 0.95,
-                  letterSpacing: -2.0,
+                  letterSpacing: -1.8,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               Text(
-                'Team up. Power the bunker.\nTrust nobody in Round 5.',
+                '2 PLAYERS PER TEAM  •  KEEP THE BUNKER ALIVE',
+                textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: DuoTrapColors.voltMuted,
-                  fontSize: 18,
-                  height: 1.35,
-                  fontWeight: FontWeight.w700,
+                  color: DuoTrapColors.amberMuted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.0,
                 ),
               ),
-              const Spacer(flex: 3),
-              ElevatedButton(
+              const Spacer(flex: 2),
+              ArcadeButton(
                 key: const Key('home_host_button'),
+                label: 'Host Game',
+                icon: Icons.cell_tower_rounded,
+                filled: true,
+                loading: _busy,
                 onPressed: _busy ? null : _onHostTapped,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(62),
-                ),
-                child: _busy
-                    ? const SizedBox(
-                        height: 22,
-                        width: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 3,
-                          color: DuoTrapColors.black,
-                        ),
-                      )
-                    : const Text('Host Game'),
+              ),
+              const SizedBox(height: 16),
+              ArcadeButton(
+                key: const Key('home_join_button'),
+                label: 'Join Game',
+                icon: Icons.qr_code_scanner_rounded,
+                filled: false,
+                onPressed: _busy ? null : _onJoinTapped,
               ),
               const SizedBox(height: 14),
-              OutlinedButton(
-                key: const Key('home_join_button'),
-                onPressed: _busy ? null : _onJoinTapped,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(62),
-                ),
-                child: const Text('Join Game'),
-              ),
-              const SizedBox(height: 12),
             ],
           ),
         ),

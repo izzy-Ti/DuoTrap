@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// Bold 2-color game palette:
-/// - Jet Black: `#09090B`
-/// - Electric Volt: `#D8FF00`
+/// Bold 2-color Bunker Reactor palette:
+/// - Obsidian Black: `#0A0A0E`
+/// - Electric Amber: `#FF9F1C`
 class DuoTrapColors {
   DuoTrapColors._();
 
-  static const Color black = Color(0xFF09090B);
-  static const Color volt = Color(0xFFD8FF00);
+  static const Color black = Color(0xFF0A0A0E);
+  static const Color amber = Color(0xFFFF9F1C);
 
-  // Subtle alpha-derived variants strictly from the two base colors.
-  static final Color blackSurface = volt.withValues(alpha: 0.07);
-  static final Color voltSoft = volt.withValues(alpha: 0.14);
-  static final Color voltMuted = volt.withValues(alpha: 0.68);
-  static final Color voltBorder = volt.withValues(alpha: 0.35);
-  static final Color blackMuted = black.withValues(alpha: 0.72);
+  static final Color amberSoft = amber.withValues(alpha: 0.14);
+  static final Color amberMuted = amber.withValues(alpha: 0.70);
+  static final Color amberBorder = amber.withValues(alpha: 0.36);
+  static final Color blackMuted = black.withValues(alpha: 0.74);
 }
 
 class TeamStylePreset {
@@ -62,44 +60,44 @@ class DuoTrapCatalog {
 
   static final List<TeamStylePreset> teamStyles = [
     const TeamStylePreset(
-      id: 'volt',
-      defaultName: 'Team Volt',
-      fillColor: DuoTrapColors.volt,
-      borderColor: DuoTrapColors.volt,
+      id: 'amber',
+      defaultName: 'Team Amber',
+      fillColor: DuoTrapColors.amber,
+      borderColor: DuoTrapColors.amber,
       foregroundColor: DuoTrapColors.black,
     ),
     const TeamStylePreset(
-      id: 'blackout',
-      defaultName: 'Team Blackout',
+      id: 'obsidian',
+      defaultName: 'Team Obsidian',
       fillColor: DuoTrapColors.black,
-      borderColor: DuoTrapColors.volt,
-      foregroundColor: DuoTrapColors.volt,
+      borderColor: DuoTrapColors.amber,
+      foregroundColor: DuoTrapColors.amber,
     ),
     TeamStylePreset(
-      id: 'surge',
-      defaultName: 'Team Surge',
-      fillColor: DuoTrapColors.voltSoft,
-      borderColor: DuoTrapColors.volt,
-      foregroundColor: DuoTrapColors.volt,
+      id: 'reactor',
+      defaultName: 'Team Reactor',
+      fillColor: DuoTrapColors.amberSoft,
+      borderColor: DuoTrapColors.amber,
+      foregroundColor: DuoTrapColors.amber,
     ),
     TeamStylePreset(
-      id: 'strike',
-      defaultName: 'Team Strike',
-      fillColor: DuoTrapColors.volt.withValues(alpha: 0.85),
+      id: 'forge',
+      defaultName: 'Team Forge',
+      fillColor: DuoTrapColors.amber.withValues(alpha: 0.84),
       borderColor: DuoTrapColors.black,
       foregroundColor: DuoTrapColors.black,
     ),
     TeamStylePreset(
-      id: 'pulse',
-      defaultName: 'Team Pulse',
+      id: 'bunker',
+      defaultName: 'Team Bunker',
       fillColor: DuoTrapColors.black,
-      borderColor: DuoTrapColors.voltMuted,
-      foregroundColor: DuoTrapColors.volt,
+      borderColor: DuoTrapColors.amberMuted,
+      foregroundColor: DuoTrapColors.amber,
     ),
     const TeamStylePreset(
       id: 'apex',
       defaultName: 'Team Apex',
-      fillColor: DuoTrapColors.volt,
+      fillColor: DuoTrapColors.amber,
       borderColor: DuoTrapColors.black,
       foregroundColor: DuoTrapColors.black,
     ),
@@ -156,14 +154,14 @@ class DuoTrapCatalog {
 ThemeData buildDuoTrapTheme() {
   const colorScheme = ColorScheme(
     brightness: Brightness.dark,
-    primary: DuoTrapColors.volt,
+    primary: DuoTrapColors.amber,
     onPrimary: DuoTrapColors.black,
-    secondary: DuoTrapColors.volt,
+    secondary: DuoTrapColors.amber,
     onSecondary: DuoTrapColors.black,
-    error: DuoTrapColors.volt,
+    error: DuoTrapColors.amber,
     onError: DuoTrapColors.black,
     surface: DuoTrapColors.black,
-    onSurface: DuoTrapColors.volt,
+    onSurface: DuoTrapColors.amber,
   );
 
   return ThemeData(
@@ -174,32 +172,32 @@ ThemeData buildDuoTrapTheme() {
     canvasColor: DuoTrapColors.black,
     appBarTheme: const AppBarTheme(
       backgroundColor: DuoTrapColors.black,
-      foregroundColor: DuoTrapColors.volt,
+      foregroundColor: DuoTrapColors.amber,
       elevation: 0,
       centerTitle: true,
       titleTextStyle: TextStyle(
-        color: DuoTrapColors.volt,
+        color: DuoTrapColors.amber,
         fontSize: 20,
         fontWeight: FontWeight.w900,
-        letterSpacing: 1.0,
+        letterSpacing: 1.2,
       ),
     ),
     dividerTheme: DividerThemeData(
-      color: DuoTrapColors.voltBorder,
+      color: DuoTrapColors.amberBorder,
       thickness: 1.5,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: DuoTrapColors.volt,
+        backgroundColor: DuoTrapColors.amber,
         foregroundColor: DuoTrapColors.black,
-        disabledBackgroundColor: DuoTrapColors.voltSoft,
-        disabledForegroundColor: DuoTrapColors.voltMuted,
+        disabledBackgroundColor: DuoTrapColors.amberSoft,
+        disabledForegroundColor: DuoTrapColors.amberMuted,
         elevation: 0,
-        minimumSize: const Size.fromHeight(56),
+        minimumSize: const Size.fromHeight(58),
         textStyle: const TextStyle(
           fontWeight: FontWeight.w900,
           fontSize: 17,
-          letterSpacing: 0.8,
+          letterSpacing: 0.9,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -207,13 +205,13 @@ ThemeData buildDuoTrapTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: DuoTrapColors.volt,
-        side: const BorderSide(color: DuoTrapColors.volt, width: 2.2),
-        minimumSize: const Size.fromHeight(56),
+        foregroundColor: DuoTrapColors.amber,
+        side: const BorderSide(color: DuoTrapColors.amber, width: 2.2),
+        minimumSize: const Size.fromHeight(58),
         textStyle: const TextStyle(
           fontWeight: FontWeight.w900,
           fontSize: 17,
-          letterSpacing: 0.8,
+          letterSpacing: 0.9,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -221,36 +219,36 @@ ThemeData buildDuoTrapTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: DuoTrapColors.volt,
+        foregroundColor: DuoTrapColors.amber,
         textStyle: const TextStyle(fontWeight: FontWeight.w900),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: DuoTrapColors.black,
-      hintStyle: TextStyle(color: DuoTrapColors.voltMuted),
+      hintStyle: TextStyle(color: DuoTrapColors.amberMuted),
       labelStyle: const TextStyle(
-        color: DuoTrapColors.volt,
-        fontWeight: FontWeight.w700,
+        color: DuoTrapColors.amber,
+        fontWeight: FontWeight.w800,
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: DuoTrapColors.volt, width: 1.6),
+        borderSide: const BorderSide(color: DuoTrapColors.amber, width: 1.8),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: DuoTrapColors.volt, width: 2.5),
+        borderSide: const BorderSide(color: DuoTrapColors.amber, width: 2.6),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: DuoTrapColors.black,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: DuoTrapColors.volt, width: 2),
+        side: const BorderSide(color: DuoTrapColors.amber, width: 2.2),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: DuoTrapColors.volt,
+      backgroundColor: DuoTrapColors.amber,
       contentTextStyle: const TextStyle(
         color: DuoTrapColors.black,
         fontWeight: FontWeight.w900,

@@ -186,7 +186,7 @@ class DuoTrapHostServer {
         err = engine.updateTeamIdentity(
           playerId: playerId,
           name: raw['name'] as String? ?? '',
-          colorId: raw['colorId'] as String? ?? 'volt',
+          colorId: raw['colorId'] as String? ?? 'amber',
           iconId: raw['iconId'] as String? ?? 'shield',
         );
         break;
@@ -202,7 +202,7 @@ class DuoTrapHostServer {
             choice: choice,
           );
           if (err == null && engine.allPlayersSubmittedAction) {
-            engine.fastForwardTimerTo(1);
+            engine.fastForwardTimerTo(3);
           }
         }
         break;
@@ -225,7 +225,7 @@ class DuoTrapHostServer {
           targetTeamId: raw['targetTeamId'] as String? ?? '',
         );
         if (err == null && engine.allPlayersSubmittedVote) {
-          engine.fastForwardTimerTo(1);
+          engine.fastForwardTimerTo(3);
         }
         break;
       case WsMessageTypes.finalBetrayal:
@@ -235,7 +235,7 @@ class DuoTrapHostServer {
         } else {
           err = engine.submitBetrayal(playerId: playerId, choice: choice);
           if (err == null && engine.allPlayersSubmittedBetrayal) {
-            engine.fastForwardTimerTo(1);
+            engine.fastForwardTimerTo(3);
           }
         }
         break;

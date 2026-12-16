@@ -111,7 +111,7 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
               child: SafeArea(
                 bottom: false,
                 child: Material(
-                  color: DuoTrapColors.volt,
+                  color: DuoTrapColors.amber,
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                     child: Text(

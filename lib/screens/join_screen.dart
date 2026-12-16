@@ -5,6 +5,7 @@ import 'package:duotrap/network/duotrap_client.dart';
 import 'package:duotrap/network/hotspot_ip_service.dart';
 import 'package:duotrap/services/player_identity_service.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
+import 'package:duotrap/widgets/bunker_art.dart';
 
 class JoinScreen extends StatefulWidget {
   const JoinScreen({
@@ -113,7 +114,7 @@ class _JoinScreenState extends State<JoinScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('JOIN ROOM')),
+      appBar: AppBar(title: const Text('JOIN BUNKER')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -123,7 +124,7 @@ class _JoinScreenState extends State<JoinScreen> {
               controller: _nameController,
               maxLength: 18,
               style: const TextStyle(
-                color: DuoTrapColors.volt,
+                color: DuoTrapColors.amber,
                 fontWeight: FontWeight.w900,
                 fontSize: 18,
               ),
@@ -150,10 +151,13 @@ class _JoinScreenState extends State<JoinScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
                         color: selected
-                            ? DuoTrapColors.volt
+                            ? DuoTrapColors.amber
                             : DuoTrapColors.black,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: DuoTrapColors.volt, width: 2),
+                        border: Border.all(
+                          color: DuoTrapColors.amber,
+                          width: 2,
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -162,7 +166,7 @@ class _JoinScreenState extends State<JoinScreen> {
                             size: 18,
                             color: selected
                                 ? DuoTrapColors.black
-                                : DuoTrapColors.volt,
+                                : DuoTrapColors.amber,
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -170,7 +174,7 @@ class _JoinScreenState extends State<JoinScreen> {
                             style: TextStyle(
                               color: selected
                                   ? DuoTrapColors.black
-                                  : DuoTrapColors.volt,
+                                  : DuoTrapColors.amber,
                               fontWeight: FontWeight.w900,
                               fontSize: 12,
                             ),
@@ -211,7 +215,7 @@ class _JoinScreenState extends State<JoinScreen> {
                 decoration: BoxDecoration(
                   color: DuoTrapColors.black,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: DuoTrapColors.volt, width: 2.5),
+                  border: Border.all(color: DuoTrapColors.amber, width: 2.5),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
@@ -225,7 +229,7 @@ class _JoinScreenState extends State<JoinScreen> {
                             'Camera unavailable (${error.errorCode.name}). Use PIN & IP.',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                              color: DuoTrapColors.volt,
+                              color: DuoTrapColors.amber,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
@@ -239,7 +243,7 @@ class _JoinScreenState extends State<JoinScreen> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: DuoTrapColors.volt,
+                            color: DuoTrapColors.amber,
                             width: 3,
                           ),
                         ),
@@ -253,7 +257,7 @@ class _JoinScreenState extends State<JoinScreen> {
                 key: const Key('join_host_ip_field'),
                 controller: _hostIpController,
                 style: const TextStyle(
-                  color: DuoTrapColors.volt,
+                  color: DuoTrapColors.amber,
                   fontWeight: FontWeight.w900,
                   fontSize: 16,
                 ),
@@ -306,7 +310,7 @@ class _JoinScreenState extends State<JoinScreen> {
                 maxLength: 4,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: DuoTrapColors.volt,
+                  color: DuoTrapColors.amber,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 10,
                   fontSize: 28,
@@ -318,27 +322,19 @@ class _JoinScreenState extends State<JoinScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              ElevatedButton(
+              ArcadeButton(
                 key: const Key('join_connect_button'),
+                label: 'CONNECT',
+                loading: _connecting,
                 onPressed: _connecting ? null : _submitManual,
-                child: _connecting
-                    ? const SizedBox(
-                        height: 22,
-                        width: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 3,
-                          color: DuoTrapColors.black,
-                        ),
-                      )
-                    : const Text('CONNECT'),
               ),
             ],
             if (_error != null) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: DuoTrapColors.volt,
+                  color: DuoTrapColors.amber,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -379,9 +375,9 @@ class _ModeTabButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: selected ? DuoTrapColors.volt : DuoTrapColors.black,
+          color: selected ? DuoTrapColors.amber : DuoTrapColors.black,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: DuoTrapColors.volt, width: 2),
+          border: Border.all(color: DuoTrapColors.amber, width: 2),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -389,13 +385,13 @@ class _ModeTabButton extends StatelessWidget {
             Icon(
               icon,
               size: 18,
-              color: selected ? DuoTrapColors.black : DuoTrapColors.volt,
+              color: selected ? DuoTrapColors.black : DuoTrapColors.amber,
             ),
             const SizedBox(width: 8),
             Text(
               label,
               style: TextStyle(
-                color: selected ? DuoTrapColors.black : DuoTrapColors.volt,
+                color: selected ? DuoTrapColors.black : DuoTrapColors.amber,
                 fontWeight: FontWeight.w900,
                 fontSize: 14,
               ),
