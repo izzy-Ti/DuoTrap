@@ -20,17 +20,17 @@ class MatchScreen extends StatelessWidget {
   String _phaseLabel() {
     switch (state.phase) {
       case GamePhase.secretDeal:
-        return 'BRIEFING';
+        return 'Briefing';
       case GamePhase.action:
-        return 'CHOOSE MOVE';
+        return 'Action Phase';
       case GamePhase.roundSummary:
-        return 'ROUND RESULT';
+        return 'Round Summary';
       case GamePhase.trial:
-        return 'TRIAL VOTE';
+        return 'Trial & Vote';
       case GamePhase.trialResult:
-        return 'VERDICT';
+        return 'Verdict';
       case GamePhase.betrayal:
-        return 'FINAL TRAP';
+        return 'Partner Betrayal';
       case GamePhase.lobby:
       case GamePhase.gameOver:
         return '';
@@ -49,44 +49,49 @@ class MatchScreen extends StatelessWidget {
         state.phase == GamePhase.betrayal;
 
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            TopBunkerHud(state: state, phaseLabel: _phaseLabel()),
-            if (state.privateNotice != null && state.privateNotice!.isNotEmpty)
-              Container(
+      backgroundColor: DuoTrapColors.canvas,
+      body: Column(
+        children: [
+          TopBunkerHud(state: state, phaseLabel: _phaseLabel()),
+          if (state.privateNotice != null && state.privateNotice!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+              child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+                  horizontal: 14,
                   vertical: 10,
                 ),
-                color: DuoTrapColors.amber,
+                decoration: BoxDecoration(
+                  color: DuoTrapColors.violetSoft,
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 child: Text(
-                  state.privateNotice!.toUpperCase(),
+                  state.privateNotice!,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: DuoTrapColors.black,
-                    fontWeight: FontWeight.w900,
+                    color: DuoTrapColors.violet,
+                    fontWeight: FontWeight.w800,
                     fontSize: 12,
                   ),
                 ),
               ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: _buildPhaseBody(),
-              ),
             ),
-            if (showChatDrawer)
-              PartnerChatDrawer(
-                myPlayerId: state.myPlayerId,
-                partnerName: partnerName,
-                messages: state.partnerMessages,
-                chatLocked: state.chatLocked,
-                onSendMessage: session.sendPartnerChat,
-              ),
-          ],
-        ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
+              child: _buildPhaseBody(),
+            ),
+          ),
+          if (showChatDrawer)
+            PartnerChatDrawer(
+              myPlayerId: state.myPlayerId,
+              partnerName: partnerName,
+              messages: state.partnerMessages,
+              chatLocked: state.chatLocked,
+              onSendMessage: session.sendPartnerChat,
+            ),
+        ],
       ),
     );
   }
@@ -121,30 +126,34 @@ class _SecretDealBriefingView extends StatelessWidget {
   Widget build(BuildContext context) {
     final deal = state.secretDeal;
     if (deal != null) {
-      return Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: DuoTrapColors.amber,
-          borderRadius: BorderRadius.circular(18),
-        ),
+      return SoftGameCard(
+        color: DuoTrapColors.violetSoft,
+        borderColor: DuoTrapColors.violet.withValues(alpha: 0.28),
+        padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(
-                  Icons.mark_email_unread_rounded,
-                  color: DuoTrapColors.black,
-                  size: 30,
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: DuoTrapColors.violet,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.auto_awesome_rounded,
+                    color: DuoTrapColors.card,
+                    size: 22,
+                  ),
                 ),
-                SizedBox(width: 10),
-                Text(
-                  'SECRET DEAL',
+                const SizedBox(width: 12),
+                const Text(
+                  'Secret Deal!',
                   style: TextStyle(
-                    color: DuoTrapColors.black,
+                    color: DuoTrapColors.violet,
                     fontWeight: FontWeight.w900,
-                    fontSize: 28,
-                    letterSpacing: -0.5,
+                    fontSize: 22,
                   ),
                 ),
               ],
@@ -153,19 +162,19 @@ class _SecretDealBriefingView extends StatelessWidget {
             Text(
               deal.description,
               style: const TextStyle(
-                color: DuoTrapColors.black,
-                fontWeight: FontWeight.w800,
-                fontSize: 18,
-                height: 1.35,
+                color: DuoTrapColors.ink,
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                height: 1.4,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Text(
-              'Shared with ${state.partner?.name ?? "partner"}. Keep quiet.',
-              style: TextStyle(
-                color: DuoTrapColors.blackMuted,
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
+              'Only you and ${state.partner?.name ?? "your partner"} see this card.',
+              style: const TextStyle(
+                color: DuoTrapColors.muted,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
               ),
             ),
           ],
@@ -173,32 +182,40 @@ class _SecretDealBriefingView extends StatelessWidget {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 34),
+    return SoftGameCard(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
       child: Column(
         children: [
-          const Icon(
-            Icons.visibility_off_rounded,
-            size: 56,
-            color: DuoTrapColors.amber,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'ROUND ${state.round}',
-            style: const TextStyle(
-              color: DuoTrapColors.amber,
-              fontWeight: FontWeight.w900,
-              fontSize: 40,
+          Container(
+            width: 64,
+            height: 64,
+            decoration: const BoxDecoration(
+              color: DuoTrapColors.primarySoft,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.hourglass_top_rounded,
+              size: 32,
+              color: DuoTrapColors.primary,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           Text(
-            'Secret Deals going out...\nStarting in ${state.timer}s',
+            'Round ${state.round} Briefing',
+            style: const TextStyle(
+              color: DuoTrapColors.ink,
+              fontWeight: FontWeight.w800,
+              fontSize: 22,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Secret Deals are being sent out to lucky teams. Action starts in ${state.timer}s!',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: DuoTrapColors.amberMuted,
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
+            style: const TextStyle(
+              color: DuoTrapColors.muted,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
               height: 1.4,
             ),
           ),
@@ -227,77 +244,231 @@ class _ActionPhaseView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (hasActiveDeal) ...[
-          Container(
-            margin: const EdgeInsets.only(bottom: 14),
+          SoftGameCard(
+            color: DuoTrapColors.violetSoft,
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: DuoTrapColors.amberSoft,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: DuoTrapColors.amber, width: 2),
-            ),
-            child: Text(
-              'DEAL: ${deal.description}',
-              style: const TextStyle(
-                color: DuoTrapColors.amber,
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
-              ),
+            radius: 18,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 18,
+                  color: DuoTrapColors.violet,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    deal.description,
+                    style: const TextStyle(
+                      color: DuoTrapColors.ink,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+          const SizedBox(height: 12),
         ],
         Row(
           children: [
             if (state.myTeam != null)
               TeamEmblemChip(team: state.myTeam!, compact: true),
             const Spacer(),
-            Text(
-              state.partnerLocked
-                  ? '${partnerName.toUpperCase()} LOCKED'
-                  : '${partnerName.toUpperCase()} PICKING...',
-              style: TextStyle(
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
                 color: state.partnerLocked
-                    ? DuoTrapColors.amber
-                    : DuoTrapColors.amberMuted,
-                fontWeight: FontWeight.w900,
-                fontSize: 12,
-                letterSpacing: 0.6,
+                    ? DuoTrapColors.mintSoft
+                    : DuoTrapColors.card,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    state.partnerLocked
+                        ? Icons.check_circle_rounded
+                        : Icons.schedule_rounded,
+                    size: 14,
+                    color: state.partnerLocked
+                        ? DuoTrapColors.mint
+                        : DuoTrapColors.muted,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    state.partnerLocked
+                        ? '$partnerName ready'
+                        : '$partnerName picking...',
+                    style: TextStyle(
+                      color: state.partnerLocked
+                          ? DuoTrapColors.mint
+                          : DuoTrapColors.muted,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
-        const SizedBox(height: 18),
-        ArcadeButton(
+        const SizedBox(height: 14),
+        _ActionChoiceCard(
           key: const Key('action_help_button'),
-          label: 'HELP BUNKER',
-          subtitle:
-              '+${GameConstants.helpBatteryDelta * multiplier}% BATTERY   •   +${GameConstants.helpPointsPerPlayer * multiplier} PTS',
+          title: 'Help Bunker',
+          rewardText:
+              '+${GameConstants.helpBatteryDelta * multiplier}% Power  •  +${GameConstants.helpPointsPerPlayer * multiplier} pts',
+          description: 'Team up with $partnerName to recharge the pod.',
           icon: Icons.bolt_rounded,
-          filled: choice == ActionChoice.help,
-          minHeight: 112,
-          onPressed: () => session.submitAction(ActionChoice.help),
+          accent: DuoTrapColors.mint,
+          softAccent: DuoTrapColors.mintSoft,
+          selected: choice == ActionChoice.help,
+          onTap: () => session.submitAction(ActionChoice.help),
         ),
-        const SizedBox(height: 18),
-        ArcadeButton(
+        const SizedBox(height: 14),
+        _ActionChoiceCard(
           key: const Key('action_steal_button'),
-          label: 'STEAL POWER',
-          subtitle:
-              '${GameConstants.stealBatteryDelta * multiplier}% BATTERY   •   +${GameConstants.stealPointsPerPlayer * multiplier} PTS',
+          title: 'Steal Power',
+          rewardText:
+              '${GameConstants.stealBatteryDelta * multiplier}% Power  •  +${GameConstants.stealPointsPerPlayer * multiplier} pts',
+          description: 'Drain the bunker for a big personal coin payout.',
           icon: Icons.flash_off_rounded,
-          filled: choice == ActionChoice.steal,
-          minHeight: 112,
-          onPressed: () => session.submitAction(ActionChoice.steal),
+          accent: DuoTrapColors.coral,
+          softAccent: DuoTrapColors.coralSoft,
+          selected: choice == ActionChoice.steal,
+          onTap: () => session.submitAction(ActionChoice.steal),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 12),
         Text(
-          'Match $partnerName\'s move or both earn 0 pts.',
+          'Both partners must pick the exact same move or earn 0 pts.',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: DuoTrapColors.amberMuted,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+          style: const TextStyle(
+            color: DuoTrapColors.muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ActionChoiceCard extends StatelessWidget {
+  const _ActionChoiceCard({
+    super.key,
+    required this.title,
+    required this.rewardText,
+    required this.description,
+    required this.icon,
+    required this.accent,
+    required this.softAccent,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String rewardText;
+  final String description;
+  final IconData icon;
+  final Color accent;
+  final Color softAccent;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: selected ? accent : DuoTrapColors.card,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: selected
+                ? accent.withValues(alpha: 0.30)
+                : DuoTrapColors.shadow,
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(24),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? Colors.white.withValues(alpha: 0.22)
+                        : softAccent,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 30,
+                    color: selected ? DuoTrapColors.card : accent,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: selected
+                              ? DuoTrapColors.card
+                              : DuoTrapColors.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 19,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        rewardText,
+                        style: TextStyle(
+                          color: selected
+                              ? DuoTrapColors.card.withValues(alpha: 0.92)
+                              : accent,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        description,
+                        style: TextStyle(
+                          color: selected
+                              ? DuoTrapColors.card.withValues(alpha: 0.85)
+                              : DuoTrapColors.muted,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (selected)
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: DuoTrapColors.card,
+                    size: 26,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -316,38 +487,44 @@ class _RoundSummaryView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'ROUND ${result.round} RESULTS',
+          'Round ${result.round} Results',
           textAlign: TextAlign.center,
           style: const TextStyle(
-            color: DuoTrapColors.amber,
-            fontWeight: FontWeight.w900,
-            fontSize: 24,
+            color: DuoTrapColors.ink,
+            fontWeight: FontWeight.w800,
+            fontSize: 22,
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         Row(
           children: [
             Expanded(
-              child: _BigStatTile(
+              child: _SummaryStatCard(
                 icon: Icons.bolt_rounded,
-                label: 'HELPED',
+                label: 'Helped',
                 value: '${result.helpedCount}',
+                accent: DuoTrapColors.mint,
+                softBg: DuoTrapColors.mintSoft,
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _BigStatTile(
+              child: _SummaryStatCard(
                 icon: Icons.flash_off_rounded,
-                label: 'STOLE',
+                label: 'Stole',
                 value: '${result.stoleCount}',
+                accent: DuoTrapColors.coral,
+                softBg: DuoTrapColors.coralSoft,
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _BigStatTile(
+              child: _SummaryStatCard(
                 icon: Icons.sync_problem_rounded,
-                label: 'MISSED',
+                label: 'Missed',
                 value: '${result.failedSyncCount}',
+                accent: DuoTrapColors.muted,
+                softBg: DuoTrapColors.inputFill,
               ),
             ),
           ],
@@ -358,33 +535,28 @@ class _RoundSummaryView extends StatelessWidget {
             '${result.failedSyncCount} ${result.failedSyncCount == 1 ? 'team' : 'teams'} failed to agree!',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: DuoTrapColors.amber,
-              fontWeight: FontWeight.w900,
-              fontSize: 15,
+              color: DuoTrapColors.coral,
+              fontWeight: FontWeight.w800,
+              fontSize: 14,
             ),
           ),
         ],
-        const SizedBox(height: 18),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: result.bunkerShutDown
-                ? DuoTrapColors.amber
-                : DuoTrapColors.black,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: DuoTrapColors.amber, width: 2),
-          ),
+        const SizedBox(height: 16),
+        SoftGameCard(
+          color: result.bunkerShutDown
+              ? DuoTrapColors.coralSoft
+              : DuoTrapColors.primarySoft,
           child: Text(
             result.bunkerShutDown
-                ? 'BUNKER AT 0% — IMPOSTERS WIN!'
-                : 'BATTERY: ${result.previousBattery}% → ${result.newBattery}%',
+                ? 'Bunker Power hit 0% — Imposters win!'
+                : 'Battery after -${GameConstants.baselineRoundDrain}% drain: ${result.previousBattery}% → ${result.newBattery}%',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: result.bunkerShutDown
-                  ? DuoTrapColors.black
-                  : DuoTrapColors.amber,
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
+                  ? DuoTrapColors.coral
+                  : DuoTrapColors.primary,
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
             ),
           ),
         ),
@@ -393,47 +565,52 @@ class _RoundSummaryView extends StatelessWidget {
   }
 }
 
-class _BigStatTile extends StatelessWidget {
-  const _BigStatTile({
+class _SummaryStatCard extends StatelessWidget {
+  const _SummaryStatCard({
     required this.icon,
     required this.label,
     required this.value,
+    required this.accent,
+    required this.softBg,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final Color accent;
+  final Color softBg;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        color: DuoTrapColors.black,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DuoTrapColors.amber, width: 2),
-      ),
+    return SoftGameCard(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       child: Column(
         children: [
-          Icon(icon, color: DuoTrapColors.amber, size: 22),
-          const SizedBox(height: 6),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: softBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: accent, size: 20),
+          ),
+          const SizedBox(height: 8),
           Text(
             value,
             style: const TextStyle(
-              color: DuoTrapColors.amber,
+              color: DuoTrapColors.ink,
               fontWeight: FontWeight.w900,
-              fontSize: 34,
-              height: 1.0,
+              fontSize: 28,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(
-              color: DuoTrapColors.amberMuted,
-              fontWeight: FontWeight.w900,
+            style: const TextStyle(
+              color: DuoTrapColors.muted,
+              fontWeight: FontWeight.w700,
               fontSize: 12,
-              letterSpacing: 0.8,
             ),
           ),
         ],
@@ -456,28 +633,22 @@ class _TrialVoteView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(
-          Icons.campaign_rounded,
-          color: DuoTrapColors.amber,
-          size: 46,
-        ),
-        const SizedBox(height: 8),
         const Text(
-          'WHO ARE THE IMPOSTERS?',
+          'Who Are the Imposters?',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: DuoTrapColors.amber,
-            fontWeight: FontWeight.w900,
+            color: DuoTrapColors.ink,
+            fontWeight: FontWeight.w800,
             fontSize: 22,
           ),
         ),
         const SizedBox(height: 6),
-        Text(
-          'Debate out loud, then vote secretly.',
+        const Text(
+          'Discuss out loud in the room, then vote secretly below.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: DuoTrapColors.amberMuted,
-            fontWeight: FontWeight.w700,
+            color: DuoTrapColors.muted,
+            fontWeight: FontWeight.w500,
             fontSize: 13,
           ),
         ),
@@ -502,62 +673,55 @@ class _TrialVoteView extends StatelessWidget {
                     )
                     .name,
               )
-              .join(' + ');
+              .join(' & ');
 
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: InkWell(
-              onTap: () => session.submitVote(team.teamId),
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: selected ? DuoTrapColors.amber : DuoTrapColors.black,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: DuoTrapColors.amber,
-                    width: selected ? 3 : 2,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            team.name.toUpperCase(),
-                            style: TextStyle(
-                              color: selected
-                                  ? DuoTrapColors.black
-                                  : DuoTrapColors.amber,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                            ),
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: SoftGameCard(
+              padding: EdgeInsets.zero,
+              color: selected ? DuoTrapColors.primary : DuoTrapColors.card,
+              child: InkWell(
+                onTap: () => session.submitVote(team.teamId),
+                borderRadius: BorderRadius.circular(24),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      if (!selected) TeamEmblemChip(team: team, compact: true),
+                      if (selected)
+                        Text(
+                          team.name,
+                          style: const TextStyle(
+                            color: DuoTrapColors.card,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            members,
-                            style: TextStyle(
-                              color: selected
-                                  ? DuoTrapColors.blackMuted
-                                  : DuoTrapColors.amberMuted,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
+                        ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          members,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: selected
+                                ? DuoTrapColors.card.withValues(alpha: 0.85)
+                                : DuoTrapColors.muted,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    Icon(
-                      selected
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      color: selected
-                          ? DuoTrapColors.black
-                          : DuoTrapColors.amber,
-                    ),
-                  ],
+                      Icon(
+                        selected
+                            ? Icons.check_circle_rounded
+                            : Icons.radio_button_unchecked_rounded,
+                        color: selected
+                            ? DuoTrapColors.card
+                            : DuoTrapColors.muted,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -581,51 +745,43 @@ class _TrialResultView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: DuoTrapColors.amber,
-            borderRadius: BorderRadius.circular(16),
-          ),
+        SoftGameCard(
+          color: res.wasImposter == true
+              ? DuoTrapColors.mintSoft
+              : DuoTrapColors.coralSoft,
           child: Text(
             res.headline,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: DuoTrapColors.black,
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
+            style: TextStyle(
+              color: res.wasImposter == true
+                  ? DuoTrapColors.mint
+                  : DuoTrapColors.coral,
+              fontWeight: FontWeight.w800,
+              fontSize: 17,
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         ...state.teams.map((team) {
           final count = res.voteCounts[team.teamId] ?? 0;
-          return Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: DuoTrapColors.black,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: DuoTrapColors.amberBorder, width: 1.5),
-            ),
-            child: Row(
-              children: [
-                Text(
-                  team.name.toUpperCase(),
-                  style: const TextStyle(
-                    color: DuoTrapColors.amber,
-                    fontWeight: FontWeight.w900,
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: SoftGameCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              radius: 18,
+              child: Row(
+                children: [
+                  TeamEmblemChip(team: team, compact: true),
+                  const Spacer(),
+                  Text(
+                    '$count ${count == 1 ? 'vote' : 'votes'}',
+                    style: const TextStyle(
+                      color: DuoTrapColors.ink,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-                const Spacer(),
-                Text(
-                  '$count ${count == 1 ? 'VOTE' : 'VOTES'}',
-                  style: const TextStyle(
-                    color: DuoTrapColors.amber,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         }),
@@ -648,50 +804,48 @@ class _BetrayalPhaseView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(
-          Icons.lock_person_rounded,
-          color: DuoTrapColors.amber,
-          size: 48,
-        ),
-        const SizedBox(height: 8),
         const Text(
-          'PARTNER BETRAYAL',
+          'Final Choice',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: DuoTrapColors.amber,
-            fontWeight: FontWeight.w900,
-            fontSize: 26,
+            color: DuoTrapColors.ink,
+            fontWeight: FontWeight.w800,
+            fontSize: 24,
           ),
         ),
         const SizedBox(height: 6),
         Text(
-          'Hidden from $partnerName. Pick your final move.',
+          'Hidden even from $partnerName. Trust or betray?',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: DuoTrapColors.amberMuted,
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
+          style: const TextStyle(
+            color: DuoTrapColors.muted,
+            fontWeight: FontWeight.w500,
+            fontSize: 13,
           ),
         ),
-        const SizedBox(height: 18),
-        ArcadeButton(
+        const SizedBox(height: 16),
+        _ActionChoiceCard(
           key: const Key('betrayal_loyal_button'),
-          label: 'STAY LOYAL',
-          subtitle: 'Both loyal = +25 PTS each',
+          title: 'Stay Loyal',
+          rewardText: '+25 pts each if both stay loyal',
+          description: 'Keep 100% of your wallet and share the loyalty bonus.',
           icon: Icons.handshake_rounded,
-          filled: choice == BetrayalChoice.loyal,
-          minHeight: 112,
-          onPressed: () => session.submitBetrayal(BetrayalChoice.loyal),
+          accent: DuoTrapColors.mint,
+          softAccent: DuoTrapColors.mintSoft,
+          selected: choice == BetrayalChoice.loyal,
+          onTap: () => session.submitBetrayal(BetrayalChoice.loyal),
         ),
-        const SizedBox(height: 18),
-        ArcadeButton(
+        const SizedBox(height: 14),
+        _ActionChoiceCard(
           key: const Key('betrayal_betray_button'),
-          label: 'BETRAY PARTNER',
-          subtitle: 'Steal 50% wallet (both betray = -40%)',
+          title: 'Betray Partner',
+          rewardText: 'Steal 50% of $partnerName\'s wallet',
+          description: 'If you both betray, you each lose 40%.',
           icon: Icons.gavel_rounded,
-          filled: choice == BetrayalChoice.betray,
-          minHeight: 112,
-          onPressed: () => session.submitBetrayal(BetrayalChoice.betray),
+          accent: DuoTrapColors.coral,
+          softAccent: DuoTrapColors.coralSoft,
+          selected: choice == BetrayalChoice.betray,
+          onTap: () => session.submitBetrayal(BetrayalChoice.betray),
         ),
       ],
     );

@@ -111,15 +111,15 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
               child: SafeArea(
                 bottom: false,
                 child: Material(
-                  color: DuoTrapColors.amber,
+                  color: DuoTrapColors.coral,
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                     child: Text(
                       'Connection lost — reconnecting to Host...',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: DuoTrapColors.black,
-                        fontWeight: FontWeight.w900,
+                        color: DuoTrapColors.card,
+                        fontWeight: FontWeight.w800,
                         fontSize: 12,
                       ),
                     ),

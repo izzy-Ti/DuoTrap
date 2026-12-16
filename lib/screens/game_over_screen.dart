@@ -6,6 +6,7 @@ import 'package:duotrap/models/game_models.dart';
 import 'package:duotrap/network/duotrap_client.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
 import 'package:duotrap/widgets/bunker_art.dart';
+import 'package:duotrap/widgets/duotrap_widgets.dart';
 
 class GameOverScreen extends StatefulWidget {
   const GameOverScreen({
@@ -91,249 +92,281 @@ class _GameOverScreenState extends State<GameOverScreen> {
     final impostersWon = summary.winnerFaction == 'IMPOSTERS';
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('FINAL REVEAL'),
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded),
-          tooltip: 'Leave Room',
-          onPressed: () => widget.session.leaveSession(),
-        ),
-        actions: [
-          if (!_showLeaderboard)
-            TextButton(
-              onPressed: _skipReveal,
-              child: const Text('Skip'),
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: DuoTrapColors.amber,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Column(
-                children: [
-                  Icon(
-                    impostersWon
-                        ? Icons.warning_amber_rounded
-                        : Icons.emoji_events_rounded,
-                    color: DuoTrapColors.black,
-                    size: 40,
+      backgroundColor: DuoTrapColors.canvas,
+      body: Column(
+        children: [
+          CurvedGameHeader(
+            padding: const EdgeInsets.fromLTRB(12, 8, 14, 28),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: DuoTrapColors.card,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    impostersWon ? 'IMPOSTERS WIN!' : 'GOOD GUYS WIN!',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: DuoTrapColors.black,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 32,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    summary.winReason,
-                    textAlign: TextAlign.center,
+                  tooltip: 'Leave Room',
+                  onPressed: () => widget.session.leaveSession(),
+                ),
+                const Expanded(
+                  child: Text(
+                    'Final Reveal',
                     style: TextStyle(
-                      color: DuoTrapColors.blackMuted,
+                      color: DuoTrapColors.card,
                       fontWeight: FontWeight.w800,
-                      fontSize: 13,
+                      fontSize: 20,
                     ),
                   ),
-                ],
-              ),
+                ),
+                if (!_showLeaderboard)
+                  TextButton(
+                    onPressed: _skipReveal,
+                    style: TextButton.styleFrom(
+                      foregroundColor: DuoTrapColors.card,
+                    ),
+                    child: const Text('Skip'),
+                  ),
+              ],
             ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: DuoTrapColors.black,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: DuoTrapColors.amber, width: 2),
-              ),
-              child: Text(
-                summary.convertedTeamHappened
-                    ? 'IMPOSTERS: ${summary.originalImposterTeamName.toUpperCase()} → ${summary.finalImposterTeamName.toUpperCase()}'
-                    : 'IMPOSTERS: ${summary.originalImposterTeamName.toUpperCase()}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: DuoTrapColors.amber,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-            if (summary.betrayalReveals.isNotEmpty) ...[
-              const SizedBox(height: 18),
-              const Text(
-                'BETRAYALS',
-                style: TextStyle(
-                  color: DuoTrapColors.amber,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ...summary.betrayalReveals
-                  .take(_revealedPairsCount)
-                  .map(
-                    (pair) => Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: DuoTrapColors.black,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: DuoTrapColors.amberBorder,
-                          width: 1.8,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            pair.teamName.toUpperCase(),
-                            style: const TextStyle(
-                              color: DuoTrapColors.amber,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          _PairRow(
-                            name: pair.playerAName,
-                            choice: pair.playerAChoice,
-                            before: pair.playerABefore,
-                            after: pair.playerAAfter,
-                          ),
-                          const SizedBox(height: 4),
-                          _PairRow(
-                            name: pair.playerBName,
-                            choice: pair.playerBChoice,
-                            before: pair.playerBBefore,
-                            after: pair.playerBAfter,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-            ],
-            if (_showLeaderboard) ...[
-              const SizedBox(height: 18),
-              const Text(
-                'LEADERBOARD',
-                style: TextStyle(
-                  color: DuoTrapColors.amber,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ...summary.leaderboard.map((entry) {
-                final isMvp = entry.rank == 1;
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isMvp ? DuoTrapColors.amber : DuoTrapColors.black,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: DuoTrapColors.amber,
-                      width: isMvp ? 2.5 : 1.5,
-                    ),
-                  ),
-                  child: Row(
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+              children: [
+                SoftGameCard(
+                  color: impostersWon
+                      ? DuoTrapColors.coralSoft
+                      : DuoTrapColors.mintSoft,
+                  child: Column(
                     children: [
-                      Text(
-                        '#${entry.rank}',
-                        style: TextStyle(
-                          color:
-                              isMvp ? DuoTrapColors.black : DuoTrapColors.amber,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 20,
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: impostersWon
+                              ? DuoTrapColors.coral
+                              : DuoTrapColors.mint,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          impostersWon
+                              ? Icons.local_fire_department_rounded
+                              : Icons.emoji_events_rounded,
+                          color: DuoTrapColors.card,
+                          size: 30,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              entry.name.toUpperCase(),
-                              style: TextStyle(
-                                color: isMvp
-                                    ? DuoTrapColors.black
-                                    : DuoTrapColors.amber,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 16,
-                              ),
-                            ),
-                            Text(
-                              '${entry.finalRole.displayName}${entry.title != null ? ' • ${entry.title}' : ''}',
-                              style: TextStyle(
-                                color: isMvp
-                                    ? DuoTrapColors.blackMuted
-                                    : DuoTrapColors.amberMuted,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
+                      const SizedBox(height: 10),
+                      Text(
+                        impostersWon ? 'Imposters Win!' : 'Good Guys Win!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: impostersWon
+                              ? DuoTrapColors.coral
+                              : DuoTrapColors.mint,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 28,
                         ),
                       ),
+                      const SizedBox(height: 6),
                       Text(
-                        '${entry.wallet} pts',
+                        summary.winReason,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: DuoTrapColors.ink,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SoftGameCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'The Imposters Were',
                         style: TextStyle(
-                          color:
-                              isMvp ? DuoTrapColors.black : DuoTrapColors.amber,
-                          fontWeight: FontWeight.w900,
+                          color: DuoTrapColors.muted,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        summary.convertedTeamHappened
+                            ? '${summary.originalImposterTeamName} → ${summary.finalImposterTeamName}'
+                            : summary.originalImposterTeamName,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: DuoTrapColors.ink,
+                          fontWeight: FontWeight.w800,
                           fontSize: 17,
                         ),
                       ),
                     ],
                   ),
-                );
-              }),
-              const SizedBox(height: 18),
-              if (widget.session.isHostMode) ...[
-                ArcadeButton(
-                  key: const Key('rematch_keep_teams_button'),
-                  label: 'PLAY AGAIN',
-                  filled: true,
-                  onPressed: () =>
-                      widget.session.hostRematch(shufflePartners: false),
                 ),
-                const SizedBox(height: 14),
-                ArcadeButton(
-                  key: const Key('rematch_shuffle_button'),
-                  label: 'SHUFFLE PARTNERS',
-                  filled: false,
-                  onPressed: () =>
-                      widget.session.hostRematch(shufflePartners: true),
-                ),
-              ] else
-                Text(
-                  'WAITING FOR HOST...',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: DuoTrapColors.amberMuted,
-                    fontWeight: FontWeight.w900,
+                if (summary.betrayalReveals.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Partner Betrayal Reveal',
+                    style: TextStyle(
+                      color: DuoTrapColors.ink,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
                   ),
-                ),
-            ],
-          ],
-        ),
+                  const SizedBox(height: 8),
+                  ...summary.betrayalReveals
+                      .take(_revealedPairsCount)
+                      .map(
+                        (pair) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: SoftGameCard(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  pair.teamName,
+                                  style: const TextStyle(
+                                    color: DuoTrapColors.primary,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                _PairRow(
+                                  name: pair.playerAName,
+                                  choice: pair.playerAChoice,
+                                  before: pair.playerABefore,
+                                  after: pair.playerAAfter,
+                                ),
+                                const SizedBox(height: 4),
+                                _PairRow(
+                                  name: pair.playerBName,
+                                  choice: pair.playerBChoice,
+                                  before: pair.playerBBefore,
+                                  after: pair.playerBAfter,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                ],
+                if (_showLeaderboard) ...[
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Leaderboard',
+                    style: TextStyle(
+                      color: DuoTrapColors.ink,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...summary.leaderboard.map((entry) {
+                    final isMvp = entry.rank == 1;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: SoftGameCard(
+                        color: isMvp
+                            ? DuoTrapColors.goldSoft
+                            : DuoTrapColors.card,
+                        borderColor: isMvp ? DuoTrapColors.gold : null,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              '#${entry.rank}',
+                              style: TextStyle(
+                                color: isMvp
+                                    ? DuoTrapColors.gold
+                                    : DuoTrapColors.muted,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 18,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            PlayerAvatarBadge(
+                              avatarId: entry.avatar,
+                              size: 38,
+                              inverted: isMvp,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    entry.name,
+                                    style: const TextStyle(
+                                      color: DuoTrapColors.ink,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${entry.finalRole.displayName}${entry.title != null ? ' • ${entry.title}' : ''}',
+                                    style: const TextStyle(
+                                      color: DuoTrapColors.muted,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              '${entry.wallet} pts',
+                              style: const TextStyle(
+                                color: DuoTrapColors.ink,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 16),
+                  if (widget.session.isHostMode) ...[
+                    PlayfulButton(
+                      key: const Key('rematch_keep_teams_button'),
+                      label: 'Play Again (Keep Teams)',
+                      primary: true,
+                      onPressed: () =>
+                          widget.session.hostRematch(shufflePartners: false),
+                    ),
+                    const SizedBox(height: 10),
+                    PlayfulButton(
+                      key: const Key('rematch_shuffle_button'),
+                      label: 'Shuffle Partners',
+                      primary: false,
+                      onPressed: () =>
+                          widget.session.hostRematch(shufflePartners: true),
+                    ),
+                  ] else
+                    const Text(
+                      'Waiting for Host to start the next match...',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: DuoTrapColors.muted,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -361,8 +394,8 @@ class _PairRow extends StatelessWidget {
           child: Text(
             name,
             style: const TextStyle(
-              color: DuoTrapColors.amber,
-              fontWeight: FontWeight.w800,
+              color: DuoTrapColors.ink,
+              fontWeight: FontWeight.w700,
               fontSize: 14,
             ),
           ),
@@ -370,15 +403,14 @@ class _PairRow extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            color: betrayed ? DuoTrapColors.amber : DuoTrapColors.black,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: DuoTrapColors.amber),
+            color: betrayed ? DuoTrapColors.coralSoft : DuoTrapColors.mintSoft,
+            borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
-            choice.wireValue,
+            betrayed ? 'Betray' : 'Loyal',
             style: TextStyle(
-              color: betrayed ? DuoTrapColors.black : DuoTrapColors.amber,
-              fontWeight: FontWeight.w900,
+              color: betrayed ? DuoTrapColors.coral : DuoTrapColors.mint,
+              fontWeight: FontWeight.w800,
               fontSize: 11,
             ),
           ),
@@ -386,8 +418,8 @@ class _PairRow extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           '$before → $after',
-          style: TextStyle(
-            color: DuoTrapColors.amberMuted,
+          style: const TextStyle(
+            color: DuoTrapColors.muted,
             fontWeight: FontWeight.w700,
             fontSize: 12,
           ),

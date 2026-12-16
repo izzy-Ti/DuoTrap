@@ -49,10 +49,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
           builder: (context, setDialogState) {
             return AlertDialog(
               title: const Text(
-                'TEAM SETUP',
+                'Customize Your Team',
                 style: TextStyle(
-                  color: DuoTrapColors.amber,
-                  fontWeight: FontWeight.w900,
+                  color: DuoTrapColors.ink,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               content: SingleChildScrollView(
@@ -64,15 +64,24 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       controller: nameController,
                       maxLength: 24,
                       style: const TextStyle(
-                        color: DuoTrapColors.amber,
-                        fontWeight: FontWeight.w900,
+                        color: DuoTrapColors.ink,
+                        fontWeight: FontWeight.w700,
                       ),
                       decoration: const InputDecoration(
-                        labelText: 'TEAM NAME',
+                        labelText: 'Team Name',
                         counterText: '',
                       ),
                     ),
                     const SizedBox(height: 14),
+                    const Text(
+                      'Team Color',
+                      style: TextStyle(
+                        color: DuoTrapColors.muted,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -87,21 +96,19 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: style.fillColor,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: selected
-                                    ? DuoTrapColors.amber
-                                    : style.borderColor,
-                                width: selected ? 3 : 1.5,
+                                    ? style.borderColor
+                                    : Colors.transparent,
+                                width: 2,
                               ),
                             ),
                             child: Text(
-                              style.defaultName
-                                  .replaceFirst('Team ', '')
-                                  .toUpperCase(),
+                              style.defaultName.replaceFirst('Team ', ''),
                               style: TextStyle(
                                 color: style.foregroundColor,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w800,
                                 fontSize: 12,
                               ),
                             ),
@@ -110,6 +117,15 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       }).toList(),
                     ),
                     const SizedBox(height: 14),
+                    const Text(
+                      'Emblem',
+                      style: TextStyle(
+                        color: DuoTrapColors.muted,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -121,20 +137,16 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: selected
-                                  ? DuoTrapColors.amber
-                                  : DuoTrapColors.black,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: DuoTrapColors.amber,
-                                width: 2,
-                              ),
+                                  ? DuoTrapColors.primary
+                                  : DuoTrapColors.inputFill,
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
                               item.icon,
-                              size: 20,
+                              size: 18,
                               color: selected
-                                  ? DuoTrapColors.black
-                                  : DuoTrapColors.amber,
+                                  ? DuoTrapColors.card
+                                  : DuoTrapColors.ink,
                             ),
                           ),
                         );
@@ -146,7 +158,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('CANCEL'),
+                  child: const Text('Cancel'),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -160,7 +172,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(100, 44),
                   ),
-                  child: const Text('SAVE'),
+                  child: const Text('Save'),
                 ),
               ],
             );
@@ -183,65 +195,98 @@ class _LobbyScreenState extends State<LobbyScreen> {
         unpairedPlayers.isEmpty;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('BUNKER LOBBY (${state.players.length})'),
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded),
-          tooltip: 'Leave Room',
-          onPressed: () => widget.session.leaveSession(),
-        ),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                children: [
-                  if (widget.session.isHostMode &&
-                      widget.session.hostQrPayload != null)
-                    _HostQrBanner(session: widget.session),
-                  if (me != null) ...[
-                    const SizedBox(height: 12),
-                    _MyStrip(
-                      me: me,
-                      myTeam: myTeam,
-                      onEditTeam:
-                          myTeam != null ? () => _openTeamEditor(myTeam) : null,
-                      onUnpair: myTeam != null ? widget.session.unpair : null,
+      backgroundColor: DuoTrapColors.canvas,
+      body: Column(
+        children: [
+          CurvedGameHeader(
+            padding: const EdgeInsets.fromLTRB(14, 8, 16, 28),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back_rounded, color: DuoTrapColors.card),
+                  tooltip: 'Leave Room',
+                  onPressed: () => widget.session.leaveSession(),
+                ),
+                const Expanded(
+                  child: Text(
+                    'Game Lobby',
+                    style: TextStyle(
+                      color: DuoTrapColors.card,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 20,
                     ),
-                  ],
-                  if (state.incomingPairRequests.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    ...state.incomingPairRequests.map((reqId) {
-                      final requester = state.players.firstWhere(
-                        (p) => p.playerId == reqId,
-                        orElse: () => PlayerInfo(
-                          playerId: reqId,
-                          name: 'Player',
-                          avatar: 'fox',
-                          pairCode: '--',
-                          teamId: null,
-                          connected: true,
-                          isHost: false,
-                          hasSubmitted: false,
-                        ),
-                      );
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.20),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${state.players.length} Players',
+                    style: const TextStyle(
+                      color: DuoTrapColors.card,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+              children: [
+                if (widget.session.isHostMode &&
+                    widget.session.hostQrPayload != null)
+                  _HostQrCard(session: widget.session),
+                if (me != null) ...[
+                  const SizedBox(height: 12),
+                  _MyProfileCard(
+                    me: me,
+                    myTeam: myTeam,
+                    onEditTeam:
+                        myTeam != null ? () => _openTeamEditor(myTeam) : null,
+                    onUnpair: myTeam != null ? widget.session.unpair : null,
+                  ),
+                ],
+                if (state.incomingPairRequests.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  ...state.incomingPairRequests.map((reqId) {
+                    final requester = state.players.firstWhere(
+                      (p) => p.playerId == reqId,
+                      orElse: () => PlayerInfo(
+                        playerId: reqId,
+                        name: 'Player',
+                        avatar: 'fox',
+                        pairCode: '--',
+                        teamId: null,
+                        connected: true,
+                        isHost: false,
+                        hasSubmitted: false,
+                      ),
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: SoftGameCard(
+                        color: DuoTrapColors.primarySoft,
+                        borderColor: DuoTrapColors.primary.withValues(alpha: 0.3),
                         padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: DuoTrapColors.amber,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
                         child: Row(
                           children: [
+                            PlayerAvatarBadge(avatarId: requester.avatar),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                '${requester.name.toUpperCase()} INVITED YOU',
+                                '${requester.name} invited you to team up!',
                                 style: const TextStyle(
-                                  color: DuoTrapColors.black,
-                                  fontWeight: FontWeight.w900,
+                                  color: DuoTrapColors.ink,
+                                  fontWeight: FontWeight.w800,
                                   fontSize: 14,
                                 ),
                               ),
@@ -251,10 +296,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 requesterPlayerId: reqId,
                                 accept: false,
                               ),
-                              style: TextButton.styleFrom(
-                                foregroundColor: DuoTrapColors.black,
-                              ),
-                              child: const Text('NO'),
+                              child: const Text('No'),
                             ),
                             ElevatedButton(
                               onPressed: () => widget.session.respondToPair(
@@ -262,24 +304,25 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 accept: true,
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: DuoTrapColors.black,
-                                foregroundColor: DuoTrapColors.amber,
-                                minimumSize: const Size(76, 40),
+                                minimumSize: const Size(74, 40),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
                                   vertical: 8,
                                 ),
                               ),
-                              child: const Text('YES'),
+                              child: const Text('Accept'),
                             ),
                           ],
                         ),
-                      );
-                    }),
-                  ],
-                  if (myTeam == null) ...[
-                    const SizedBox(height: 12),
-                    Row(
+                      ),
+                    );
+                  }),
+                ],
+                if (myTeam == null) ...[
+                  const SizedBox(height: 12),
+                  SoftGameCard(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
                       children: [
                         Expanded(
                           child: TextField(
@@ -288,13 +331,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             keyboardType: TextInputType.number,
                             maxLength: 2,
                             style: const TextStyle(
-                              color: DuoTrapColors.amber,
-                              fontWeight: FontWeight.w900,
+                              color: DuoTrapColors.ink,
+                              fontWeight: FontWeight.w800,
                               letterSpacing: 4,
-                              fontSize: 18,
+                              fontSize: 17,
                             ),
                             decoration: const InputDecoration(
-                              labelText: '2-DIGIT CODE',
+                              labelText: '2-Digit Pair Code',
                               hintText: '42',
                               counterText: '',
                             ),
@@ -304,70 +347,64 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         ElevatedButton(
                           onPressed: _sendPairByCode,
                           style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(92, 56),
+                            minimumSize: const Size(86, 54),
                           ),
-                          child: const Text('PAIR'),
+                          child: const Text('Pair'),
                         ),
                       ],
                     ),
-                  ],
-                  const SizedBox(height: 20),
-                  Text(
-                    'PAIRED TEAMS (${state.teams.length}/${GameConstants.minTeamsToStart}+)',
-                    style: const TextStyle(
-                      color: DuoTrapColors.amber,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 13,
-                      letterSpacing: 1.0,
-                    ),
                   ),
-                  const SizedBox(height: 8),
-                  if (state.teams.isEmpty)
-                    Text(
-                      'No pairs locked yet.',
+                ],
+                const SizedBox(height: 18),
+                Text(
+                  'Paired Teams (${state.teams.length}/${GameConstants.minTeamsToStart}+)',
+                  style: const TextStyle(
+                    color: DuoTrapColors.ink,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (state.teams.isEmpty)
+                  const SoftGameCard(
+                    child: Text(
+                      'No teams locked yet — tap a player below or enter their 2-digit pair code.',
                       style: TextStyle(
-                        color: DuoTrapColors.amberMuted,
+                        color: DuoTrapColors.muted,
                         fontWeight: FontWeight.w600,
                       ),
-                    )
-                  else
-                    ...state.teams.map((team) {
-                      final isMyTeam = team.teamId == state.myTeamId;
-                      final names = team.playerIds
-                          .map(
-                            (pid) => state.players
-                                .firstWhere(
-                                  (p) => p.playerId == pid,
-                                  orElse: () => PlayerInfo(
-                                    playerId: pid,
-                                    name: 'Player',
-                                    avatar: 'fox',
-                                    pairCode: '--',
-                                    teamId: team.teamId,
-                                    connected: true,
-                                    isHost: false,
-                                    hasSubmitted: false,
-                                  ),
-                                )
-                                .name,
-                          )
-                          .join(' + ');
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
+                    ),
+                  )
+                else
+                  ...state.teams.map((team) {
+                    final isMyTeam = team.teamId == state.myTeamId;
+                    final names = team.playerIds
+                        .map(
+                          (pid) => state.players
+                              .firstWhere(
+                                (p) => p.playerId == pid,
+                                orElse: () => PlayerInfo(
+                                  playerId: pid,
+                                  name: 'Player',
+                                  avatar: 'fox',
+                                  pairCode: '--',
+                                  teamId: team.teamId,
+                                  connected: true,
+                                  isHost: false,
+                                  hasSubmitted: false,
+                                ),
+                              )
+                              .name,
+                        )
+                        .join(' & ');
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: SoftGameCard(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 12,
                         ),
-                        decoration: BoxDecoration(
-                          color: isMyTeam
-                              ? DuoTrapColors.amberSoft
-                              : DuoTrapColors.black,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: DuoTrapColors.amber,
-                            width: isMyTeam ? 2.5 : 1.4,
-                          ),
-                        ),
+                        borderColor: isMyTeam ? DuoTrapColors.primary : null,
                         child: Row(
                           children: [
                             TeamEmblemChip(team: team, compact: true),
@@ -378,117 +415,128 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  color: DuoTrapColors.amber,
-                                  fontWeight: FontWeight.w800,
+                                  color: DuoTrapColors.ink,
+                                  fontWeight: FontWeight.w700,
                                   fontSize: 15,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                      );
-                    }),
-                  if (unpairedPlayers.isNotEmpty) ...[
-                    const SizedBox(height: 18),
-                    Text(
-                      'UNPAIRED (${unpairedPlayers.length})',
-                      style: const TextStyle(
-                        color: DuoTrapColors.amber,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 13,
-                        letterSpacing: 1.0,
                       ),
+                    );
+                  }),
+                if (unpairedPlayers.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    'Looking for a Partner (${unpairedPlayers.length})',
+                    style: const TextStyle(
+                      color: DuoTrapColors.ink,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
                     ),
-                    const SizedBox(height: 8),
-                    ...unpairedPlayers.map((player) {
-                      final isMe = player.playerId == state.myPlayerId;
-                      final sent = state.outgoingPairRequests.contains(
-                        player.playerId,
-                      );
-                      final canTap = !isMe && myTeam == null && !sent;
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
+                  ),
+                  const SizedBox(height: 8),
+                  ...unpairedPlayers.map((player) {
+                    final isMe = player.playerId == state.myPlayerId;
+                    final sent = state.outgoingPairRequests.contains(
+                      player.playerId,
+                    );
+                    final canTap = !isMe && myTeam == null && !sent;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: SoftGameCard(
+                        padding: EdgeInsets.zero,
                         child: InkWell(
                           onTap: canTap
                               ? () => widget.session.requestPairById(
                                   player.playerId,
                                 )
                               : null,
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
+                          borderRadius: BorderRadius.circular(24),
+                          child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 12,
-                            ),
-                            decoration: BoxDecoration(
-                              color: DuoTrapColors.black,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: sent
-                                    ? DuoTrapColors.amber
-                                    : DuoTrapColors.amberBorder,
-                                width: 1.8,
-                              ),
                             ),
                             child: Row(
                               children: [
                                 PlayerAvatarBadge(
                                   avatarId: player.avatar,
-                                  size: 36,
+                                  size: 40,
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     isMe
-                                        ? '${player.name} (YOU)'
+                                        ? '${player.name} (You)'
                                         : player.name,
                                     style: const TextStyle(
-                                      color: DuoTrapColors.amber,
-                                      fontWeight: FontWeight.w900,
+                                      color: DuoTrapColors.ink,
+                                      fontWeight: FontWeight.w800,
                                       fontSize: 15,
                                     ),
                                   ),
                                 ),
-                                Text(
-                                  isMe
-                                      ? '#${player.pairCode}'
-                                      : (sent
-                                            ? 'SENT'
-                                            : (myTeam == null
-                                                  ? 'TAP • #${player.pairCode}'
-                                                  : '#${player.pairCode}')),
-                                  style: TextStyle(
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
                                     color: canTap
-                                        ? DuoTrapColors.amber
-                                        : DuoTrapColors.amberMuted,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 13,
+                                        ? DuoTrapColors.primarySoft
+                                        : DuoTrapColors.inputFill,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    isMe
+                                        ? '#${player.pairCode}'
+                                        : (sent
+                                              ? 'Invited'
+                                              : (myTeam == null
+                                                    ? 'Pair #${player.pairCode}'
+                                                    : '#${player.pairCode}')),
+                                    style: TextStyle(
+                                      color: canTap
+                                          ? DuoTrapColors.primary
+                                          : DuoTrapColors.muted,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
                         ),
-                      );
-                    }),
-                  ],
+                      ),
+                    );
+                  }),
                 ],
-              ),
+              ],
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
-              decoration: const BoxDecoration(
-                color: DuoTrapColors.black,
-                border: Border(
-                  top: BorderSide(color: DuoTrapColors.amber, width: 2),
+          ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            decoration: const BoxDecoration(
+              color: DuoTrapColors.card,
+              boxShadow: [
+                BoxShadow(
+                  color: DuoTrapColors.shadow,
+                  blurRadius: 18,
+                  offset: Offset(0, -4),
                 ),
-              ),
+              ],
+            ),
+            child: SafeArea(
+              top: false,
               child: widget.session.isHostMode
-                  ? ArcadeButton(
+                  ? PlayfulButton(
                       key: const Key('lobby_start_game_button'),
                       label: canStart
-                          ? 'START GAME'
-                          : 'NEED ${GameConstants.minTeamsToStart}+ TEAMS (${state.teams.length}/${GameConstants.minTeamsToStart})',
+                          ? 'Start Game'
+                          : 'Need ${GameConstants.minTeamsToStart}+ Teams (${state.teams.length}/${GameConstants.minTeamsToStart})',
                       onPressed: canStart
                           ? () {
                               final err = widget.session.hostStartMatch();
@@ -501,55 +549,50 @@ class _LobbyScreenState extends State<LobbyScreen> {
                           : null,
                     )
                   : const Text(
-                      'WAITING FOR HOST TO START...',
+                      'Waiting for the Host to start the match...',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: DuoTrapColors.amber,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.8,
+                        color: DuoTrapColors.muted,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _HostQrBanner extends StatelessWidget {
-  const _HostQrBanner({required this.session});
+class _HostQrCard extends StatelessWidget {
+  const _HostQrCard({required this.session});
 
   final DuoTrapSessionController session;
 
   @override
   Widget build(BuildContext context) {
     final qrData = session.hostQrPayload ?? '';
-    return Container(
+    return SoftGameCard(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: DuoTrapColors.amber,
-        borderRadius: BorderRadius.circular(18),
-      ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: DuoTrapColors.black,
-              borderRadius: BorderRadius.circular(12),
+              color: DuoTrapColors.inputFill,
+              borderRadius: BorderRadius.circular(16),
             ),
             child: QrImageView(
               data: qrData,
-              size: 100,
-              backgroundColor: DuoTrapColors.black,
+              size: 98,
+              backgroundColor: DuoTrapColors.inputFill,
               eyeStyle: const QrEyeStyle(
                 eyeShape: QrEyeShape.square,
-                color: DuoTrapColors.amber,
+                color: DuoTrapColors.ink,
               ),
               dataModuleStyle: const QrDataModuleStyle(
                 dataModuleShape: QrDataModuleShape.square,
-                color: DuoTrapColors.amber,
+                color: DuoTrapColors.ink,
               ),
             ),
           ),
@@ -559,22 +602,21 @@ class _HostQrBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'ROOM PIN',
+                  'Room PIN',
                   style: TextStyle(
-                    color: DuoTrapColors.black,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 11,
-                    letterSpacing: 1.0,
+                    color: DuoTrapColors.muted,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
                   ),
                 ),
                 Text(
                   session.roomPin ?? '----',
                   style: const TextStyle(
-                    color: DuoTrapColors.black,
+                    color: DuoTrapColors.primary,
                     fontWeight: FontWeight.w900,
-                    fontSize: 34,
-                    height: 1.05,
-                    letterSpacing: 4,
+                    fontSize: 32,
+                    height: 1.1,
+                    letterSpacing: 3,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -586,9 +628,9 @@ class _HostQrBanner extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: DuoTrapColors.black,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
+                          color: DuoTrapColors.muted,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -596,7 +638,7 @@ class _HostQrBanner extends StatelessWidget {
                       icon: const Icon(
                         Icons.refresh_rounded,
                         size: 18,
-                        color: DuoTrapColors.black,
+                        color: DuoTrapColors.primary,
                       ),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -609,13 +651,12 @@ class _HostQrBanner extends StatelessWidget {
                     value: session.selectedHostIp,
                     isExpanded: true,
                     isDense: true,
-                    dropdownColor: DuoTrapColors.amber,
-                    iconEnabledColor: DuoTrapColors.black,
+                    dropdownColor: DuoTrapColors.card,
                     underline: const SizedBox.shrink(),
                     style: const TextStyle(
-                      color: DuoTrapColors.black,
+                      color: DuoTrapColors.ink,
                       fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                     items: session.ipCandidates
                         .map(
@@ -642,8 +683,8 @@ class _HostQrBanner extends StatelessWidget {
   }
 }
 
-class _MyStrip extends StatelessWidget {
-  const _MyStrip({
+class _MyProfileCard extends StatelessWidget {
+  const _MyProfileCard({
     required this.me,
     required this.myTeam,
     this.onEditTeam,
@@ -657,27 +698,22 @@ class _MyStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: DuoTrapColors.black,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: DuoTrapColors.amber, width: 2),
-      ),
+    return SoftGameCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          PlayerAvatarBadge(avatarId: me.avatar, size: 38, inverted: true),
+          PlayerAvatarBadge(avatarId: me.avatar, size: 42, inverted: true),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${me.name.toUpperCase()}  •  #${me.pairCode}',
+                  '${me.name}  •  Code #${me.pairCode}',
                   style: const TextStyle(
-                    color: DuoTrapColors.amber,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 14,
+                    color: DuoTrapColors.ink,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
                   ),
                 ),
                 if (myTeam != null) ...[
@@ -689,14 +725,17 @@ class _MyStrip extends StatelessWidget {
           ),
           if (onEditTeam != null)
             IconButton(
-              icon: const Icon(Icons.edit_rounded, color: DuoTrapColors.amber),
+              icon: const Icon(
+                Icons.edit_rounded,
+                color: DuoTrapColors.primary,
+              ),
               onPressed: onEditTeam,
             ),
           if (onUnpair != null)
             IconButton(
               icon: const Icon(
                 Icons.link_off_rounded,
-                color: DuoTrapColors.amber,
+                color: DuoTrapColors.muted,
               ),
               onPressed: onUnpair,
             ),

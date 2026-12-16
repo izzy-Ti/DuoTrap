@@ -115,12 +115,12 @@ class GameConstants {
   ];
 
   static const List<({String id, String defaultName})> teamStyleRefs = [
-    (id: 'amber', defaultName: 'Team Amber'),
-    (id: 'obsidian', defaultName: 'Team Obsidian'),
-    (id: 'reactor', defaultName: 'Team Reactor'),
-    (id: 'forge', defaultName: 'Team Forge'),
-    (id: 'bunker', defaultName: 'Team Bunker'),
-    (id: 'apex', defaultName: 'Team Apex'),
+    (id: 'blue', defaultName: 'Team Blue'),
+    (id: 'coral', defaultName: 'Team Coral'),
+    (id: 'mint', defaultName: 'Team Mint'),
+    (id: 'violet', defaultName: 'Team Violet'),
+    (id: 'gold', defaultName: 'Team Gold'),
+    (id: 'sky', defaultName: 'Team Sky'),
   ];
 
   static const List<String> teamIconIds = [
@@ -205,7 +205,7 @@ class TeamInfo {
   factory TeamInfo.fromJson(Map<String, dynamic> json) => TeamInfo(
     teamId: json['teamId'] as String,
     name: json['name'] as String,
-    colorId: json['colorId'] as String? ?? 'amber',
+    colorId: json['colorId'] as String? ?? 'blue',
     iconId: json['iconId'] as String? ?? 'shield',
     playerIds: List<String>.from(json['playerIds'] as List<dynamic>),
   );
