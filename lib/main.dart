@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:duotrap/l10n/app_strings.dart';
 import 'package:duotrap/models/game_models.dart';
 import 'package:duotrap/network/duotrap_client.dart';
 import 'package:duotrap/screens/game_over_screen.dart';
@@ -34,6 +35,7 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
   late final DuoTrapSessionController _session;
   late final PlayerIdentityService _identityService;
   late final bool _ownsSession;
+  AppLanguage _language = AppLanguage.en;
 
   @override
   void initState() {
@@ -42,6 +44,20 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
     _session = widget.sessionController ?? DuoTrapSessionController();
     _identityService = widget.identityService ?? PlayerIdentityService();
     _session.addListener(_onSessionChanged);
+    _loadLanguage();
+  }
+
+  Future<void> _loadLanguage() async {
+    final saved = await _identityService.loadLanguage();
+    if (mounted && saved != _language) {
+      setState(() => _language = saved);
+    }
+  }
+
+  void _toggleLanguage() {
+    final next = _language == AppLanguage.en ? AppLanguage.am : AppLanguage.en;
+    setState(() => _language = next);
+    _identityService.saveLanguage(next);
   }
 
   void _onSessionChanged() {
@@ -74,27 +90,45 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
       return HomeScreen(
         session: _session,
         identityService: _identityService,
+        language: _language,
+        onToggleLanguage: _toggleLanguage,
       );
     }
 
     switch (state.phase) {
       case GamePhase.lobby:
-        return LobbyScreen(session: _session, state: state);
+        return LobbyScreen(
+          session: _session,
+          state: state,
+          language: _language,
+          onToggleLanguage: _toggleLanguage,
+        );
       case GamePhase.gameOver:
-        return GameOverScreen(session: _session, state: state);
+        return GameOverScreen(
+          session: _session,
+          state: state,
+          language: _language,
+          onToggleLanguage: _toggleLanguage,
+        );
       case GamePhase.secretDeal:
       case GamePhase.action:
       case GamePhase.roundSummary:
       case GamePhase.trial:
       case GamePhase.trialResult:
       case GamePhase.betrayal:
-        return MatchScreen(session: _session, state: state);
+        return MatchScreen(
+          session: _session,
+          state: state,
+          language: _language,
+          onToggleLanguage: _toggleLanguage,
+        );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final isReconnecting = _session.status == ConnectionStatus.reconnecting;
+    final s = AppStrings(_language);
     return MaterialApp(
       title: 'DuoTrap',
       debugShowCheckedModeBanner: false,
@@ -112,12 +146,15 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
                 bottom: false,
                 child: Material(
                   color: DuoTrapColors.coral,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 6,
+                      horizontal: 12,
+                    ),
                     child: Text(
-                      'Connection lost — reconnecting to Host...',
+                      s.reconnecting,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: DuoTrapColors.card,
                         fontWeight: FontWeight.w800,
                         fontSize: 12,

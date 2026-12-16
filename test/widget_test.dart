@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:duotrap/l10n/app_strings.dart';
 import 'package:duotrap/main.dart';
 import 'package:duotrap/models/game_models.dart';
 import 'package:duotrap/network/duotrap_client.dart';
@@ -27,6 +28,12 @@ class _FakeIdentityService extends PlayerIdentityService {
     required String name,
     required String avatar,
   }) async {}
+
+  @override
+  Future<AppLanguage> loadLanguage() async => AppLanguage.en;
+
+  @override
+  Future<void> saveLanguage(AppLanguage lang) async {}
 }
 
 ClientGameState _sampleState({
@@ -196,12 +203,18 @@ ClientGameState _sampleState({
 
 void main() {
   test('white theme palette, longer timers, and JoinEndpoint work accurately', () {
-    expect(DuoTrapColors.canvas, const Color(0xFFF5F7FC));
+    expect(DuoTrapColors.canvas, const Color(0xFFF6F7FB));
     expect(DuoTrapColors.card, const Color(0xFFFFFFFF));
     expect(DuoTrapColors.primary, const Color(0xFF2B59FF));
+    expect(DuoTrapColors.coral, const Color(0xFFE8544E));
     expect(GameConstants.actionSeconds, 35);
     expect(GameConstants.trialSeconds, 60);
     expect(GameConstants.betrayalSeconds, 25);
+
+    final am = const AppStrings(AppLanguage.am);
+    expect(am.avatarLabel('cat'), 'Dmet');
+    expect(am.hostGame, 'Chewata Kifet');
+    expect(am.joinGame, 'Chewata Giba');
 
     final qr = JoinEndpoint.tryParseQr('ws://192.168.43.1:8080?pin=4829');
     expect(qr, isNotNull);
@@ -222,7 +235,7 @@ void main() {
     );
   });
 
-  testWidgets('Home screen renders only Host Game and Join Game buttons', (tester) async {
+  testWidgets('Home screen renders buttons and toggles English / Romanized Amharic', (tester) async {
     final session = DuoTrapSessionController();
     addTearDown(session.dispose);
 
@@ -240,9 +253,14 @@ void main() {
     expect(find.byKey(const Key('home_join_button')), findsOneWidget);
     expect(find.text('Host Game'), findsOneWidget);
     expect(find.text('Join Game'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('language_toggle_pill')));
+    await tester.pump();
+    expect(find.text('Chewata Kifet'), findsOneWidget);
+    expect(find.text('Chewata Giba'), findsOneWidget);
   });
 
-  testWidgets('Lobby, Action Phase chat pills, Round 5 Betrayal, and GameOver render cleanly', (tester) async {
+  testWidgets('Lobby, Action Phase chat preview & pills, Round 5 Betrayal, and GameOver render cleanly', (tester) async {
     final session = DuoTrapSessionController();
     addTearDown(session.dispose);
 
@@ -252,13 +270,15 @@ void main() {
         home: LobbyScreen(
           session: session,
           state: _sampleState(phase: GamePhase.lobby),
+          language: AppLanguage.en,
+          onToggleLanguage: () {},
         ),
       ),
     );
     expect(find.text('Paired Teams (3/3+)'), findsOneWidget);
     expect(find.text('Team Blue'), findsWidgets);
 
-    // Action phase with quick-reply pills
+    // Action phase with unread preview and quick-reply pills
     await tester.pumpWidget(
       MaterialApp(
         theme: buildDuoTrapTheme(),
@@ -274,16 +294,19 @@ void main() {
               roundIssued: 2,
             ),
           ),
+          language: AppLanguage.en,
+          onToggleLanguage: () {},
         ),
       ),
     );
     expect(find.byType(BunkerReactorMeter), findsOneWidget);
     expect(find.text('Help Bunker'), findsOneWidget);
     expect(find.text('Steal Power'), findsOneWidget);
-    expect(find.text('Private Chat with Sam'), findsOneWidget);
+    expect(find.text('Sam: Press HELP 🟢'), findsOneWidget);
 
-    await tester.tap(find.text('Private Chat with Sam'));
+    await tester.tap(find.text('Sam: Press HELP 🟢'));
     await tester.pump();
+    expect(find.text('Chat with Sam'), findsOneWidget);
     for (final pill in GameConstants.quickReplies) {
       expect(find.text(pill), findsWidgets);
     }
@@ -299,6 +322,8 @@ void main() {
             round: 5,
             chatLocked: true,
           ),
+          language: AppLanguage.en,
+          onToggleLanguage: () {},
         ),
       ),
     );
@@ -306,20 +331,22 @@ void main() {
     expect(find.text('Stay Loyal'), findsOneWidget);
     expect(find.text('Betray Partner'), findsOneWidget);
 
-    // GameOver screen renders leaderboard & MVP
+    // GameOver screen renders leaderboard & MVP in Amharic mode too
     await tester.pumpWidget(
       MaterialApp(
         theme: buildDuoTrapTheme(),
         home: GameOverScreen(
           session: session,
           state: _sampleState(phase: GamePhase.gameOver, round: 5),
+          language: AppLanguage.am,
+          onToggleLanguage: () {},
         ),
       ),
     );
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.text('Elif'));
     await tester.pump();
-    expect(find.text('Good Guys Win!'), findsOneWidget);
-    expect(find.text('Leaderboard'), findsOneWidget);
-    expect(find.text('70 pts'), findsOneWidget);
+    expect(find.text('Tiru Sewoch Ashenefu!'), findsOneWidget);
+    expect(find.text('Ye Ashenafiwoch Zerzir'), findsOneWidget);
+    expect(find.text('70 netib'), findsOneWidget);
   });
 }
