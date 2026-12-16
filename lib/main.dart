@@ -1,121 +1,133 @@
 import 'package:flutter/material.dart';
 
+import 'package:duotrap/models/game_models.dart';
+import 'package:duotrap/network/duotrap_client.dart';
+import 'package:duotrap/screens/game_over_screen.dart';
+import 'package:duotrap/screens/home_screen.dart';
+import 'package:duotrap/screens/lobby_screen.dart';
+import 'package:duotrap/screens/match_screen.dart';
+import 'package:duotrap/services/player_identity_service.dart';
+import 'package:duotrap/theme/duotrap_theme.dart';
+
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const DuoTrapApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class DuoTrapApp extends StatefulWidget {
+  const DuoTrapApp({
+    super.key,
+    this.sessionController,
+    this.identityService,
+  });
 
-  // This widget is the root of your application.
+  final DuoTrapSessionController? sessionController;
+  final PlayerIdentityService? identityService;
+
+  @override
+  State<DuoTrapApp> createState() => _DuoTrapAppState();
+}
+
+class _DuoTrapAppState extends State<DuoTrapApp> {
+  final GlobalKey<ScaffoldMessengerState> _messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
+  late final DuoTrapSessionController _session;
+  late final PlayerIdentityService _identityService;
+  late final bool _ownsSession;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsSession = widget.sessionController == null;
+    _session = widget.sessionController ?? DuoTrapSessionController();
+    _identityService = widget.identityService ?? PlayerIdentityService();
+    _session.addListener(_onSessionChanged);
+  }
+
+  void _onSessionChanged() {
+    if (!mounted) return;
+    final err = _session.lastError;
+    if (err != null && _session.gameState != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _messengerKey.currentState
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(err)));
+        _session.clearError();
+      });
+    }
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_onSessionChanged);
+    if (_ownsSession) {
+      _session.dispose();
+    }
+    super.dispose();
+  }
+
+  Widget _buildActiveScreen() {
+    final state = _session.gameState;
+    if (state == null) {
+      return HomeScreen(
+        session: _session,
+        identityService: _identityService,
+      );
+    }
+
+    switch (state.phase) {
+      case GamePhase.lobby:
+        return LobbyScreen(session: _session, state: state);
+      case GamePhase.gameOver:
+        return GameOverScreen(session: _session, state: state);
+      case GamePhase.secretDeal:
+      case GamePhase.action:
+      case GamePhase.roundSummary:
+      case GamePhase.trial:
+      case GamePhase.trialResult:
+      case GamePhase.betrayal:
+        return MatchScreen(session: _session, state: state);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isReconnecting = _session.status == ConnectionStatus.reconnecting;
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+      title: 'DuoTrap',
+      debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: _messengerKey,
+      theme: buildDuoTrapTheme(),
+      home: Stack(
+        children: [
+          _buildActiveScreen(),
+          if (isReconnecting)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: Material(
+                  color: DuoTrapColors.grenadinePink,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                    child: Text(
+                      'Connection lost — reconnecting to Host...',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: DuoTrapColors.deepIndigo,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+        ],
       ),
     );
   }
