@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import 'package:duotrap/l10n/app_strings.dart';
 import 'package:duotrap/models/game_models.dart';
 import 'package:duotrap/network/duotrap_client.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
@@ -12,10 +13,14 @@ class LobbyScreen extends StatefulWidget {
     super.key,
     required this.session,
     required this.state,
+    required this.language,
+    required this.onToggleLanguage,
   });
 
   final DuoTrapSessionController session;
   final ClientGameState state;
+  final AppLanguage language;
+  final VoidCallback onToggleLanguage;
 
   @override
   State<LobbyScreen> createState() => _LobbyScreenState();
@@ -37,7 +42,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     _pairCodeController.clear();
   }
 
-  Future<void> _openTeamEditor(TeamInfo team) async {
+  Future<void> _openTeamEditor(TeamInfo team, AppStrings s) async {
     final nameController = TextEditingController(text: team.name);
     var colorId = team.colorId;
     var iconId = team.iconId;
@@ -48,9 +53,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text(
-                'Customize Your Team',
-                style: TextStyle(
+              title: Text(
+                s.customizeTeam,
+                style: const TextStyle(
                   color: DuoTrapColors.ink,
                   fontWeight: FontWeight.w800,
                 ),
@@ -67,15 +72,15 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         color: DuoTrapColors.ink,
                         fontWeight: FontWeight.w700,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Team Name',
+                      decoration: InputDecoration(
+                        labelText: s.teamName,
                         counterText: '',
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      'Team Color',
-                      style: TextStyle(
+                    Text(
+                      s.teamShade,
+                      style: const TextStyle(
                         color: DuoTrapColors.muted,
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
@@ -85,13 +90,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: DuoTrapCatalog.teamStyles.map((style) {
+                      children: DuoTrapCatalog.teamStyles.take(2).map((style) {
                         final selected = style.id == colorId;
                         return GestureDetector(
                           onTap: () => setDialogState(() => colorId = style.id),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
+                              horizontal: 14,
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
@@ -105,7 +110,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               ),
                             ),
                             child: Text(
-                              style.defaultName.replaceFirst('Team ', ''),
+                              s.teamStyleLabel(style.id),
                               style: TextStyle(
                                 color: style.foregroundColor,
                                 fontWeight: FontWeight.w800,
@@ -117,9 +122,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       }).toList(),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      'Emblem',
-                      style: TextStyle(
+                    Text(
+                      s.teamEmblem,
+                      style: const TextStyle(
                         color: DuoTrapColors.muted,
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
@@ -158,7 +163,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(s.cancel),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -172,7 +177,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(100, 44),
                   ),
-                  child: const Text('Save'),
+                  child: Text(s.save),
                 ),
               ],
             );
@@ -185,6 +190,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings(widget.language);
     final state = widget.state;
     final me = state.me;
     final myTeam = state.myTeam;
@@ -196,67 +202,83 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
     return Scaffold(
       backgroundColor: DuoTrapColors.canvas,
+      appBar: AppBar(
+        title: Text(s.lobbyTitle),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => widget.session.leaveSession(),
+        ),
+        actions: [
+          LanguageTogglePill(
+            language: widget.language,
+            onToggle: widget.onToggleLanguage,
+          ),
+          IconButton(
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => showHowToPlayDialog(context, s),
+          ),
+        ],
+      ),
       body: Column(
         children: [
-          CurvedGameHeader(
-            padding: const EdgeInsets.fromLTRB(14, 8, 16, 28),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded, color: DuoTrapColors.card),
-                  tooltip: 'Leave Room',
-                  onPressed: () => widget.session.leaveSession(),
-                ),
-                const Expanded(
-                  child: Text(
-                    'Game Lobby',
-                    style: TextStyle(
-                      color: DuoTrapColors.card,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 20,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.20),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '${state.players.length} Players',
-                    style: const TextStyle(
-                      color: DuoTrapColors.card,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 18),
               children: [
                 if (widget.session.isHostMode &&
                     widget.session.hostQrPayload != null)
-                  _HostQrCard(session: widget.session),
+                  _HostQrCard(session: widget.session, strings: s),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: myTeam == null
+                        ? DuoTrapColors.primarySoft
+                        : DuoTrapColors.card,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        myTeam == null
+                            ? Icons.group_add_rounded
+                            : Icons.check_circle_rounded,
+                        size: 18,
+                        color: DuoTrapColors.primary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          myTeam == null
+                              ? s.lobbyStepUnpaired
+                              : s.lobbyStepPaired,
+                          style: const TextStyle(
+                            color: DuoTrapColors.ink,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 if (me != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   _MyProfileCard(
                     me: me,
                     myTeam: myTeam,
-                    onEditTeam:
-                        myTeam != null ? () => _openTeamEditor(myTeam) : null,
+                    strings: s,
+                    onEditTeam: myTeam != null
+                        ? () => _openTeamEditor(myTeam, s)
+                        : null,
                     onUnpair: myTeam != null ? widget.session.unpair : null,
                   ),
                 ],
                 if (state.incomingPairRequests.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   ...state.incomingPairRequests.map((reqId) {
                     final requester = state.players.firstWhere(
                       (p) => p.playerId == reqId,
@@ -272,18 +294,20 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       ),
                     );
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: SoftGameCard(
                         color: DuoTrapColors.primarySoft,
-                        borderColor: DuoTrapColors.primary.withValues(alpha: 0.3),
+                        borderColor: DuoTrapColors.primary.withValues(
+                          alpha: 0.35,
+                        ),
                         padding: const EdgeInsets.all(14),
                         child: Row(
                           children: [
                             PlayerAvatarBadge(avatarId: requester.avatar),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                '${requester.name} invited you to team up!',
+                                s.teamInvite(requester.name),
                                 style: const TextStyle(
                                   color: DuoTrapColors.ink,
                                   fontWeight: FontWeight.w800,
@@ -296,7 +320,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 requesterPlayerId: reqId,
                                 accept: false,
                               ),
-                              child: const Text('No'),
+                              child: Text(s.no),
                             ),
                             ElevatedButton(
                               onPressed: () => widget.session.respondToPair(
@@ -310,7 +334,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   vertical: 8,
                                 ),
                               ),
-                              child: const Text('Accept'),
+                              child: Text(s.accept),
                             ),
                           ],
                         ),
@@ -319,9 +343,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   }),
                 ],
                 if (myTeam == null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   SoftGameCard(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
                         Expanded(
@@ -336,8 +360,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               letterSpacing: 4,
                               fontSize: 17,
                             ),
-                            decoration: const InputDecoration(
-                              labelText: '2-Digit Pair Code',
+                            decoration: InputDecoration(
+                              labelText: s.pairCodeHintLabel,
                               hintText: '42',
                               counterText: '',
                             ),
@@ -347,29 +371,45 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         ElevatedButton(
                           onPressed: _sendPairByCode,
                           style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(86, 54),
+                            minimumSize: const Size(92, 52),
                           ),
-                          child: const Text('Pair'),
+                          child: Text(s.pairButton),
                         ),
                       ],
                     ),
                   ),
                 ],
-                const SizedBox(height: 18),
-                Text(
-                  'Paired Teams (${state.teams.length}/${GameConstants.minTeamsToStart}+)',
-                  style: const TextStyle(
-                    color: DuoTrapColors.ink,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                  ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Text(
+                      s.pairedTeamsTitle(
+                        state.teams.length,
+                        GameConstants.minTeamsToStart,
+                      ),
+                      style: const TextStyle(
+                        color: DuoTrapColors.ink,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      s.playersCount(state.players.length),
+                      style: const TextStyle(
+                        color: DuoTrapColors.muted,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 if (state.teams.isEmpty)
-                  const SoftGameCard(
+                  SoftGameCard(
                     child: Text(
-                      'No teams locked yet — tap a player below or enter their 2-digit pair code.',
-                      style: TextStyle(
+                      s.noTeamsYet,
+                      style: const TextStyle(
                         color: DuoTrapColors.muted,
                         fontWeight: FontWeight.w600,
                       ),
@@ -398,7 +438,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         )
                         .join(' & ');
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: SoftGameCard(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
@@ -407,7 +447,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         borderColor: isMyTeam ? DuoTrapColors.primary : null,
                         child: Row(
                           children: [
-                            TeamEmblemChip(team: team, compact: true),
+                            TeamEmblemChip(
+                              team: team,
+                              strings: s,
+                              compact: true,
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
@@ -429,7 +473,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 if (unpairedPlayers.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(
-                    'Looking for a Partner (${unpairedPlayers.length})',
+                    s.unpairedTitle(unpairedPlayers.length),
                     style: const TextStyle(
                       color: DuoTrapColors.ink,
                       fontWeight: FontWeight.w800,
@@ -444,7 +488,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     );
                     final canTap = !isMe && myTeam == null && !sent;
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: SoftGameCard(
                         padding: EdgeInsets.zero,
                         child: InkWell(
@@ -453,7 +497,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   player.playerId,
                                 )
                               : null,
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(22),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -463,13 +507,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               children: [
                                 PlayerAvatarBadge(
                                   avatarId: player.avatar,
-                                  size: 40,
+                                  size: 38,
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     isMe
-                                        ? '${player.name} (You)'
+                                        ? '${player.name} (${s.youTag})'
                                         : player.name,
                                     style: const TextStyle(
                                       color: DuoTrapColors.ink,
@@ -493,9 +537,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                     isMe
                                         ? '#${player.pairCode}'
                                         : (sent
-                                              ? 'Invited'
+                                              ? s.invitedTag
                                               : (myTeam == null
-                                                    ? 'Pair #${player.pairCode}'
+                                                    ? s.pairWithCode(
+                                                        player.pairCode,
+                                                      )
                                                     : '#${player.pairCode}')),
                                     style: TextStyle(
                                       color: canTap
@@ -535,8 +581,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   ? PlayfulButton(
                       key: const Key('lobby_start_game_button'),
                       label: canStart
-                          ? 'Start Game'
-                          : 'Need ${GameConstants.minTeamsToStart}+ Teams (${state.teams.length}/${GameConstants.minTeamsToStart})',
+                          ? s.startGame
+                          : s.needMoreTeams(
+                              state.teams.length,
+                              GameConstants.minTeamsToStart,
+                            ),
                       onPressed: canStart
                           ? () {
                               final err = widget.session.hostStartMatch();
@@ -548,10 +597,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             }
                           : null,
                     )
-                  : const Text(
-                      'Waiting for the Host to start the match...',
+                  : Text(
+                      s.waitingHostStart,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: DuoTrapColors.muted,
                         fontWeight: FontWeight.w700,
                       ),
@@ -565,9 +614,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
 }
 
 class _HostQrCard extends StatelessWidget {
-  const _HostQrCard({required this.session});
+  const _HostQrCard({required this.session, required this.strings});
 
   final DuoTrapSessionController session;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -584,7 +634,7 @@ class _HostQrCard extends StatelessWidget {
             ),
             child: QrImageView(
               data: qrData,
-              size: 98,
+              size: 96,
               backgroundColor: DuoTrapColors.inputFill,
               eyeStyle: const QrEyeStyle(
                 eyeShape: QrEyeShape.square,
@@ -601,9 +651,9 @@ class _HostQrCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Room PIN',
-                  style: TextStyle(
+                Text(
+                  strings.roomPin,
+                  style: const TextStyle(
                     color: DuoTrapColors.muted,
                     fontWeight: FontWeight.w700,
                     fontSize: 12,
@@ -624,7 +674,7 @@ class _HostQrCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        session.selectedHostIp ?? 'Detecting IP...',
+                        session.selectedHostIp ?? strings.detectingIp,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -687,12 +737,14 @@ class _MyProfileCard extends StatelessWidget {
   const _MyProfileCard({
     required this.me,
     required this.myTeam,
+    required this.strings,
     this.onEditTeam,
     this.onUnpair,
   });
 
   final PlayerInfo me;
   final TeamInfo? myTeam;
+  final AppStrings strings;
   final VoidCallback? onEditTeam;
   final VoidCallback? onUnpair;
 
@@ -709,7 +761,7 @@ class _MyProfileCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${me.name}  •  Code #${me.pairCode}',
+                  '${me.name}  •  ${strings.codeTag(me.pairCode)}',
                   style: const TextStyle(
                     color: DuoTrapColors.ink,
                     fontWeight: FontWeight.w800,
@@ -718,7 +770,11 @@ class _MyProfileCard extends StatelessWidget {
                 ),
                 if (myTeam != null) ...[
                   const SizedBox(height: 4),
-                  TeamEmblemChip(team: myTeam!, compact: true),
+                  TeamEmblemChip(
+                    team: myTeam!,
+                    strings: strings,
+                    compact: true,
+                  ),
                 ],
               ],
             ),

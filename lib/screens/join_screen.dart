@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import 'package:duotrap/l10n/app_strings.dart';
 import 'package:duotrap/network/duotrap_client.dart';
 import 'package:duotrap/network/hotspot_ip_service.dart';
 import 'package:duotrap/services/player_identity_service.dart';
@@ -13,11 +14,15 @@ class JoinScreen extends StatefulWidget {
     required this.session,
     required this.identityService,
     required this.initialIdentity,
+    required this.language,
+    required this.onToggleLanguage,
   });
 
   final DuoTrapSessionController session;
   final PlayerIdentityService identityService;
   final PlayerIdentity initialIdentity;
+  final AppLanguage language;
+  final VoidCallback onToggleLanguage;
 
   @override
   State<JoinScreen> createState() => _JoinScreenState();
@@ -28,6 +33,7 @@ class _JoinScreenState extends State<JoinScreen> {
   late final TextEditingController _hostIpController;
   late final TextEditingController _pinController;
   late String _avatar;
+  late AppLanguage _lang;
 
   bool _scannerMode = false;
   bool _connecting = false;
@@ -40,6 +46,7 @@ class _JoinScreenState extends State<JoinScreen> {
     _hostIpController = TextEditingController(text: '192.168.43.1');
     _pinController = TextEditingController();
     _avatar = widget.initialIdentity.avatar;
+    _lang = widget.language;
   }
 
   @override
@@ -50,10 +57,18 @@ class _JoinScreenState extends State<JoinScreen> {
     super.dispose();
   }
 
+  void _toggleLang() {
+    widget.onToggleLanguage();
+    setState(() {
+      _lang = _lang == AppLanguage.en ? AppLanguage.am : AppLanguage.en;
+    });
+  }
+
   Future<void> _connectWithEndpoint(JoinEndpoint endpoint) async {
+    final s = AppStrings(_lang);
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'Please enter your nickname first.');
+      setState(() => _error = s.enterNicknameError);
       return;
     }
 
@@ -77,20 +92,19 @@ class _JoinScreenState extends State<JoinScreen> {
     } else {
       setState(() {
         _connecting = false;
-        _error = widget.session.lastError ?? 'Could not connect to Host.';
+        _error = widget.session.lastError ?? s.couldNotConnect;
       });
     }
   }
 
   void _submitManual() {
+    final s = AppStrings(_lang);
     final endpoint = JoinEndpoint.tryParseManual(
       hostInput: _hostIpController.text,
       pinInput: _pinController.text,
     );
     if (endpoint == null) {
-      setState(
-        () => _error = 'Enter a valid Host IP and 4-digit room PIN.',
-      );
+      setState(() => _error = s.invalidIpPin);
       return;
     }
     _connectWithEndpoint(endpoint);
@@ -113,8 +127,23 @@ class _JoinScreenState extends State<JoinScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings(_lang);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Join Game')),
+      appBar: AppBar(
+        title: Text(s.joinGame),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: Center(
+              child: LanguageTogglePill(
+                language: _lang,
+                onToggle: _toggleLang,
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -123,9 +152,9 @@ class _JoinScreenState extends State<JoinScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Player Profile',
-                    style: TextStyle(
+                  Text(
+                    s.playerProfile,
+                    style: const TextStyle(
                       color: DuoTrapColors.ink,
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
@@ -141,9 +170,9 @@ class _JoinScreenState extends State<JoinScreen> {
                       fontWeight: FontWeight.w700,
                       fontSize: 16,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Nickname',
-                      hintText: 'Sam',
+                    decoration: InputDecoration(
+                      labelText: s.nickname,
+                      hintText: s.nicknameHint,
                       counterText: '',
                     ),
                   ),
@@ -178,7 +207,7 @@ class _JoinScreenState extends State<JoinScreen> {
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
-                                  item.label,
+                                  s.avatarLabel(item.id),
                                   style: TextStyle(
                                     color: selected
                                         ? DuoTrapColors.card
@@ -197,7 +226,7 @@ class _JoinScreenState extends State<JoinScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
@@ -215,7 +244,7 @@ class _JoinScreenState extends State<JoinScreen> {
                 children: [
                   Expanded(
                     child: _ModeTabButton(
-                      label: 'PIN & IP',
+                      label: s.tabPinIp,
                       icon: Icons.dialpad_rounded,
                       selected: !_scannerMode,
                       onTap: () => setState(() => _scannerMode = false),
@@ -223,7 +252,7 @@ class _JoinScreenState extends State<JoinScreen> {
                   ),
                   Expanded(
                     child: _ModeTabButton(
-                      label: 'Scan QR',
+                      label: s.tabScanQr,
                       icon: Icons.qr_code_scanner_rounded,
                       selected: _scannerMode,
                       onTap: () => setState(() => _scannerMode = true),
@@ -232,14 +261,14 @@ class _JoinScreenState extends State<JoinScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             if (_scannerMode)
               SoftGameCard(
                 padding: EdgeInsets.zero,
                 child: SizedBox(
-                  height: 290,
+                  height: 280,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(22),
                     child: Stack(
                       children: [
                         MobileScanner(
@@ -248,7 +277,7 @@ class _JoinScreenState extends State<JoinScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(20),
                               child: Text(
-                                'Camera unavailable (${error.errorCode.name}). Use PIN & IP instead.',
+                                s.cameraUnavailable(error.errorCode.name),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: DuoTrapColors.ink,
@@ -281,18 +310,18 @@ class _JoinScreenState extends State<JoinScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
-                      'Connect to Host Hotspot',
-                      style: TextStyle(
+                    Text(
+                      s.connectHotspotTitle,
+                      style: const TextStyle(
                         color: DuoTrapColors.ink,
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Join the Host\'s Wi-Fi hotspot first, then enter their IP & PIN.',
-                      style: TextStyle(
+                    Text(
+                      s.connectHotspotSub,
+                      style: const TextStyle(
                         color: DuoTrapColors.muted,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -307,8 +336,8 @@ class _JoinScreenState extends State<JoinScreen> {
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Host IP',
+                      decoration: InputDecoration(
+                        labelText: s.hostIp,
                         hintText: '192.168.43.1',
                       ),
                     ),
@@ -355,8 +384,8 @@ class _JoinScreenState extends State<JoinScreen> {
                         letterSpacing: 10,
                         fontSize: 26,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: '4-Digit PIN',
+                      decoration: InputDecoration(
+                        labelText: s.pinLabel,
                         hintText: '4829',
                         counterText: '',
                       ),
@@ -364,7 +393,7 @@ class _JoinScreenState extends State<JoinScreen> {
                     const SizedBox(height: 18),
                     PlayfulButton(
                       key: const Key('join_connect_button'),
-                      label: 'Connect to Room',
+                      label: s.connectToRoom,
                       loading: _connecting,
                       onPressed: _connecting ? null : _submitManual,
                     ),

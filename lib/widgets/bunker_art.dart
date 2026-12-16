@@ -1,89 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:duotrap/l10n/app_strings.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
 
-/// Soft curved royal-blue game header inspired by modern casual social apps.
-class CurvedGameHeader extends StatelessWidget {
-  const CurvedGameHeader({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 28),
-  });
-
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipPath(
-      clipper: _BottomWaveClipper(),
-      child: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [DuoTrapColors.primary, DuoTrapColors.primaryDeep],
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -32,
-              top: -28,
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.08),
-                ),
-              ),
-            ),
-            Positioned(
-              left: -24,
-              bottom: -16,
-              child: Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.06),
-                ),
-              ),
-            ),
-            SafeArea(
-              bottom: false,
-              child: Padding(padding: padding, child: child),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomWaveClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    final path = Path()
-      ..lineTo(0, size.height - 22)
-      ..quadraticBezierTo(
-        size.width * 0.5,
-        size.height + 10,
-        size.width,
-        size.height - 22,
-      )
-      ..lineTo(size.width, 0)
-      ..close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
-
-/// Clean elevated white card with gentle shadow and rounded corners.
+/// Clean elevated white card with subtle soft shadow.
 class SoftGameCard extends StatelessWidget {
   const SoftGameCard({
     super.key,
@@ -91,7 +11,7 @@ class SoftGameCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(18),
     this.color = DuoTrapColors.card,
     this.borderColor,
-    this.radius = 24,
+    this.radius = 22,
   });
 
   final Widget child;
@@ -108,13 +28,13 @@ class SoftGameCard extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(radius),
         border: borderColor != null
-            ? Border.all(color: borderColor!, width: 1.8)
+            ? Border.all(color: borderColor!, width: 1.6)
             : null,
         boxShadow: const [
           BoxShadow(
             color: DuoTrapColors.shadow,
-            blurRadius: 20,
-            offset: Offset(0, 8),
+            blurRadius: 18,
+            offset: Offset(0, 6),
           ),
         ],
       ),
@@ -139,8 +59,8 @@ class BunkerHeroGraphic extends StatelessWidget {
         boxShadow: const [
           BoxShadow(
             color: DuoTrapColors.shadow,
-            blurRadius: 24,
-            offset: Offset(0, 10),
+            blurRadius: 22,
+            offset: Offset(0, 8),
           ),
         ],
       ),
@@ -160,60 +80,58 @@ class BunkerHeroGraphic extends StatelessWidget {
   }
 }
 
-/// Friendly segmented Bunker Power bar showing live charge (`0%`–`100%`).
+/// Clean Bunker Power progress bar (`0%`–`100%`) using solely Royal Blue
+/// (healthy) and Coral Red (critical `<= 25%`).
 class BunkerReactorMeter extends StatelessWidget {
-  const BunkerReactorMeter({super.key, required this.battery});
+  const BunkerReactorMeter({
+    super.key,
+    required this.battery,
+    this.label,
+  });
 
   final int battery;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
     final clamped = battery.clamp(0, 100);
-    final litCells = (clamped / 10).ceil();
-    final barColor = clamped > 40
-        ? DuoTrapColors.mint
-        : (clamped > 20 ? DuoTrapColors.gold : DuoTrapColors.coral);
-    final softBg = clamped > 40
-        ? DuoTrapColors.mintSoft
-        : (clamped > 20 ? DuoTrapColors.goldSoft : DuoTrapColors.coralSoft);
+    final fraction = clamped / 100.0;
+    final barColor =
+        clamped <= 25 ? DuoTrapColors.coral : DuoTrapColors.primary;
 
     return Row(
       children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: softBg,
-            borderRadius: BorderRadius.circular(11),
+        Icon(Icons.bolt_rounded, color: barColor, size: 20),
+        const SizedBox(width: 6),
+        if (label != null) ...[
+          Text(
+            label!,
+            style: const TextStyle(
+              color: DuoTrapColors.muted,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            ),
           ),
-          child: Icon(Icons.bolt_rounded, color: barColor, size: 20),
-        ),
-        const SizedBox(width: 10),
+          const SizedBox(width: 10),
+        ],
         Expanded(
-          child: Row(
-            children: List.generate(10, (index) {
-              final lit = index < litCells && clamped > 0;
-              return Expanded(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  height: 12,
-                  margin: EdgeInsets.only(right: index < 9 ? 4 : 0),
-                  decoration: BoxDecoration(
-                    color: lit ? barColor : DuoTrapColors.inputFill,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              );
-            }),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: fraction,
+              minHeight: 10,
+              backgroundColor: DuoTrapColors.inputFill,
+              valueColor: AlwaysStoppedAnimation<Color>(barColor),
+            ),
           ),
         ),
         const SizedBox(width: 10),
         Text(
           '$clamped%',
           style: TextStyle(
-            color: clamped <= 20 ? DuoTrapColors.coral : DuoTrapColors.ink,
+            color: clamped <= 25 ? DuoTrapColors.coral : DuoTrapColors.ink,
             fontWeight: FontWeight.w800,
-            fontSize: 15,
+            fontSize: 14,
           ),
         ),
       ],
@@ -221,7 +139,7 @@ class BunkerReactorMeter extends StatelessWidget {
   }
 }
 
-/// Clean friendly primary/secondary game action button.
+/// Clean primary/secondary game button.
 class PlayfulButton extends StatelessWidget {
   const PlayfulButton({
     super.key,
@@ -230,7 +148,6 @@ class PlayfulButton extends StatelessWidget {
     this.subtitle,
     this.icon,
     this.primary = true,
-    this.accentColor,
     this.loading = false,
   });
 
@@ -238,57 +155,52 @@ class PlayfulButton extends StatelessWidget {
   final String? subtitle;
   final IconData? icon;
   final bool primary;
-  final Color? accentColor;
   final bool loading;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
-    final fill = primary
-        ? (accentColor ?? DuoTrapColors.primary)
-        : DuoTrapColors.card;
+    final fill = primary ? DuoTrapColors.primary : DuoTrapColors.card;
     final fg = primary ? DuoTrapColors.card : DuoTrapColors.ink;
 
     return Opacity(
       opacity: enabled ? 1.0 : 0.45,
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
               color: primary
-                  ? (accentColor ?? DuoTrapColors.primary).withValues(
-                      alpha: 0.26,
-                    )
+                  ? DuoTrapColors.primary.withValues(alpha: 0.24)
                   : DuoTrapColors.shadow,
-              blurRadius: 16,
-              offset: const Offset(0, 6),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
         child: Material(
           color: fill,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           child: InkWell(
             onTap: enabled ? onPressed : null,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 58),
+              constraints: const BoxConstraints(minHeight: 56),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(18),
                 border: primary
                     ? null
-                    : Border.all(color: DuoTrapColors.border, width: 1.5),
+                    : Border.all(color: DuoTrapColors.border, width: 1.4),
               ),
               child: loading
                   ? Center(
                       child: SizedBox(
-                        height: 22,
-                        width: 22,
+                        height: 20,
+                        width: 20,
                         child: CircularProgressIndicator(
-                          strokeWidth: 2.6,
+                          strokeWidth: 2.5,
                           color: fg,
                         ),
                       ),
@@ -299,7 +211,7 @@ class PlayfulButton extends StatelessWidget {
                           : MainAxisAlignment.center,
                       children: [
                         if (icon != null) ...[
-                          Icon(icon, color: fg, size: 22),
+                          Icon(icon, color: fg, size: 20),
                           const SizedBox(width: 10),
                         ],
                         Flexible(
@@ -339,6 +251,53 @@ class PlayfulButton extends StatelessWidget {
                     ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact pill toggle switching between English (`EN`) and Romanized Amharic (`AM`).
+class LanguageTogglePill extends StatelessWidget {
+  const LanguageTogglePill({
+    super.key,
+    required this.language,
+    required this.onToggle,
+  });
+
+  final AppLanguage language;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      key: const Key('language_toggle_pill'),
+      onTap: onToggle,
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: DuoTrapColors.primarySoft,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.translate_rounded,
+              size: 14,
+              color: DuoTrapColors.primary,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              language.shortCode,
+              style: const TextStyle(
+                color: DuoTrapColors.primary,
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:duotrap/l10n/app_strings.dart';
 import 'package:duotrap/models/game_models.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
 
-/// Airy white 1-on-1 Partner Chat drawer docked at the bottom of gameplay.
+/// Airy white 1-on-1 Partner Chat drawer with live latest-message preview on
+/// the collapsed bar and one-tap quick replies.
 class PartnerChatDrawer extends StatefulWidget {
   const PartnerChatDrawer({
     super.key,
@@ -11,6 +13,7 @@ class PartnerChatDrawer extends StatefulWidget {
     required this.partnerName,
     required this.messages,
     required this.chatLocked,
+    required this.strings,
     required this.onSendMessage,
   });
 
@@ -18,6 +21,7 @@ class PartnerChatDrawer extends StatefulWidget {
   final String partnerName;
   final List<PartnerMessage> messages;
   final bool chatLocked;
+  final AppStrings strings;
   final ValueChanged<String> onSendMessage;
 
   @override
@@ -67,9 +71,17 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.strings;
     final unread = _expanded
         ? 0
         : (widget.messages.length - _lastSeenCount).clamp(0, 99);
+    final latest = widget.messages.isNotEmpty ? widget.messages.last : null;
+
+    final headerText = widget.chatLocked
+        ? s.chatLockedTitle
+        : (unread > 0 && latest != null
+              ? '${latest.senderName}: ${latest.text}'
+              : s.chatWithTitle(widget.partnerName));
 
     return Container(
       decoration: const BoxDecoration(
@@ -78,8 +90,8 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
         boxShadow: [
           BoxShadow(
             color: DuoTrapColors.shadow,
-            blurRadius: 20,
-            offset: Offset(0, -6),
+            blurRadius: 18,
+            offset: Offset(0, -5),
           ),
         ],
       ),
@@ -131,9 +143,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        widget.chatLocked
-                            ? 'Partner Chat Locked (Final Round)'
-                            : 'Private Chat with ${widget.partnerName}',
+                        headerText,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -151,7 +161,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: DuoTrapColors.coral,
+                          color: DuoTrapColors.primary,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
@@ -183,7 +193,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                         child: Padding(
                           padding: const EdgeInsets.all(14),
                           child: Text(
-                            'Say something to ${widget.partnerName} — only you two see this.',
+                            s.chatEmptyHint(widget.partnerName),
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: DuoTrapColors.muted,
@@ -239,10 +249,10 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                 child: ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   scrollDirection: Axis.horizontal,
-                  itemCount: GameConstants.quickReplies.length,
+                  itemCount: s.quickReplies.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
-                    final pill = GameConstants.quickReplies[index];
+                    final pill = s.quickReplies[index];
                     return ActionChip(
                       label: Text(pill),
                       backgroundColor: DuoTrapColors.primarySoft,
@@ -275,10 +285,10 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
-                        decoration: const InputDecoration(
-                          hintText: 'Message partner...',
+                        decoration: InputDecoration(
+                          hintText: s.chatInputHint,
                           isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
+                          contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 11,
                           ),

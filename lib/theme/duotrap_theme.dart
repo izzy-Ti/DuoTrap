@@ -1,37 +1,27 @@
 import 'package:flutter/material.dart';
 
-/// Airy white & vibrant pastel game palette inspired by modern social/casual
-/// mobile games.
+/// Restrained, airy white mobile game palette:
+/// - Clean white surfaces (`#F6F7FB` / `#FFFFFF`)
+/// - Royal Blue (`#2B59FF`) primary accent
+/// - Coral Red (`#E8544E`) alert/heist accent
 class DuoTrapColors {
   DuoTrapColors._();
 
-  static const Color canvas = Color(0xFFF5F7FC);
+  static const Color canvas = Color(0xFFF6F7FB);
   static const Color card = Color(0xFFFFFFFF);
   static const Color inputFill = Color(0xFFF0F3FA);
 
   static const Color primary = Color(0xFF2B59FF);
-  static const Color primaryDeep = Color(0xFF1E3FE0);
+  static const Color primaryDeep = Color(0xFF1F45D8);
   static const Color primarySoft = Color(0xFFEEF2FF);
 
-  static const Color mint = Color(0xFF10B981);
-  static const Color mintSoft = Color(0xFFECFDF5);
-
-  static const Color coral = Color(0xFFFF6B4A);
-  static const Color coralSoft = Color(0xFFFFF1ED);
-
-  static const Color gold = Color(0xFFF59E0B);
-  static const Color goldSoft = Color(0xFFFFFBEB);
-
-  static const Color violet = Color(0xFF7C3AED);
-  static const Color violetSoft = Color(0xFFF3EEFF);
-
-  static const Color sky = Color(0xFF0EA5E9);
-  static const Color skySoft = Color(0xFFE0F2FE);
+  static const Color coral = Color(0xFFE8544E);
+  static const Color coralSoft = Color(0xFFFFF0EF);
 
   static const Color ink = Color(0xFF191D32);
   static const Color muted = Color(0xFF6B7394);
-  static const Color border = Color(0xFFE4E9F7);
-  static const Color shadow = Color(0x141F2D6B);
+  static const Color border = Color(0xFFE6EAF5);
+  static const Color shadow = Color(0x101E2B64);
 }
 
 class TeamStylePreset {
@@ -65,14 +55,12 @@ class TeamIconOption {
 class AvatarOption {
   const AvatarOption({
     required this.id,
-    required this.label,
     required this.icon,
     required this.tint,
     required this.softTint,
   });
 
   final String id;
-  final String label;
   final IconData icon;
   final Color tint;
   final Color softTint;
@@ -97,32 +85,32 @@ class DuoTrapCatalog {
       foregroundColor: DuoTrapColors.coral,
     ),
     TeamStylePreset(
+      id: 'slate',
+      defaultName: 'Team Slate',
+      fillColor: DuoTrapColors.inputFill,
+      borderColor: DuoTrapColors.ink,
+      foregroundColor: DuoTrapColors.ink,
+    ),
+    TeamStylePreset(
       id: 'mint',
-      defaultName: 'Team Mint',
-      fillColor: DuoTrapColors.mintSoft,
-      borderColor: DuoTrapColors.mint,
-      foregroundColor: DuoTrapColors.mint,
+      defaultName: 'Team Wave',
+      fillColor: DuoTrapColors.primarySoft,
+      borderColor: DuoTrapColors.primaryDeep,
+      foregroundColor: DuoTrapColors.primaryDeep,
     ),
     TeamStylePreset(
       id: 'violet',
-      defaultName: 'Team Violet',
-      fillColor: DuoTrapColors.violetSoft,
-      borderColor: DuoTrapColors.violet,
-      foregroundColor: DuoTrapColors.violet,
+      defaultName: 'Team Pulse',
+      fillColor: DuoTrapColors.coralSoft,
+      borderColor: DuoTrapColors.ink,
+      foregroundColor: DuoTrapColors.ink,
     ),
     TeamStylePreset(
       id: 'gold',
-      defaultName: 'Team Gold',
-      fillColor: DuoTrapColors.goldSoft,
-      borderColor: DuoTrapColors.gold,
-      foregroundColor: DuoTrapColors.gold,
-    ),
-    TeamStylePreset(
-      id: 'sky',
-      defaultName: 'Team Sky',
-      fillColor: DuoTrapColors.skySoft,
-      borderColor: DuoTrapColors.sky,
-      foregroundColor: DuoTrapColors.sky,
+      defaultName: 'Team Spark',
+      fillColor: DuoTrapColors.card,
+      borderColor: DuoTrapColors.primary,
+      foregroundColor: DuoTrapColors.primary,
     ),
   ];
 
@@ -144,59 +132,51 @@ class DuoTrapCatalog {
   static const List<AvatarOption> avatars = [
     AvatarOption(
       id: 'fox',
-      label: 'Fox',
       icon: Icons.pets_rounded,
       tint: DuoTrapColors.coral,
       softTint: DuoTrapColors.coralSoft,
     ),
     AvatarOption(
       id: 'owl',
-      label: 'Owl',
       icon: Icons.visibility_rounded,
-      tint: DuoTrapColors.violet,
-      softTint: DuoTrapColors.violetSoft,
+      tint: DuoTrapColors.primary,
+      softTint: DuoTrapColors.primarySoft,
     ),
     AvatarOption(
       id: 'wolf',
-      label: 'Wolf',
       icon: Icons.shield_moon_rounded,
       tint: DuoTrapColors.primary,
       softTint: DuoTrapColors.primarySoft,
     ),
     AvatarOption(
       id: 'cat',
-      label: 'Lynx',
       icon: Icons.bolt_rounded,
-      tint: DuoTrapColors.gold,
-      softTint: DuoTrapColors.goldSoft,
-    ),
-    AvatarOption(
-      id: 'raven',
-      label: 'Raven',
-      icon: Icons.flight_takeoff_rounded,
-      tint: DuoTrapColors.sky,
-      softTint: DuoTrapColors.skySoft,
-    ),
-    AvatarOption(
-      id: 'bear',
-      label: 'Bear',
-      icon: Icons.emoji_nature_rounded,
-      tint: DuoTrapColors.mint,
-      softTint: DuoTrapColors.mintSoft,
-    ),
-    AvatarOption(
-      id: 'viper',
-      label: 'Viper',
-      icon: Icons.track_changes_rounded,
       tint: DuoTrapColors.coral,
       softTint: DuoTrapColors.coralSoft,
     ),
     AvatarOption(
-      id: 'hawk',
-      label: 'Hawk',
-      icon: Icons.explore_rounded,
+      id: 'raven',
+      icon: Icons.flight_takeoff_rounded,
       tint: DuoTrapColors.primary,
       softTint: DuoTrapColors.primarySoft,
+    ),
+    AvatarOption(
+      id: 'bear',
+      icon: Icons.emoji_nature_rounded,
+      tint: DuoTrapColors.coral,
+      softTint: DuoTrapColors.coralSoft,
+    ),
+    AvatarOption(
+      id: 'viper',
+      icon: Icons.track_changes_rounded,
+      tint: DuoTrapColors.primary,
+      softTint: DuoTrapColors.primarySoft,
+    ),
+    AvatarOption(
+      id: 'hawk',
+      icon: Icons.explore_rounded,
+      tint: DuoTrapColors.coral,
+      softTint: DuoTrapColors.coralSoft,
     ),
   ];
 
@@ -265,12 +245,12 @@ ThemeData buildDuoTrapTheme() {
         disabledBackgroundColor: DuoTrapColors.border,
         disabledForegroundColor: DuoTrapColors.muted,
         elevation: 0,
-        minimumSize: const Size.fromHeight(56),
+        minimumSize: const Size.fromHeight(54),
         textStyle: const TextStyle(
           fontWeight: FontWeight.w800,
           fontSize: 16,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
     ),
@@ -279,12 +259,12 @@ ThemeData buildDuoTrapTheme() {
         backgroundColor: DuoTrapColors.card,
         foregroundColor: DuoTrapColors.ink,
         side: const BorderSide(color: DuoTrapColors.border, width: 1.5),
-        minimumSize: const Size.fromHeight(56),
+        minimumSize: const Size.fromHeight(54),
         textStyle: const TextStyle(
           fontWeight: FontWeight.w800,
           fontSize: 16,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
     ),
