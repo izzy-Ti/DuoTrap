@@ -144,13 +144,19 @@ class HotspotIpService {
     if (ip.startsWith('172.')) score += 35;
     if (ip.startsWith('10.')) score += 25;
 
-    // Deprioritize cellular / VPN / link-local interfaces.
+    // Deprioritize cellular / VPN / virtual / link-local interfaces.
     if (name.contains('rmnet') ||
         name.contains('pdp_ip') ||
         name.contains('ccmni') ||
         name.contains('tun') ||
         name.contains('utun') ||
-        name.contains('vpn')) {
+        name.contains('vpn') ||
+        name.contains('vethernet') ||
+        name.contains('wsl') ||
+        name.contains('hyper-v') ||
+        name.contains('virtualbox') ||
+        name.contains('vmware') ||
+        name.contains('docker')) {
       score -= 100;
     }
     if (ip.startsWith('169.254.')) score -= 120;
