@@ -10,6 +10,7 @@ import 'package:duotrap/screens/lobby_screen.dart';
 import 'package:duotrap/screens/match_screen.dart';
 import 'package:duotrap/services/player_identity_service.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
+import 'package:duotrap/widgets/bunker_art.dart';
 
 class _FakeIdentityService extends PlayerIdentityService {
   @override
@@ -100,22 +101,22 @@ ClientGameState _sampleState({
   const teams = [
     TeamInfo(
       teamId: 'team_1',
-      name: 'Team Volt',
-      colorId: 'volt',
+      name: 'Team Amber',
+      colorId: 'amber',
       iconId: 'bolt',
       playerIds: ['p0', 'p1'],
     ),
     TeamInfo(
       teamId: 'team_2',
-      name: 'Team Blackout',
-      colorId: 'blackout',
+      name: 'Team Obsidian',
+      colorId: 'obsidian',
       iconId: 'shield',
       playerIds: ['p2', 'p3'],
     ),
     TeamInfo(
       teamId: 'team_3',
-      name: 'Team Surge',
-      colorId: 'surge',
+      name: 'Team Reactor',
+      colorId: 'reactor',
       iconId: 'moon',
       playerIds: ['p4', 'p5'],
     ),
@@ -194,9 +195,12 @@ ClientGameState _sampleState({
 }
 
 void main() {
-  test('bold 2-color palette and JoinEndpoint parsing work accurately', () {
-    expect(DuoTrapColors.volt, const Color(0xFFD8FF00));
-    expect(DuoTrapColors.black, const Color(0xFF09090B));
+  test('bold black/amber palette, longer timers, and JoinEndpoint work accurately', () {
+    expect(DuoTrapColors.amber, const Color(0xFFFF9F1C));
+    expect(DuoTrapColors.black, const Color(0xFF0A0A0E));
+    expect(GameConstants.actionSeconds, 35);
+    expect(GameConstants.trialSeconds, 60);
+    expect(GameConstants.betrayalSeconds, 25);
 
     final qr = JoinEndpoint.tryParseQr('ws://192.168.43.1:8080?pin=4829');
     expect(qr, isNotNull);
@@ -230,6 +234,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('DuoTrap'), findsOneWidget);
+    expect(find.byType(BunkerHeroGraphic), findsOneWidget);
     expect(find.byKey(const Key('home_host_button')), findsOneWidget);
     expect(find.byKey(const Key('home_join_button')), findsOneWidget);
     expect(find.text('Host Game'), findsOneWidget);
@@ -250,7 +255,7 @@ void main() {
       ),
     );
     expect(find.text('PAIRED TEAMS (3/3+)'), findsOneWidget);
-    expect(find.text('TEAM VOLT'), findsWidgets);
+    expect(find.text('TEAM AMBER'), findsWidgets);
 
     // Action phase with quick-reply pills
     await tester.pumpWidget(
@@ -271,6 +276,7 @@ void main() {
         ),
       ),
     );
+    expect(find.byType(BunkerReactorMeter), findsOneWidget);
     expect(find.text('HELP BUNKER'), findsOneWidget);
     expect(find.text('STEAL POWER'), findsOneWidget);
     expect(find.text('Private Chat with Sam'), findsOneWidget);

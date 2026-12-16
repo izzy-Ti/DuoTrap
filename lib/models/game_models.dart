@@ -90,12 +90,12 @@ class GameConstants {
   static const int stealBatteryDelta = -10;
   static const int stealPointsPerPlayer = 35;
 
-  static const int secretDealSeconds = 8;
-  static const int actionSeconds = 25;
-  static const int roundSummarySeconds = 10;
-  static const int trialSeconds = 45;
-  static const int trialResultSeconds = 8;
-  static const int betrayalSeconds = 20;
+  static const int secretDealSeconds = 12;
+  static const int actionSeconds = 35;
+  static const int roundSummarySeconds = 12;
+  static const int trialSeconds = 60;
+  static const int trialResultSeconds = 10;
+  static const int betrayalSeconds = 25;
 
   static const int caughtImposterPenalty = 50;
   static const int votedInnocentPenalty = 30;
@@ -115,11 +115,11 @@ class GameConstants {
   ];
 
   static const List<({String id, String defaultName})> teamStyleRefs = [
-    (id: 'volt', defaultName: 'Team Volt'),
-    (id: 'blackout', defaultName: 'Team Blackout'),
-    (id: 'surge', defaultName: 'Team Surge'),
-    (id: 'strike', defaultName: 'Team Strike'),
-    (id: 'pulse', defaultName: 'Team Pulse'),
+    (id: 'amber', defaultName: 'Team Amber'),
+    (id: 'obsidian', defaultName: 'Team Obsidian'),
+    (id: 'reactor', defaultName: 'Team Reactor'),
+    (id: 'forge', defaultName: 'Team Forge'),
+    (id: 'bunker', defaultName: 'Team Bunker'),
     (id: 'apex', defaultName: 'Team Apex'),
   ];
 
@@ -205,7 +205,7 @@ class TeamInfo {
   factory TeamInfo.fromJson(Map<String, dynamic> json) => TeamInfo(
     teamId: json['teamId'] as String,
     name: json['name'] as String,
-    colorId: json['colorId'] as String? ?? 'volt',
+    colorId: json['colorId'] as String? ?? 'amber',
     iconId: json['iconId'] as String? ?? 'shield',
     playerIds: List<String>.from(json['playerIds'] as List<dynamic>),
   );

@@ -74,7 +74,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
     return Container(
       decoration: const BoxDecoration(
         color: DuoTrapColors.black,
-        border: Border(top: BorderSide(color: DuoTrapColors.volt, width: 2.5)),
+        border: Border(top: BorderSide(color: DuoTrapColors.amber, width: 2.5)),
       ),
       child: SafeArea(
         top: false,
@@ -104,7 +104,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                           ? Icons.lock_rounded
                           : Icons.chat_bubble_rounded,
                       size: 18,
-                      color: DuoTrapColors.volt,
+                      color: DuoTrapColors.amber,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -115,7 +115,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: DuoTrapColors.volt,
+                          color: DuoTrapColors.amber,
                           fontWeight: FontWeight.w900,
                           fontSize: 14,
                         ),
@@ -129,7 +129,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: DuoTrapColors.volt,
+                          color: DuoTrapColors.amber,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
@@ -146,7 +146,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                         _expanded
                             ? Icons.keyboard_arrow_down_rounded
                             : Icons.keyboard_arrow_up_rounded,
-                        color: DuoTrapColors.volt,
+                        color: DuoTrapColors.amber,
                         size: 24,
                       ),
                   ],
@@ -154,7 +154,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
               ),
             ),
             if (!widget.chatLocked && _expanded) ...[
-              const Divider(height: 1, color: DuoTrapColors.volt),
+              const Divider(height: 1, color: DuoTrapColors.amber),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 150),
                 child: widget.messages.isEmpty
@@ -164,7 +164,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                           child: Text(
                             'Private chat with ${widget.partnerName}.',
                             style: TextStyle(
-                              color: DuoTrapColors.voltMuted,
+                              color: DuoTrapColors.amberMuted,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -192,11 +192,11 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                               ),
                               decoration: BoxDecoration(
                                 color: isMe
-                                    ? DuoTrapColors.volt
+                                    ? DuoTrapColors.amber
                                     : DuoTrapColors.black,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: DuoTrapColors.volt,
+                                  color: DuoTrapColors.amber,
                                   width: 1.5,
                                 ),
                               ),
@@ -205,7 +205,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                                 style: TextStyle(
                                   color: isMe
                                       ? DuoTrapColors.black
-                                      : DuoTrapColors.volt,
+                                      : DuoTrapColors.amber,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 13,
                                 ),
@@ -228,11 +228,11 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                       label: Text(pill),
                       backgroundColor: DuoTrapColors.black,
                       side: const BorderSide(
-                        color: DuoTrapColors.volt,
+                        color: DuoTrapColors.amber,
                         width: 1.6,
                       ),
                       labelStyle: const TextStyle(
-                        color: DuoTrapColors.volt,
+                        color: DuoTrapColors.amber,
                         fontWeight: FontWeight.w800,
                         fontSize: 12,
                       ),
@@ -252,7 +252,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _sendCurrent(),
                         style: const TextStyle(
-                          color: DuoTrapColors.volt,
+                          color: DuoTrapColors.amber,
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                         ),
@@ -270,7 +270,7 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                     IconButton.filled(
                       key: const Key('partner_chat_send_button'),
                       style: IconButton.styleFrom(
-                        backgroundColor: DuoTrapColors.volt,
+                        backgroundColor: DuoTrapColors.amber,
                         foregroundColor: DuoTrapColors.black,
                       ),
                       icon: const Icon(Icons.send_rounded, size: 18),

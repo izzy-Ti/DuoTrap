@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:duotrap/models/game_models.dart';
 import 'package:duotrap/network/duotrap_client.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
+import 'package:duotrap/widgets/bunker_art.dart';
 import 'package:duotrap/widgets/duotrap_widgets.dart';
 
 class LobbyScreen extends StatefulWidget {
@@ -50,7 +51,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               title: const Text(
                 'TEAM SETUP',
                 style: TextStyle(
-                  color: DuoTrapColors.volt,
+                  color: DuoTrapColors.amber,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -63,7 +64,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       controller: nameController,
                       maxLength: 24,
                       style: const TextStyle(
-                        color: DuoTrapColors.volt,
+                        color: DuoTrapColors.amber,
                         fontWeight: FontWeight.w900,
                       ),
                       decoration: const InputDecoration(
@@ -89,7 +90,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: selected
-                                    ? DuoTrapColors.volt
+                                    ? DuoTrapColors.amber
                                     : style.borderColor,
                                 width: selected ? 3 : 1.5,
                               ),
@@ -120,11 +121,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: selected
-                                  ? DuoTrapColors.volt
+                                  ? DuoTrapColors.amber
                                   : DuoTrapColors.black,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: DuoTrapColors.volt,
+                                color: DuoTrapColors.amber,
                                 width: 2,
                               ),
                             ),
@@ -133,7 +134,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               size: 20,
                               color: selected
                                   ? DuoTrapColors.black
-                                  : DuoTrapColors.volt,
+                                  : DuoTrapColors.amber,
                             ),
                           ),
                         );
@@ -183,7 +184,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('LOBBY (${state.players.length})'),
+        title: Text('BUNKER LOBBY (${state.players.length})'),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
           tooltip: 'Leave Room',
@@ -230,7 +231,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: DuoTrapColors.volt,
+                          color: DuoTrapColors.amber,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
@@ -262,7 +263,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: DuoTrapColors.black,
-                                foregroundColor: DuoTrapColors.volt,
+                                foregroundColor: DuoTrapColors.amber,
                                 minimumSize: const Size(76, 40),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
@@ -287,13 +288,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             keyboardType: TextInputType.number,
                             maxLength: 2,
                             style: const TextStyle(
-                              color: DuoTrapColors.volt,
+                              color: DuoTrapColors.amber,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 4,
                               fontSize: 18,
                             ),
                             decoration: const InputDecoration(
-                              labelText: 'ENTER 2-DIGIT CODE',
+                              labelText: '2-DIGIT CODE',
                               hintText: '42',
                               counterText: '',
                             ),
@@ -314,7 +315,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   Text(
                     'PAIRED TEAMS (${state.teams.length}/${GameConstants.minTeamsToStart}+)',
                     style: const TextStyle(
-                      color: DuoTrapColors.volt,
+                      color: DuoTrapColors.amber,
                       fontWeight: FontWeight.w900,
                       fontSize: 13,
                       letterSpacing: 1.0,
@@ -325,7 +326,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     Text(
                       'No pairs locked yet.',
                       style: TextStyle(
-                        color: DuoTrapColors.voltMuted,
+                        color: DuoTrapColors.amberMuted,
                         fontWeight: FontWeight.w600,
                       ),
                     )
@@ -359,11 +360,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: isMyTeam
-                              ? DuoTrapColors.voltSoft
+                              ? DuoTrapColors.amberSoft
                               : DuoTrapColors.black,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: DuoTrapColors.volt,
+                            color: DuoTrapColors.amber,
                             width: isMyTeam ? 2.5 : 1.4,
                           ),
                         ),
@@ -377,7 +378,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  color: DuoTrapColors.volt,
+                                  color: DuoTrapColors.amber,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 15,
                                 ),
@@ -392,7 +393,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     Text(
                       'UNPAIRED (${unpairedPlayers.length})',
                       style: const TextStyle(
-                        color: DuoTrapColors.volt,
+                        color: DuoTrapColors.amber,
                         fontWeight: FontWeight.w900,
                         fontSize: 13,
                         letterSpacing: 1.0,
@@ -424,8 +425,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: sent
-                                    ? DuoTrapColors.volt
-                                    : DuoTrapColors.voltBorder,
+                                    ? DuoTrapColors.amber
+                                    : DuoTrapColors.amberBorder,
                                 width: 1.8,
                               ),
                             ),
@@ -442,7 +443,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                         ? '${player.name} (YOU)'
                                         : player.name,
                                     style: const TextStyle(
-                                      color: DuoTrapColors.volt,
+                                      color: DuoTrapColors.amber,
                                       fontWeight: FontWeight.w900,
                                       fontSize: 15,
                                     ),
@@ -458,8 +459,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                   : '#${player.pairCode}')),
                                   style: TextStyle(
                                     color: canTap
-                                        ? DuoTrapColors.volt
-                                        : DuoTrapColors.voltMuted,
+                                        ? DuoTrapColors.amber
+                                        : DuoTrapColors.amberMuted,
                                     fontWeight: FontWeight.w900,
                                     fontSize: 13,
                                   ),
@@ -475,42 +476,35 @@ class _LobbyScreenState extends State<LobbyScreen> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
               decoration: const BoxDecoration(
                 color: DuoTrapColors.black,
                 border: Border(
-                  top: BorderSide(color: DuoTrapColors.volt, width: 2),
+                  top: BorderSide(color: DuoTrapColors.amber, width: 2),
                 ),
               ),
               child: widget.session.isHostMode
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ElevatedButton(
-                          key: const Key('lobby_start_game_button'),
-                          onPressed: canStart
-                              ? () {
-                                  final err = widget.session.hostStartMatch();
-                                  if (err != null && context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text(err)),
-                                    );
-                                  }
-                                }
-                              : null,
-                          child: Text(
-                            canStart
-                                ? 'START GAME'
-                                : 'NEED ${GameConstants.minTeamsToStart}+ TEAMS (${state.teams.length}/${GameConstants.minTeamsToStart})',
-                          ),
-                        ),
-                      ],
+                  ? ArcadeButton(
+                      key: const Key('lobby_start_game_button'),
+                      label: canStart
+                          ? 'START GAME'
+                          : 'NEED ${GameConstants.minTeamsToStart}+ TEAMS (${state.teams.length}/${GameConstants.minTeamsToStart})',
+                      onPressed: canStart
+                          ? () {
+                              final err = widget.session.hostStartMatch();
+                              if (err != null && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(err)),
+                                );
+                              }
+                            }
+                          : null,
                     )
                   : const Text(
                       'WAITING FOR HOST TO START...',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: DuoTrapColors.volt,
+                        color: DuoTrapColors.amber,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 0.8,
                       ),
@@ -534,7 +528,7 @@ class _HostQrBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: DuoTrapColors.volt,
+        color: DuoTrapColors.amber,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -551,11 +545,11 @@ class _HostQrBanner extends StatelessWidget {
               backgroundColor: DuoTrapColors.black,
               eyeStyle: const QrEyeStyle(
                 eyeShape: QrEyeShape.square,
-                color: DuoTrapColors.volt,
+                color: DuoTrapColors.amber,
               ),
               dataModuleStyle: const QrDataModuleStyle(
                 dataModuleShape: QrDataModuleShape.square,
-                color: DuoTrapColors.volt,
+                color: DuoTrapColors.amber,
               ),
             ),
           ),
@@ -615,7 +609,7 @@ class _HostQrBanner extends StatelessWidget {
                     value: session.selectedHostIp,
                     isExpanded: true,
                     isDense: true,
-                    dropdownColor: DuoTrapColors.volt,
+                    dropdownColor: DuoTrapColors.amber,
                     iconEnabledColor: DuoTrapColors.black,
                     underline: const SizedBox.shrink(),
                     style: const TextStyle(
@@ -668,7 +662,7 @@ class _MyStrip extends StatelessWidget {
       decoration: BoxDecoration(
         color: DuoTrapColors.black,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: DuoTrapColors.volt, width: 2),
+        border: Border.all(color: DuoTrapColors.amber, width: 2),
       ),
       child: Row(
         children: [
@@ -681,7 +675,7 @@ class _MyStrip extends StatelessWidget {
                 Text(
                   '${me.name.toUpperCase()}  •  #${me.pairCode}',
                   style: const TextStyle(
-                    color: DuoTrapColors.volt,
+                    color: DuoTrapColors.amber,
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
                   ),
@@ -695,14 +689,14 @@ class _MyStrip extends StatelessWidget {
           ),
           if (onEditTeam != null)
             IconButton(
-              icon: const Icon(Icons.edit_rounded, color: DuoTrapColors.volt),
+              icon: const Icon(Icons.edit_rounded, color: DuoTrapColors.amber),
               onPressed: onEditTeam,
             ),
           if (onUnpair != null)
             IconButton(
               icon: const Icon(
                 Icons.link_off_rounded,
-                color: DuoTrapColors.volt,
+                color: DuoTrapColors.amber,
               ),
               onPressed: onUnpair,
             ),

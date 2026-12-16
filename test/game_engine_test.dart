@@ -86,14 +86,14 @@ void main() {
         engine.updateTeamIdentity(
           playerId: 'p0',
           name: 'Night Owls',
-          colorId: 'blackout',
+          colorId: 'obsidian',
           iconId: 'moon',
         ),
         isNull,
       );
       final team = engine.buildStateForPlayer('p0').myTeam!;
       expect(team.name, 'Night Owls');
-      expect(team.colorId, 'blackout');
+      expect(team.colorId, 'obsidian');
       expect(team.iconId, 'moon');
 
       expect(engine.unpairPlayer('p0'), isNull);

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:duotrap/models/game_models.dart';
 import 'package:duotrap/network/duotrap_client.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
+import 'package:duotrap/widgets/bunker_art.dart';
 import 'package:duotrap/widgets/duotrap_widgets.dart';
 import 'package:duotrap/widgets/partner_chat_drawer.dart';
 
@@ -59,7 +60,7 @@ class MatchScreen extends StatelessWidget {
                   horizontal: 16,
                   vertical: 10,
                 ),
-                color: DuoTrapColors.volt,
+                color: DuoTrapColors.amber,
                 child: Text(
                   state.privateNotice!.toUpperCase(),
                   textAlign: TextAlign.center,
@@ -123,22 +124,32 @@ class _SecretDealBriefingView extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: DuoTrapColors.volt,
+          color: DuoTrapColors.amber,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'SECRET DEAL',
-              style: TextStyle(
-                color: DuoTrapColors.black,
-                fontWeight: FontWeight.w900,
-                fontSize: 28,
-                letterSpacing: -0.5,
-              ),
+            const Row(
+              children: [
+                Icon(
+                  Icons.mark_email_unread_rounded,
+                  color: DuoTrapColors.black,
+                  size: 30,
+                ),
+                SizedBox(width: 10),
+                Text(
+                  'SECRET DEAL',
+                  style: TextStyle(
+                    color: DuoTrapColors.black,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 28,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Text(
               deal.description,
               style: const TextStyle(
@@ -163,13 +174,19 @@ class _SecretDealBriefingView extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
+      padding: const EdgeInsets.symmetric(vertical: 34),
       child: Column(
         children: [
+          const Icon(
+            Icons.visibility_off_rounded,
+            size: 56,
+            color: DuoTrapColors.amber,
+          ),
+          const SizedBox(height: 12),
           Text(
             'ROUND ${state.round}',
             style: const TextStyle(
-              color: DuoTrapColors.volt,
+              color: DuoTrapColors.amber,
               fontWeight: FontWeight.w900,
               fontSize: 40,
             ),
@@ -179,7 +196,7 @@ class _SecretDealBriefingView extends StatelessWidget {
             'Secret Deals going out...\nStarting in ${state.timer}s',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: DuoTrapColors.voltMuted,
+              color: DuoTrapColors.amberMuted,
               fontWeight: FontWeight.w700,
               fontSize: 16,
               height: 1.4,
@@ -214,14 +231,14 @@ class _ActionPhaseView extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 14),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: DuoTrapColors.voltSoft,
+              color: DuoTrapColors.amberSoft,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: DuoTrapColors.volt, width: 2),
+              border: Border.all(color: DuoTrapColors.amber, width: 2),
             ),
             child: Text(
               'DEAL: ${deal.description}',
               style: const TextStyle(
-                color: DuoTrapColors.volt,
+                color: DuoTrapColors.amber,
                 fontWeight: FontWeight.w800,
                 fontSize: 13,
               ),
@@ -230,7 +247,8 @@ class _ActionPhaseView extends StatelessWidget {
         ],
         Row(
           children: [
-            if (state.myTeam != null) TeamEmblemChip(team: state.myTeam!, compact: true),
+            if (state.myTeam != null)
+              TeamEmblemChip(team: state.myTeam!, compact: true),
             const Spacer(),
             Text(
               state.partnerLocked
@@ -238,8 +256,8 @@ class _ActionPhaseView extends StatelessWidget {
                   : '${partnerName.toUpperCase()} PICKING...',
               style: TextStyle(
                 color: state.partnerLocked
-                    ? DuoTrapColors.volt
-                    : DuoTrapColors.voltMuted,
+                    ? DuoTrapColors.amber
+                    : DuoTrapColors.amberMuted,
                 fontWeight: FontWeight.w900,
                 fontSize: 12,
                 letterSpacing: 0.6,
@@ -248,113 +266,38 @@ class _ActionPhaseView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 18),
-        _BoldActionButton(
+        ArcadeButton(
           key: const Key('action_help_button'),
-          title: 'HELP BUNKER',
-          statLine:
+          label: 'HELP BUNKER',
+          subtitle:
               '+${GameConstants.helpBatteryDelta * multiplier}% BATTERY   •   +${GameConstants.helpPointsPerPlayer * multiplier} PTS',
           icon: Icons.bolt_rounded,
-          selected: choice == ActionChoice.help,
-          onTap: () => session.submitAction(ActionChoice.help),
+          filled: choice == ActionChoice.help,
+          minHeight: 112,
+          onPressed: () => session.submitAction(ActionChoice.help),
         ),
-        const SizedBox(height: 14),
-        _BoldActionButton(
+        const SizedBox(height: 18),
+        ArcadeButton(
           key: const Key('action_steal_button'),
-          title: 'STEAL POWER',
-          statLine:
+          label: 'STEAL POWER',
+          subtitle:
               '${GameConstants.stealBatteryDelta * multiplier}% BATTERY   •   +${GameConstants.stealPointsPerPlayer * multiplier} PTS',
           icon: Icons.flash_off_rounded,
-          selected: choice == ActionChoice.steal,
-          onTap: () => session.submitAction(ActionChoice.steal),
+          filled: choice == ActionChoice.steal,
+          minHeight: 112,
+          onPressed: () => session.submitAction(ActionChoice.steal),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 18),
         Text(
-          'Both partners must match or earn 0 pts.',
+          'Match $partnerName\'s move or both earn 0 pts.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: DuoTrapColors.voltMuted,
+            color: DuoTrapColors.amberMuted,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
         ),
       ],
-    );
-  }
-}
-
-class _BoldActionButton extends StatelessWidget {
-  const _BoldActionButton({
-    super.key,
-    required this.title,
-    required this.statLine,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String title;
-  final String statLine;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = selected ? DuoTrapColors.volt : DuoTrapColors.black;
-    final fg = selected ? DuoTrapColors.black : DuoTrapColors.volt;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
-        constraints: const BoxConstraints(minHeight: 112),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: DuoTrapColors.volt, width: selected ? 3 : 2),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 34, color: fg),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: fg,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 22,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    statLine,
-                    style: TextStyle(
-                      color: selected
-                          ? DuoTrapColors.blackMuted
-                          : DuoTrapColors.voltMuted,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (selected)
-              const Icon(
-                Icons.check_circle_rounded,
-                color: DuoTrapColors.black,
-                size: 28,
-              ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -376,7 +319,7 @@ class _RoundSummaryView extends StatelessWidget {
           'ROUND ${result.round} RESULTS',
           textAlign: TextAlign.center,
           style: const TextStyle(
-            color: DuoTrapColors.volt,
+            color: DuoTrapColors.amber,
             fontWeight: FontWeight.w900,
             fontSize: 24,
           ),
@@ -386,6 +329,7 @@ class _RoundSummaryView extends StatelessWidget {
           children: [
             Expanded(
               child: _BigStatTile(
+                icon: Icons.bolt_rounded,
                 label: 'HELPED',
                 value: '${result.helpedCount}',
               ),
@@ -393,6 +337,7 @@ class _RoundSummaryView extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _BigStatTile(
+                icon: Icons.flash_off_rounded,
                 label: 'STOLE',
                 value: '${result.stoleCount}',
               ),
@@ -400,6 +345,7 @@ class _RoundSummaryView extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _BigStatTile(
+                icon: Icons.sync_problem_rounded,
                 label: 'MISSED',
                 value: '${result.failedSyncCount}',
               ),
@@ -412,7 +358,7 @@ class _RoundSummaryView extends StatelessWidget {
             '${result.failedSyncCount} ${result.failedSyncCount == 1 ? 'team' : 'teams'} failed to agree!',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: DuoTrapColors.volt,
+              color: DuoTrapColors.amber,
               fontWeight: FontWeight.w900,
               fontSize: 15,
             ),
@@ -423,10 +369,10 @@ class _RoundSummaryView extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: result.bunkerShutDown
-                ? DuoTrapColors.volt
+                ? DuoTrapColors.amber
                 : DuoTrapColors.black,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: DuoTrapColors.volt, width: 2),
+            border: Border.all(color: DuoTrapColors.amber, width: 2),
           ),
           child: Text(
             result.bunkerShutDown
@@ -436,7 +382,7 @@ class _RoundSummaryView extends StatelessWidget {
             style: TextStyle(
               color: result.bunkerShutDown
                   ? DuoTrapColors.black
-                  : DuoTrapColors.volt,
+                  : DuoTrapColors.amber,
               fontWeight: FontWeight.w900,
               fontSize: 18,
             ),
@@ -448,28 +394,35 @@ class _RoundSummaryView extends StatelessWidget {
 }
 
 class _BigStatTile extends StatelessWidget {
-  const _BigStatTile({required this.label, required this.value});
+  const _BigStatTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
+  final IconData icon;
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 18),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
         color: DuoTrapColors.black,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DuoTrapColors.volt, width: 2),
+        border: Border.all(color: DuoTrapColors.amber, width: 2),
       ),
       child: Column(
         children: [
+          Icon(icon, color: DuoTrapColors.amber, size: 22),
+          const SizedBox(height: 6),
           Text(
             value,
             style: const TextStyle(
-              color: DuoTrapColors.volt,
+              color: DuoTrapColors.amber,
               fontWeight: FontWeight.w900,
-              fontSize: 36,
+              fontSize: 34,
               height: 1.0,
             ),
           ),
@@ -477,7 +430,7 @@ class _BigStatTile extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              color: DuoTrapColors.voltMuted,
+              color: DuoTrapColors.amberMuted,
               fontWeight: FontWeight.w900,
               fontSize: 12,
               letterSpacing: 0.8,
@@ -503,11 +456,17 @@ class _TrialVoteView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Icon(
+          Icons.campaign_rounded,
+          color: DuoTrapColors.amber,
+          size: 46,
+        ),
+        const SizedBox(height: 8),
         const Text(
           'WHO ARE THE IMPOSTERS?',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: DuoTrapColors.volt,
+            color: DuoTrapColors.amber,
             fontWeight: FontWeight.w900,
             fontSize: 22,
           ),
@@ -517,7 +476,7 @@ class _TrialVoteView extends StatelessWidget {
           'Debate out loud, then vote secretly.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: DuoTrapColors.voltMuted,
+            color: DuoTrapColors.amberMuted,
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),
@@ -553,10 +512,10 @@ class _TrialVoteView extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: selected ? DuoTrapColors.volt : DuoTrapColors.black,
+                  color: selected ? DuoTrapColors.amber : DuoTrapColors.black,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: DuoTrapColors.volt,
+                    color: DuoTrapColors.amber,
                     width: selected ? 3 : 2,
                   ),
                 ),
@@ -571,7 +530,7 @@ class _TrialVoteView extends StatelessWidget {
                             style: TextStyle(
                               color: selected
                                   ? DuoTrapColors.black
-                                  : DuoTrapColors.volt,
+                                  : DuoTrapColors.amber,
                               fontWeight: FontWeight.w900,
                               fontSize: 16,
                             ),
@@ -582,7 +541,7 @@ class _TrialVoteView extends StatelessWidget {
                             style: TextStyle(
                               color: selected
                                   ? DuoTrapColors.blackMuted
-                                  : DuoTrapColors.voltMuted,
+                                  : DuoTrapColors.amberMuted,
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
                             ),
@@ -596,7 +555,7 @@ class _TrialVoteView extends StatelessWidget {
                           : Icons.radio_button_unchecked_rounded,
                       color: selected
                           ? DuoTrapColors.black
-                          : DuoTrapColors.volt,
+                          : DuoTrapColors.amber,
                     ),
                   ],
                 ),
@@ -625,7 +584,7 @@ class _TrialResultView extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: DuoTrapColors.volt,
+            color: DuoTrapColors.amber,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Text(
@@ -647,14 +606,14 @@ class _TrialResultView extends StatelessWidget {
             decoration: BoxDecoration(
               color: DuoTrapColors.black,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: DuoTrapColors.voltBorder, width: 1.5),
+              border: Border.all(color: DuoTrapColors.amberBorder, width: 1.5),
             ),
             child: Row(
               children: [
                 Text(
                   team.name.toUpperCase(),
                   style: const TextStyle(
-                    color: DuoTrapColors.volt,
+                    color: DuoTrapColors.amber,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -662,7 +621,7 @@ class _TrialResultView extends StatelessWidget {
                 Text(
                   '$count ${count == 1 ? 'VOTE' : 'VOTES'}',
                   style: const TextStyle(
-                    color: DuoTrapColors.volt,
+                    color: DuoTrapColors.amber,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -689,11 +648,17 @@ class _BetrayalPhaseView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Icon(
+          Icons.lock_person_rounded,
+          color: DuoTrapColors.amber,
+          size: 48,
+        ),
+        const SizedBox(height: 8),
         const Text(
           'PARTNER BETRAYAL',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: DuoTrapColors.volt,
+            color: DuoTrapColors.amber,
             fontWeight: FontWeight.w900,
             fontSize: 26,
           ),
@@ -703,28 +668,30 @@ class _BetrayalPhaseView extends StatelessWidget {
           'Hidden from $partnerName. Pick your final move.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: DuoTrapColors.voltMuted,
+            color: DuoTrapColors.amberMuted,
             fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
         ),
         const SizedBox(height: 18),
-        _BoldActionButton(
+        ArcadeButton(
           key: const Key('betrayal_loyal_button'),
-          title: 'STAY LOYAL',
-          statLine: 'Both loyal = +25 PTS each',
+          label: 'STAY LOYAL',
+          subtitle: 'Both loyal = +25 PTS each',
           icon: Icons.handshake_rounded,
-          selected: choice == BetrayalChoice.loyal,
-          onTap: () => session.submitBetrayal(BetrayalChoice.loyal),
+          filled: choice == BetrayalChoice.loyal,
+          minHeight: 112,
+          onPressed: () => session.submitBetrayal(BetrayalChoice.loyal),
         ),
-        const SizedBox(height: 14),
-        _BoldActionButton(
+        const SizedBox(height: 18),
+        ArcadeButton(
           key: const Key('betrayal_betray_button'),
-          title: 'BETRAY PARTNER',
-          statLine: 'Steal 50% wallet (both betray = -40%)',
+          label: 'BETRAY PARTNER',
+          subtitle: 'Steal 50% wallet (both betray = -40%)',
           icon: Icons.gavel_rounded,
-          selected: choice == BetrayalChoice.betray,
-          onTap: () => session.submitBetrayal(BetrayalChoice.betray),
+          filled: choice == BetrayalChoice.betray,
+          minHeight: 112,
+          onPressed: () => session.submitBetrayal(BetrayalChoice.betray),
         ),
       ],
     );

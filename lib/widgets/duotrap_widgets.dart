@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:duotrap/models/game_models.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
+import 'package:duotrap/widgets/bunker_art.dart';
 
 class PlayerAvatarBadge extends StatelessWidget {
   const PlayerAvatarBadge({
@@ -18,8 +19,8 @@ class PlayerAvatarBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final option = DuoTrapCatalog.avatarFor(avatarId);
-    final bg = inverted ? DuoTrapColors.volt : DuoTrapColors.black;
-    final fg = inverted ? DuoTrapColors.black : DuoTrapColors.volt;
+    final bg = inverted ? DuoTrapColors.amber : DuoTrapColors.black;
+    final fg = inverted ? DuoTrapColors.black : DuoTrapColors.amber;
     return Container(
       width: size,
       height: size,
@@ -27,7 +28,7 @@ class PlayerAvatarBadge extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: inverted ? DuoTrapColors.black : DuoTrapColors.volt,
+          color: inverted ? DuoTrapColors.black : DuoTrapColors.amber,
           width: 2,
         ),
       ),
@@ -137,7 +138,7 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
     return Container(
       decoration: const BoxDecoration(
         color: DuoTrapColors.black,
-        border: Border(top: BorderSide(color: DuoTrapColors.volt, width: 2.5)),
+        border: Border(top: BorderSide(color: DuoTrapColors.amber, width: 2.5)),
       ),
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
       child: SingleChildScrollView(
@@ -148,7 +149,7 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
             Text(
               widget.title.toUpperCase(),
               style: const TextStyle(
-                color: DuoTrapColors.volt,
+                color: DuoTrapColors.amber,
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 0.6,
@@ -159,7 +160,7 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
               Text(
                 widget.subtitle!,
                 style: TextStyle(
-                  color: DuoTrapColors.voltMuted,
+                  color: DuoTrapColors.amberMuted,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -172,7 +173,7 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _submit(),
               style: const TextStyle(
-                color: DuoTrapColors.volt,
+                color: DuoTrapColors.amber,
                 fontWeight: FontWeight.w900,
                 fontSize: 18,
               ),
@@ -185,7 +186,7 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
             ),
             const SizedBox(height: 14),
             SizedBox(
-              height: 54,
+              height: 52,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: DuoTrapCatalog.avatars.length,
@@ -200,10 +201,13 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
                         color: selected
-                            ? DuoTrapColors.volt
+                            ? DuoTrapColors.amber
                             : DuoTrapColors.black,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: DuoTrapColors.volt, width: 2),
+                        border: Border.all(
+                          color: DuoTrapColors.amber,
+                          width: 2,
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -212,7 +216,7 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
                             size: 20,
                             color: selected
                                 ? DuoTrapColors.black
-                                : DuoTrapColors.volt,
+                                : DuoTrapColors.amber,
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -220,7 +224,7 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
                             style: TextStyle(
                               color: selected
                                   ? DuoTrapColors.black
-                                  : DuoTrapColors.volt,
+                                  : DuoTrapColors.amber,
                               fontWeight: FontWeight.w900,
                               fontSize: 12,
                             ),
@@ -233,9 +237,9 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
               ),
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
+            ArcadeButton(
+              label: widget.confirmLabel.toUpperCase(),
               onPressed: _submit,
-              child: Text(widget.confirmLabel.toUpperCase()),
             ),
           ],
         ),
@@ -244,7 +248,8 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
   }
 }
 
-/// Bold, flat top HUD: Round, Timer, Bunker Battery bar, Wallet, and Role.
+/// Top Bunker HUD featuring the figurative [BunkerReactorMeter], Round,
+/// Timer, Personal Wallet, and Secret Role badge.
 class TopBunkerHud extends StatelessWidget {
   const TopBunkerHud({
     super.key,
@@ -258,10 +263,6 @@ class TopBunkerHud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isImposter = state.role == PlayerRole.imposter;
-    final batteryFraction = (state.battery / GameConstants.maxBattery).clamp(
-      0.0,
-      1.0,
-    );
     final urgent = state.timer <= 5;
 
     return Container(
@@ -269,7 +270,7 @@ class TopBunkerHud extends StatelessWidget {
       decoration: const BoxDecoration(
         color: DuoTrapColors.black,
         border: Border(
-          bottom: BorderSide(color: DuoTrapColors.volt, width: 2),
+          bottom: BorderSide(color: DuoTrapColors.amber, width: 2.2),
         ),
       ),
       child: Column(
@@ -280,7 +281,7 @@ class TopBunkerHud extends StatelessWidget {
               Text(
                 'R${state.round}/${GameConstants.totalRounds}',
                 style: const TextStyle(
-                  color: DuoTrapColors.volt,
+                  color: DuoTrapColors.amber,
                   fontWeight: FontWeight.w900,
                   fontSize: 20,
                 ),
@@ -292,7 +293,7 @@ class TopBunkerHud extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: DuoTrapColors.voltMuted,
+                    color: DuoTrapColors.amberMuted,
                     fontWeight: FontWeight.w900,
                     fontSize: 13,
                     letterSpacing: 1.0,
@@ -305,14 +306,14 @@ class TopBunkerHud extends StatelessWidget {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: urgent ? DuoTrapColors.volt : DuoTrapColors.black,
+                  color: urgent ? DuoTrapColors.amber : DuoTrapColors.black,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: DuoTrapColors.volt, width: 2),
+                  border: Border.all(color: DuoTrapColors.amber, width: 2),
                 ),
                 child: Text(
                   '${state.timer}s',
                   style: TextStyle(
-                    color: urgent ? DuoTrapColors.black : DuoTrapColors.volt,
+                    color: urgent ? DuoTrapColors.black : DuoTrapColors.amber,
                     fontWeight: FontWeight.w900,
                     fontSize: 16,
                   ),
@@ -321,55 +322,20 @@ class TopBunkerHud extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              const Text(
-                'BATTERY',
-                style: TextStyle(
-                  color: DuoTrapColors.volt,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 12,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Container(
-                  height: 14,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: DuoTrapColors.volt, width: 1.5),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: batteryFraction,
-                      backgroundColor: DuoTrapColors.black,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        DuoTrapColors.volt,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                '${state.battery}%',
-                style: const TextStyle(
-                  color: DuoTrapColors.volt,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
+          BunkerReactorMeter(battery: state.battery),
           const SizedBox(height: 10),
           Row(
             children: [
+              Icon(
+                Icons.savings_rounded,
+                size: 18,
+                color: DuoTrapColors.amber,
+              ),
+              const SizedBox(width: 6),
               Text(
                 '${state.wallet} PTS',
                 style: const TextStyle(
-                  color: DuoTrapColors.volt,
+                  color: DuoTrapColors.amber,
                   fontWeight: FontWeight.w900,
                   fontSize: 16,
                 ),
@@ -381,19 +347,35 @@ class TopBunkerHud extends StatelessWidget {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: isImposter ? DuoTrapColors.volt : DuoTrapColors.black,
+                  color: isImposter ? DuoTrapColors.amber : DuoTrapColors.black,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: DuoTrapColors.volt, width: 2),
+                  border: Border.all(color: DuoTrapColors.amber, width: 2),
                 ),
-                child: Text(
-                  state.role.displayName.toUpperCase(),
-                  style: TextStyle(
-                    color:
-                        isImposter ? DuoTrapColors.black : DuoTrapColors.volt,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12,
-                    letterSpacing: 0.8,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isImposter
+                          ? Icons.warning_amber_rounded
+                          : Icons.shield_rounded,
+                      size: 14,
+                      color: isImposter
+                          ? DuoTrapColors.black
+                          : DuoTrapColors.amber,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      state.role.displayName.toUpperCase(),
+                      style: TextStyle(
+                        color: isImposter
+                            ? DuoTrapColors.black
+                            : DuoTrapColors.amber,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

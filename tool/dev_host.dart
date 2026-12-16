@@ -374,7 +374,7 @@ class _BotClient {
             send(WsOutboundBuilders.partnerChat('Press HELP 🟢'));
           }
         });
-        _fallbackTimer = Timer(const Duration(seconds: 10), () {
+        _fallbackTimer = Timer(const Duration(seconds: 20), () {
           final current = _state;
           if (current == null || current.phase != GamePhase.action) return;
           if (current.myActionChoice != null) return;
@@ -390,7 +390,7 @@ class _BotClient {
           );
         });
       } else {
-        final delay = 3 + random.nextInt(3);
+        final delay = 10 + random.nextInt(8);
         _actionTimer = Timer(Duration(seconds: delay), () {
           final current = _state;
           if (current == null || current.phase != GamePhase.action) return;
@@ -412,7 +412,7 @@ class _BotClient {
         });
       }
     } else if (state.phase == GamePhase.trial) {
-      final delay = 6 + random.nextInt(5);
+      final delay = 18 + random.nextInt(12);
       _actionTimer = Timer(Duration(seconds: delay), () {
         final current = _state;
         if (current == null || current.phase != GamePhase.trial) return;
@@ -424,7 +424,7 @@ class _BotClient {
         send(WsOutboundBuilders.submitVote(pick.teamId));
       });
     } else if (state.phase == GamePhase.betrayal) {
-      final delay = 4 + random.nextInt(4);
+      final delay = 8 + random.nextInt(6);
       _actionTimer = Timer(Duration(seconds: delay), () {
         final current = _state;
         if (current == null || current.phase != GamePhase.betrayal) return;
