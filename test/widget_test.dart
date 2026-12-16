@@ -1,30 +1,318 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:duotrap/main.dart';
+import 'package:duotrap/models/game_models.dart';
+import 'package:duotrap/network/duotrap_client.dart';
+import 'package:duotrap/network/hotspot_ip_service.dart';
+import 'package:duotrap/screens/game_over_screen.dart';
+import 'package:duotrap/screens/lobby_screen.dart';
+import 'package:duotrap/screens/match_screen.dart';
+import 'package:duotrap/services/player_identity_service.dart';
+import 'package:duotrap/theme/duotrap_theme.dart';
+
+class _FakeIdentityService extends PlayerIdentityService {
+  @override
+  Future<PlayerIdentity> loadOrCreate() async {
+    return const PlayerIdentity(
+      playerId: 'test-uuid',
+      name: 'Alex',
+      avatar: 'fox',
+    );
+  }
+
+  @override
+  Future<void> saveProfile({
+    required String name,
+    required String avatar,
+  }) async {}
+}
+
+ClientGameState _sampleState({
+  required GamePhase phase,
+  int round = 1,
+  bool chatLocked = false,
+  SecretDeal? secretDeal,
+}) {
+  const players = [
+    PlayerInfo(
+      playerId: 'p0',
+      name: 'Alex',
+      avatar: 'fox',
+      pairCode: '11',
+      teamId: 'team_1',
+      connected: true,
+      isHost: true,
+      hasSubmitted: false,
+    ),
+    PlayerInfo(
+      playerId: 'p1',
+      name: 'Sam',
+      avatar: 'owl',
+      pairCode: '22',
+      teamId: 'team_1',
+      connected: true,
+      isHost: false,
+      hasSubmitted: true,
+    ),
+    PlayerInfo(
+      playerId: 'p2',
+      name: 'Kai',
+      avatar: 'wolf',
+      pairCode: '33',
+      teamId: 'team_2',
+      connected: true,
+      isHost: false,
+      hasSubmitted: false,
+    ),
+    PlayerInfo(
+      playerId: 'p3',
+      name: 'Mia',
+      avatar: 'cat',
+      pairCode: '44',
+      teamId: 'team_2',
+      connected: true,
+      isHost: false,
+      hasSubmitted: false,
+    ),
+    PlayerInfo(
+      playerId: 'p4',
+      name: 'Leo',
+      avatar: 'raven',
+      pairCode: '55',
+      teamId: 'team_3',
+      connected: true,
+      isHost: false,
+      hasSubmitted: false,
+    ),
+    PlayerInfo(
+      playerId: 'p5',
+      name: 'Zoe',
+      avatar: 'bear',
+      pairCode: '66',
+      teamId: 'team_3',
+      connected: true,
+      isHost: false,
+      hasSubmitted: false,
+    ),
+  ];
+
+  const teams = [
+    TeamInfo(
+      teamId: 'team_1',
+      name: 'Team Grenadine',
+      colorId: 'grenadine',
+      iconId: 'shield',
+      playerIds: ['p0', 'p1'],
+    ),
+    TeamInfo(
+      teamId: 'team_2',
+      name: 'Team Indigo',
+      colorId: 'deep_indigo',
+      iconId: 'bolt',
+      playerIds: ['p2', 'p3'],
+    ),
+    TeamInfo(
+      teamId: 'team_3',
+      name: 'Team Dusk',
+      colorId: 'dusk_coral',
+      iconId: 'moon',
+      playerIds: ['p4', 'p5'],
+    ),
+  ];
+
+  return ClientGameState(
+    matchId: 1,
+    phase: phase,
+    round: round,
+    timer: 20,
+    battery: 80,
+    wallet: 45,
+    role: PlayerRole.goodGuy,
+    myPlayerId: 'p0',
+    myPairCode: '11',
+    myTeamId: 'team_1',
+    chatLocked: chatLocked,
+    players: players,
+    teams: teams,
+    incomingPairRequests: const [],
+    outgoingPairRequests: const [],
+    partnerMessages: const [
+      PartnerMessage(
+        id: 'm1',
+        senderId: 'p1',
+        senderName: 'Sam',
+        text: 'Press HELP 🟢',
+        timestamp: 1734350000,
+      ),
+    ],
+    partnerLocked: true,
+    secretDeal: secretDeal,
+    gameOverSummary: phase == GamePhase.gameOver
+        ? const GameOverSummary(
+            winnerFaction: 'GOOD_GUYS',
+            winReason: 'Bunker survived all 5 rounds!',
+            originalImposterTeamId: 'team_3',
+            originalImposterTeamName: 'Team Dusk',
+            finalImposterTeamId: 'team_3',
+            finalImposterTeamName: 'Team Dusk',
+            convertedTeamHappened: false,
+            betrayalReveals: [
+              BetrayalPairReveal(
+                teamId: 'team_1',
+                teamName: 'Team Grenadine',
+                playerAId: 'p0',
+                playerAName: 'Alex',
+                playerAChoice: BetrayalChoice.loyal,
+                playerABefore: 45,
+                playerAAfter: 70,
+                playerBId: 'p1',
+                playerBName: 'Sam',
+                playerBChoice: BetrayalChoice.loyal,
+                playerBBefore: 45,
+                playerBAfter: 70,
+                outcomeLabel: 'Mutual Loyalty (+25 pts each)',
+              ),
+            ],
+            leaderboard: [
+              LeaderboardEntry(
+                rank: 1,
+                playerId: 'p0',
+                name: 'Alex',
+                avatar: 'fox',
+                teamId: 'team_1',
+                teamName: 'Team Grenadine',
+                wallet: 70,
+                finalRole: PlayerRole.goodGuy,
+                wasOriginalImposter: false,
+                title: 'MVP',
+              ),
+            ],
+          )
+        : null,
+  );
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('strict theme colors match theme.jpg and JoinEndpoint parses QR & manual PIN/IP', () {
+    expect(DuoTrapColors.grenadinePink, const Color(0xFFF48067));
+    expect(DuoTrapColors.deepIndigo, const Color(0xFF051230));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final qr = JoinEndpoint.tryParseQr('ws://192.168.43.1:8080?pin=4829');
+    expect(qr, isNotNull);
+    expect(qr!.host, '192.168.43.1');
+    expect(qr.port, 8080);
+    expect(qr.pin, '4829');
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    final manual = JoinEndpoint.tryParseManual(
+      hostInput: '172.20.10.1',
+      pinInput: '9012',
+    );
+    expect(manual, isNotNull);
+    expect(manual!.toQrPayload(), 'ws://172.20.10.1:8080?pin=9012');
+
+    expect(
+      HotspotIpService.scoreCandidate('ap0', '192.168.43.1'),
+      greaterThan(HotspotIpService.scoreCandidate('rmnet0', '10.10.0.5')),
+    );
+  });
+
+  testWidgets('Home screen renders only Host Game and Join Game buttons', (tester) async {
+    final session = DuoTrapSessionController();
+    addTearDown(session.dispose);
+
+    await tester.pumpWidget(
+      DuoTrapApp(
+        sessionController: session,
+        identityService: _FakeIdentityService(),
+      ),
+    );
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('DuoTrap'), findsOneWidget);
+    expect(find.byKey(const Key('home_host_button')), findsOneWidget);
+    expect(find.byKey(const Key('home_join_button')), findsOneWidget);
+    expect(find.text('Host Game'), findsOneWidget);
+    expect(find.text('Join Game'), findsOneWidget);
+  });
+
+  testWidgets('Lobby, Action Phase chat pills, Round 5 Betrayal, and GameOver render cleanly', (tester) async {
+    final session = DuoTrapSessionController();
+    addTearDown(session.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDuoTrapTheme(),
+        home: LobbyScreen(
+          session: session,
+          state: _sampleState(phase: GamePhase.lobby),
+        ),
+      ),
+    );
+    expect(find.text('PAIRED TEAMS (3/3+)'), findsOneWidget);
+    expect(find.text('Team Grenadine'), findsWidgets);
+
+    // Action phase with quick-reply pills
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDuoTrapTheme(),
+        home: MatchScreen(
+          session: session,
+          state: _sampleState(
+            phase: GamePhase.action,
+            round: 2,
+            secretDeal: const SecretDeal(
+              dealId: 'deal_03',
+              type: SecretDealType.doubleStakes,
+              description: 'Double Stakes: 2x points and 2x battery change.',
+              roundIssued: 2,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('HELP BUNKER'), findsOneWidget);
+    expect(find.text('STEAL POWER'), findsOneWidget);
+    expect(find.text('Private Chat with Sam'), findsOneWidget);
+
+    await tester.tap(find.text('Private Chat with Sam'));
+    await tester.pump();
+    for (final pill in GameConstants.quickReplies) {
+      expect(find.text(pill), findsWidgets);
+    }
+
+    // Round 5 Betrayal locks chat
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDuoTrapTheme(),
+        home: MatchScreen(
+          session: session,
+          state: _sampleState(
+            phase: GamePhase.betrayal,
+            round: 5,
+            chatLocked: true,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Partner Chat Locked (Final Round)'), findsOneWidget);
+    expect(find.text('STAY LOYAL'), findsOneWidget);
+    expect(find.text('BETRAY PARTNER'), findsOneWidget);
+
+    // GameOver screen renders leaderboard & MVP
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDuoTrapTheme(),
+        home: GameOverScreen(
+          session: session,
+          state: _sampleState(phase: GamePhase.gameOver, round: 5),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Skip'));
+    await tester.pump();
+    expect(find.text('GOOD GUYS WIN!'), findsOneWidget);
+    expect(find.text('3. FINAL LEADERBOARD'), findsOneWidget);
+    expect(find.text('70 pts'), findsOneWidget);
   });
 }
