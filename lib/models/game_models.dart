@@ -185,7 +185,7 @@ class TeamInfo {
   factory TeamInfo.fromJson(Map<String, dynamic> json) => TeamInfo(
     teamId: json['teamId'] as String,
     name: json['name'] as String,
-    colorId: json['colorId'] as String? ?? 'grenadine',
+    colorId: json['colorId'] as String? ?? 'volt',
     iconId: json['iconId'] as String? ?? 'shield',
     playerIds: List<String>.from(json['playerIds'] as List<dynamic>),
   );

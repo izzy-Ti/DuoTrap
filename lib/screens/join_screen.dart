@@ -52,7 +52,7 @@ class _JoinScreenState extends State<JoinScreen> {
   Future<void> _connectWithEndpoint(JoinEndpoint endpoint) async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'Enter your player nickname first.');
+      setState(() => _error = 'Enter your nickname first.');
       return;
     }
 
@@ -88,7 +88,7 @@ class _JoinScreenState extends State<JoinScreen> {
     );
     if (endpoint == null) {
       setState(
-        () => _error = 'Enter a valid Host IP and 4-digit PIN (e.g. 4829).',
+        () => _error = 'Enter a valid Host IP and 4-digit PIN.',
       );
       return;
     }
@@ -113,278 +113,245 @@ class _JoinScreenState extends State<JoinScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Join DuoTrap')),
+      appBar: AppBar(title: const Text('JOIN ROOM')),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ListView(
           padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: DuoTrapColors.surface,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: DuoTrapColors.borderSubtle),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      '1. Your Profile',
-                      style: TextStyle(
-                        color: DuoTrapColors.grenadinePink,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 15,
+          children: [
+            TextField(
+              key: const Key('join_name_field'),
+              controller: _nameController,
+              maxLength: 18,
+              style: const TextStyle(
+                color: DuoTrapColors.volt,
+                fontWeight: FontWeight.w900,
+                fontSize: 18,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'NICKNAME',
+                hintText: 'Sam',
+                counterText: '',
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 48,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: DuoTrapCatalog.avatars.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final item = DuoTrapCatalog.avatars[index];
+                  final selected = item.id == _avatar;
+                  return InkWell(
+                    onTap: () => setState(() => _avatar = item.id),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? DuoTrapColors.volt
+                            : DuoTrapColors.black,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: DuoTrapColors.volt, width: 2),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      key: const Key('join_name_field'),
-                      controller: _nameController,
-                      maxLength: 18,
-                      style: const TextStyle(
-                        color: DuoTrapColors.grenadinePink,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: 'Nickname',
-                        hintText: 'e.g. Sam',
-                        counterStyle: TextStyle(color: DuoTrapColors.mutedText),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: DuoTrapCatalog.avatars.map((item) {
-                        final selected = item.id == _avatar;
-                        return ChoiceChip(
-                          label: Text(item.label),
-                          avatar: Icon(
+                      child: Row(
+                        children: [
+                          Icon(
                             item.icon,
-                            size: 16,
+                            size: 18,
                             color: selected
-                                ? DuoTrapColors.deepIndigo
-                                : DuoTrapColors.grenadinePink,
+                                ? DuoTrapColors.black
+                                : DuoTrapColors.volt,
                           ),
-                          selected: selected,
-                          selectedColor: DuoTrapColors.grenadinePink,
-                          backgroundColor: DuoTrapColors.surfaceElevated,
-                          labelStyle: TextStyle(
-                            color: selected
-                                ? DuoTrapColors.deepIndigo
-                                : DuoTrapColors.grenadinePink,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
+                          const SizedBox(width: 6),
+                          Text(
+                            item.label.toUpperCase(),
+                            style: TextStyle(
+                              color: selected
+                                  ? DuoTrapColors.black
+                                  : DuoTrapColors.volt,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12,
+                            ),
                           ),
-                          side: BorderSide(
-                            color: selected
-                                ? DuoTrapColors.grenadinePink
-                                : DuoTrapColors.borderSubtle,
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                Expanded(
+                  child: _ModeTabButton(
+                    label: 'PIN & IP',
+                    icon: Icons.dialpad_rounded,
+                    selected: !_scannerMode,
+                    onTap: () => setState(() => _scannerMode = false),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ModeTabButton(
+                    label: 'SCAN QR',
+                    icon: Icons.qr_code_scanner_rounded,
+                    selected: _scannerMode,
+                    onTap: () => setState(() => _scannerMode = true),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (_scannerMode)
+              Container(
+                height: 300,
+                decoration: BoxDecoration(
+                  color: DuoTrapColors.black,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: DuoTrapColors.volt, width: 2.5),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  children: [
+                    MobileScanner(
+                      onDetect: _onQrDetected,
+                      errorBuilder: (context, error) => Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Text(
+                            'Camera unavailable (${error.errorCode.name}). Use PIN & IP.',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: DuoTrapColors.volt,
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
-                          onSelected: (_) => setState(() => _avatar = item.id),
-                        );
-                      }).toList(),
+                        ),
+                      ),
+                    ),
+                    Center(
+                      child: Container(
+                        width: 180,
+                        height: 180,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: DuoTrapColors.volt,
+                            width: 3,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
+              )
+            else ...[
+              TextField(
+                key: const Key('join_host_ip_field'),
+                controller: _hostIpController,
+                style: const TextStyle(
+                  color: DuoTrapColors.volt,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'HOST IP',
+                  hintText: '192.168.43.1',
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
-                    child: _ModeTabButton(
-                      label: 'PIN & IP',
-                      icon: Icons.dialpad_rounded,
-                      selected: !_scannerMode,
-                      onTap: () => setState(() => _scannerMode = false),
+                    child: OutlinedButton(
+                      onPressed: () =>
+                          _hostIpController.text = '192.168.43.1',
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(42),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                        ),
+                      ),
+                      child: const Text('ANDROID • 192.168.43.1'),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: _ModeTabButton(
-                      label: 'Scan QR Code',
-                      icon: Icons.qr_code_scanner_rounded,
-                      selected: _scannerMode,
-                      onTap: () => setState(() => _scannerMode = true),
+                    child: OutlinedButton(
+                      onPressed: () =>
+                          _hostIpController.text = '172.20.10.1',
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(42),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                        ),
+                      ),
+                      child: const Text('IOS • 172.20.10.1'),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              if (_scannerMode)
-                Container(
-                  height: 290,
-                  decoration: BoxDecoration(
-                    color: DuoTrapColors.surface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: DuoTrapColors.grenadinePink,
-                      width: 2,
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    children: [
-                      MobileScanner(
-                        onDetect: _onQrDetected,
-                        errorBuilder: (context, error) => Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Text(
-                              'Camera scanner unavailable (${error.errorCode.name}). Use PIN & IP mode above.',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: DuoTrapColors.grenadinePink,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Center(
-                        child: Container(
-                          width: 180,
-                          height: 180,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: DuoTrapColors.grenadinePink,
-                              width: 3,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: DuoTrapColors.surface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: DuoTrapColors.borderSubtle),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text(
-                        '2. Connect to Host Hotspot',
-                        style: TextStyle(
-                          color: DuoTrapColors.grenadinePink,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Connect to the Host phone\'s Wi-Fi hotspot first, then enter the IP & 4-digit PIN.',
-                        style: TextStyle(
-                          color: DuoTrapColors.mutedText,
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        key: const Key('join_host_ip_field'),
-                        controller: _hostIpController,
-                        style: const TextStyle(
-                          color: DuoTrapColors.grenadinePink,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        decoration: const InputDecoration(
-                          labelText: 'Host IP (or IP:Port)',
-                          hintText: '192.168.43.1',
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          ActionChip(
-                            label: const Text('Android (192.168.43.1)'),
-                            backgroundColor: DuoTrapColors.surfaceElevated,
-                            side: BorderSide(color: DuoTrapColors.borderSubtle),
-                            labelStyle: const TextStyle(
-                              color: DuoTrapColors.grenadinePink,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            onPressed: () =>
-                                _hostIpController.text = '192.168.43.1',
-                          ),
-                          ActionChip(
-                            label: const Text('iOS (172.20.10.1)'),
-                            backgroundColor: DuoTrapColors.surfaceElevated,
-                            side: BorderSide(color: DuoTrapColors.borderSubtle),
-                            labelStyle: const TextStyle(
-                              color: DuoTrapColors.grenadinePink,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            onPressed: () =>
-                                _hostIpController.text = '172.20.10.1',
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        key: const Key('join_pin_field'),
-                        controller: _pinController,
-                        keyboardType: TextInputType.number,
-                        maxLength: 4,
-                        style: const TextStyle(
-                          color: DuoTrapColors.grenadinePink,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 6,
-                          fontSize: 20,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: '4-Digit Room PIN',
-                          hintText: '4829',
-                          counterStyle: TextStyle(color: DuoTrapColors.mutedText),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      ElevatedButton(
-                        key: const Key('join_connect_button'),
-                        onPressed: _connecting ? null : _submitManual,
-                        child: _connecting
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: DuoTrapColors.deepIndigo,
-                                ),
-                              )
-                            : const Text('Connect to Room'),
-                      ),
-                    ],
-                  ),
+              const SizedBox(height: 14),
+              TextField(
+                key: const Key('join_pin_field'),
+                controller: _pinController,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: DuoTrapColors.volt,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 10,
+                  fontSize: 28,
                 ),
-              if (_error != null) ...[
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: DuoTrapColors.surfaceElevated,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: DuoTrapColors.grenadinePink),
-                  ),
-                  child: Text(
-                    _error!,
-                    style: const TextStyle(
-                      color: DuoTrapColors.grenadinePink,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                decoration: const InputDecoration(
+                  labelText: '4-DIGIT PIN',
+                  hintText: '4829',
+                  counterText: '',
                 ),
-              ],
+              ),
+              const SizedBox(height: 18),
+              ElevatedButton(
+                key: const Key('join_connect_button'),
+                onPressed: _connecting ? null : _submitManual,
+                child: _connecting
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3,
+                          color: DuoTrapColors.black,
+                        ),
+                      )
+                    : const Text('CONNECT'),
+              ),
             ],
-          ),
+            if (_error != null) ...[
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: DuoTrapColors.volt,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: DuoTrapColors.black,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -408,15 +375,13 @@ class _ModeTabButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: selected
-              ? DuoTrapColors.grenadinePink
-              : DuoTrapColors.surfaceElevated,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: DuoTrapColors.grenadinePink),
+          color: selected ? DuoTrapColors.volt : DuoTrapColors.black,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: DuoTrapColors.volt, width: 2),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -424,19 +389,15 @@ class _ModeTabButton extends StatelessWidget {
             Icon(
               icon,
               size: 18,
-              color: selected
-                  ? DuoTrapColors.deepIndigo
-                  : DuoTrapColors.grenadinePink,
+              color: selected ? DuoTrapColors.black : DuoTrapColors.volt,
             ),
             const SizedBox(width: 8),
             Text(
               label,
               style: TextStyle(
-                color: selected
-                    ? DuoTrapColors.deepIndigo
-                    : DuoTrapColors.grenadinePink,
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
+                color: selected ? DuoTrapColors.black : DuoTrapColors.volt,
+                fontWeight: FontWeight.w900,
+                fontSize: 14,
               ),
             ),
           ],

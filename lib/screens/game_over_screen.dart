@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:duotrap/models/game_models.dart';
 import 'package:duotrap/network/duotrap_client.dart';
 import 'package:duotrap/theme/duotrap_theme.dart';
-import 'package:duotrap/widgets/duotrap_widgets.dart';
 
 class GameOverScreen extends StatefulWidget {
   const GameOverScreen({
@@ -92,7 +91,7 @@ class _GameOverScreenState extends State<GameOverScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Final Reveal'),
+        title: const Text('FINAL REVEAL'),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
           tooltip: 'Leave Room',
@@ -111,89 +110,65 @@ class _GameOverScreenState extends State<GameOverScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: impostersWon
-                    ? DuoTrapColors.grenadinePink
-                    : DuoTrapColors.surface,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: DuoTrapColors.grenadinePink,
-                  width: 2,
-                ),
+                color: DuoTrapColors.volt,
+                borderRadius: BorderRadius.circular(18),
               ),
               child: Column(
                 children: [
                   Text(
                     impostersWon ? 'IMPOSTERS WIN!' : 'GOOD GUYS WIN!',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: impostersWon
-                          ? DuoTrapColors.deepIndigo
-                          : DuoTrapColors.grenadinePink,
+                    style: const TextStyle(
+                      color: DuoTrapColors.black,
                       fontWeight: FontWeight.w900,
-                      fontSize: 28,
-                      letterSpacing: 0.6,
+                      fontSize: 32,
+                      letterSpacing: -0.5,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     summary.winReason,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: impostersWon
-                          ? DuoTrapColors.deepIndigo.withValues(alpha: 0.85)
-                          : DuoTrapColors.mutedText,
-                      fontWeight: FontWeight.w700,
+                      color: DuoTrapColors.blackMuted,
+                      fontWeight: FontWeight.w800,
                       fontSize: 13,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: DuoTrapColors.surfaceElevated,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: DuoTrapColors.borderStrong),
+                color: DuoTrapColors.black,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: DuoTrapColors.volt, width: 2),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    '1. THE IMPOSTERS WERE...',
-                    style: TextStyle(
-                      color: DuoTrapColors.grenadinePink,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 12,
-                      letterSpacing: 0.9,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    summary.convertedTeamHappened
-                        ? 'Started as ${summary.originalImposterTeamName} → Converted to ${summary.finalImposterTeamName}'
-                        : summary.originalImposterTeamName,
-                    style: const TextStyle(
-                      color: DuoTrapColors.grenadinePink,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18,
-                    ),
-                  ),
-                ],
+              child: Text(
+                summary.convertedTeamHappened
+                    ? 'IMPOSTERS: ${summary.originalImposterTeamName.toUpperCase()} → ${summary.finalImposterTeamName.toUpperCase()}'
+                    : 'IMPOSTERS: ${summary.originalImposterTeamName.toUpperCase()}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: DuoTrapColors.volt,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 15,
+                ),
               ),
             ),
             if (summary.betrayalReveals.isNotEmpty) ...[
               const SizedBox(height: 18),
               const Text(
-                '2. PARTNER BETRAYAL REVEAL',
+                'BETRAYALS',
                 style: TextStyle(
-                  color: DuoTrapColors.grenadinePink,
+                  color: DuoTrapColors.volt,
                   fontWeight: FontWeight.w900,
                   fontSize: 13,
-                  letterSpacing: 0.8,
+                  letterSpacing: 1.0,
                 ),
               ),
               const SizedBox(height: 8),
@@ -204,43 +179,37 @@ class _GameOverScreenState extends State<GameOverScreen> {
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: DuoTrapColors.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: DuoTrapColors.borderStrong),
+                        color: DuoTrapColors.black,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: DuoTrapColors.voltBorder,
+                          width: 1.8,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            pair.teamName,
+                            pair.teamName.toUpperCase(),
                             style: const TextStyle(
-                              color: DuoTrapColors.grenadinePink,
+                              color: DuoTrapColors.volt,
                               fontWeight: FontWeight.w900,
-                              fontSize: 15,
+                              fontSize: 14,
                             ),
                           ),
                           const SizedBox(height: 6),
-                          _PairChoiceRow(
+                          _PairRow(
                             name: pair.playerAName,
                             choice: pair.playerAChoice,
                             before: pair.playerABefore,
                             after: pair.playerAAfter,
                           ),
                           const SizedBox(height: 4),
-                          _PairChoiceRow(
+                          _PairRow(
                             name: pair.playerBName,
                             choice: pair.playerBChoice,
                             before: pair.playerBBefore,
                             after: pair.playerBAfter,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            pair.outcomeLabel,
-                            style: TextStyle(
-                              color: DuoTrapColors.mutedText,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 12,
-                            ),
                           ),
                         ],
                       ),
@@ -250,28 +219,29 @@ class _GameOverScreenState extends State<GameOverScreen> {
             if (_showLeaderboard) ...[
               const SizedBox(height: 18),
               const Text(
-                '3. FINAL LEADERBOARD',
+                'LEADERBOARD',
                 style: TextStyle(
-                  color: DuoTrapColors.grenadinePink,
+                  color: DuoTrapColors.volt,
                   fontWeight: FontWeight.w900,
                   fontSize: 13,
-                  letterSpacing: 0.8,
+                  letterSpacing: 1.0,
                 ),
               ),
               const SizedBox(height: 8),
               ...summary.leaderboard.map((entry) {
                 final isMvp = entry.rank == 1;
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(14),
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
-                    color: isMvp
-                        ? DuoTrapColors.grenadinePink
-                        : DuoTrapColors.surface,
-                    borderRadius: BorderRadius.circular(16),
+                    color: isMvp ? DuoTrapColors.volt : DuoTrapColors.black,
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: DuoTrapColors.grenadinePink,
-                      width: isMvp ? 2 : 1,
+                      color: DuoTrapColors.volt,
+                      width: isMvp ? 2.5 : 1.5,
                     ),
                   ),
                   child: Row(
@@ -279,42 +249,33 @@ class _GameOverScreenState extends State<GameOverScreen> {
                       Text(
                         '#${entry.rank}',
                         style: TextStyle(
-                          color: isMvp
-                              ? DuoTrapColors.deepIndigo
-                              : DuoTrapColors.grenadinePink,
+                          color:
+                              isMvp ? DuoTrapColors.black : DuoTrapColors.volt,
                           fontWeight: FontWeight.w900,
-                          fontSize: 18,
+                          fontSize: 20,
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      PlayerAvatarBadge(
-                        avatarId: entry.avatar,
-                        size: 38,
-                        inverted: !isMvp,
-                      ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              entry.name,
+                              entry.name.toUpperCase(),
                               style: TextStyle(
                                 color: isMvp
-                                    ? DuoTrapColors.deepIndigo
-                                    : DuoTrapColors.grenadinePink,
+                                    ? DuoTrapColors.black
+                                    : DuoTrapColors.volt,
                                 fontWeight: FontWeight.w900,
-                                fontSize: 15,
+                                fontSize: 16,
                               ),
                             ),
                             Text(
-                              '${entry.teamName} • ${entry.finalRole.displayName}${entry.title != null ? ' • ${entry.title}' : ''}',
+                              '${entry.finalRole.displayName}${entry.title != null ? ' • ${entry.title}' : ''}',
                               style: TextStyle(
                                 color: isMvp
-                                    ? DuoTrapColors.deepIndigo.withValues(
-                                        alpha: 0.85,
-                                      )
-                                    : DuoTrapColors.mutedText,
+                                    ? DuoTrapColors.blackMuted
+                                    : DuoTrapColors.voltMuted,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 12,
                               ),
@@ -325,47 +286,38 @@ class _GameOverScreenState extends State<GameOverScreen> {
                       Text(
                         '${entry.wallet} pts',
                         style: TextStyle(
-                          color: isMvp
-                              ? DuoTrapColors.deepIndigo
-                              : DuoTrapColors.grenadinePink,
+                          color:
+                              isMvp ? DuoTrapColors.black : DuoTrapColors.volt,
                           fontWeight: FontWeight.w900,
-                          fontSize: 16,
+                          fontSize: 17,
                         ),
                       ),
                     ],
                   ),
                 );
               }),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               if (widget.session.isHostMode) ...[
                 ElevatedButton(
                   key: const Key('rematch_keep_teams_button'),
                   onPressed: () =>
                       widget.session.hostRematch(shufflePartners: false),
-                  child: const Text('Play Again (Keep Teams)'),
+                  child: const Text('PLAY AGAIN'),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton(
                   key: const Key('rematch_shuffle_button'),
                   onPressed: () =>
                       widget.session.hostRematch(shufflePartners: true),
-                  child: const Text('Play Again (Shuffle Partners)'),
+                  child: const Text('SHUFFLE PARTNERS'),
                 ),
               ] else
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: DuoTrapColors.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: DuoTrapColors.borderSubtle),
-                  ),
-                  child: Text(
-                    'Waiting for the Host to tap Play Again...',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: DuoTrapColors.mutedText,
-                      fontWeight: FontWeight.w700,
-                    ),
+                Text(
+                  'WAITING FOR HOST...',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: DuoTrapColors.voltMuted,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
             ],
@@ -376,8 +328,8 @@ class _GameOverScreenState extends State<GameOverScreen> {
   }
 }
 
-class _PairChoiceRow extends StatelessWidget {
-  const _PairChoiceRow({
+class _PairRow extends StatelessWidget {
+  const _PairRow({
     required this.name,
     required this.choice,
     required this.before,
@@ -398,26 +350,23 @@ class _PairChoiceRow extends StatelessWidget {
           child: Text(
             name,
             style: const TextStyle(
-              color: DuoTrapColors.grenadinePink,
-              fontWeight: FontWeight.w700,
+              color: DuoTrapColors.volt,
+              fontWeight: FontWeight.w800,
+              fontSize: 14,
             ),
           ),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            color: betrayed
-                ? DuoTrapColors.grenadinePink
-                : DuoTrapColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: DuoTrapColors.grenadinePink),
+            color: betrayed ? DuoTrapColors.volt : DuoTrapColors.black,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: DuoTrapColors.volt),
           ),
           child: Text(
             choice.wireValue,
             style: TextStyle(
-              color: betrayed
-                  ? DuoTrapColors.deepIndigo
-                  : DuoTrapColors.grenadinePink,
+              color: betrayed ? DuoTrapColors.black : DuoTrapColors.volt,
               fontWeight: FontWeight.w900,
               fontSize: 11,
             ),
@@ -427,7 +376,7 @@ class _PairChoiceRow extends StatelessWidget {
         Text(
           '$before → $after',
           style: TextStyle(
-            color: DuoTrapColors.mutedText,
+            color: DuoTrapColors.voltMuted,
             fontWeight: FontWeight.w700,
             fontSize: 12,
           ),

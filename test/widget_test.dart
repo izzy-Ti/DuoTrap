@@ -100,22 +100,22 @@ ClientGameState _sampleState({
   const teams = [
     TeamInfo(
       teamId: 'team_1',
-      name: 'Team Grenadine',
-      colorId: 'grenadine',
-      iconId: 'shield',
+      name: 'Team Volt',
+      colorId: 'volt',
+      iconId: 'bolt',
       playerIds: ['p0', 'p1'],
     ),
     TeamInfo(
       teamId: 'team_2',
-      name: 'Team Indigo',
-      colorId: 'deep_indigo',
-      iconId: 'bolt',
+      name: 'Team Blackout',
+      colorId: 'blackout',
+      iconId: 'shield',
       playerIds: ['p2', 'p3'],
     ),
     TeamInfo(
       teamId: 'team_3',
-      name: 'Team Dusk',
-      colorId: 'dusk_coral',
+      name: 'Team Surge',
+      colorId: 'surge',
       iconId: 'moon',
       playerIds: ['p4', 'p5'],
     ),
@@ -194,9 +194,9 @@ ClientGameState _sampleState({
 }
 
 void main() {
-  test('strict theme colors match theme.jpg and JoinEndpoint parses QR & manual PIN/IP', () {
-    expect(DuoTrapColors.grenadinePink, const Color(0xFFF48067));
-    expect(DuoTrapColors.deepIndigo, const Color(0xFF051230));
+  test('bold 2-color palette and JoinEndpoint parsing work accurately', () {
+    expect(DuoTrapColors.volt, const Color(0xFFD8FF00));
+    expect(DuoTrapColors.black, const Color(0xFF09090B));
 
     final qr = JoinEndpoint.tryParseQr('ws://192.168.43.1:8080?pin=4829');
     expect(qr, isNotNull);
@@ -250,7 +250,7 @@ void main() {
       ),
     );
     expect(find.text('PAIRED TEAMS (3/3+)'), findsOneWidget);
-    expect(find.text('Team Grenadine'), findsWidgets);
+    expect(find.text('TEAM VOLT'), findsWidgets);
 
     // Action phase with quick-reply pills
     await tester.pumpWidget(
@@ -312,7 +312,7 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pump();
     expect(find.text('GOOD GUYS WIN!'), findsOneWidget);
-    expect(find.text('3. FINAL LEADERBOARD'), findsOneWidget);
+    expect(find.text('LEADERBOARD'), findsOneWidget);
     expect(find.text('70 pts'), findsOneWidget);
   });
 }
