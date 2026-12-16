@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'package:duotrap/l10n/app_strings.dart';
-import 'package:duotrap/network/duotrap_client.dart';
-import 'package:duotrap/screens/join_screen.dart';
-import 'package:duotrap/services/player_identity_service.dart';
-import 'package:duotrap/theme/duotrap_theme.dart';
-import 'package:duotrap/widgets/bunker_art.dart';
-import 'package:duotrap/widgets/duotrap_widgets.dart';
+import '../l10n/app_strings.dart';
+import '../network/duotrap_client.dart';
+import '../services/player_identity_service.dart';
+import '../theme/duotrap_theme.dart';
+import '../widgets/bunker_art.dart';
+import '../widgets/duotrap_widgets.dart';
+import 'join_screen.dart';
 
-/// Clean airy white Home Screen with the DuoTrap 3D illustration, language
-/// toggle (`EN` / `AM`), and two primary actions: **Host Game** and **Join Game**.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -30,7 +28,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   PlayerIdentity? _identity;
-  bool _busy = false;
 
   @override
   void initState() {
@@ -46,15 +43,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _onHostTapped() async {
-    if (_busy) return;
     final identity = _identity ?? await widget.identityService.loadOrCreate();
     if (!mounted) return;
     final s = AppStrings(widget.language);
 
-    final profile = await showModalBottomSheet<({String name, String avatar})>(
+    final result = await showModalBottomSheet<({String name, String avatar})>(
       context: context,
+      backgroundColor: DuoTrapColors.card,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
       builder: (_) => ProfileEditorSheet(
         initialName: identity.name,
         initialAvatar: identity.avatar,
@@ -64,36 +63,22 @@ class _HomeScreenState extends State<HomeScreen> {
         strings: s,
       ),
     );
-    if (profile == null || !mounted) return;
 
+    if (result == null) return;
     await widget.identityService.saveProfile(
-      name: profile.name,
-      avatar: profile.avatar,
+      name: result.name,
+      avatar: result.avatar,
     );
-    _identity = PlayerIdentity(
-      playerId: identity.playerId,
-      name: profile.name,
-      avatar: profile.avatar,
-    );
+    await _loadIdentity();
 
-    setState(() => _busy = true);
-    final ok = await widget.session.startHosting(
+    await widget.session.startHosting(
       playerId: identity.playerId,
-      name: profile.name,
-      avatar: profile.avatar,
+      name: result.name,
+      avatar: result.avatar,
     );
-    if (mounted) {
-      setState(() => _busy = false);
-      if (!ok && widget.session.lastError != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(widget.session.lastError!)),
-        );
-      }
-    }
   }
 
   Future<void> _onJoinTapped() async {
-    if (_busy) return;
     final identity = _identity ?? await widget.identityService.loadOrCreate();
     if (!mounted) return;
     await Navigator.of(context).push(
@@ -117,27 +102,32 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: DuoTrapColors.canvas,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 14, 24, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Clean utility top bar
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: DuoTrapColors.primarySoft,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      s.homePill,
-                      style: const TextStyle(
-                        color: DuoTrapColors.primary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
+                  GestureDetector(
+                    onTap: () => showHowToPlayDialog(context, s),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: DuoTrapColors.inputFill,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: DuoTrapColors.border),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          '?',
+                          style: TextStyle(
+                            color: DuoTrapColors.ink,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -148,26 +138,36 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              const Spacer(),
-              Flexible(
-                flex: 5,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 230),
-                  child: const BunkerHeroGraphic(height: 230),
-                ),
-              ),
-              const SizedBox(height: 18),
-              const Text(
-                'DuoTrap',
+
+              const Spacer(flex: 2),
+
+              // Minimal geometric emblem + bold editorial title
+              const Center(child: BunkerHeroGraphic(size: 112)),
+              const SizedBox(height: 22),
+
+              Text(
+                s.homePill.toUpperCase(),
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: DuoTrapColors.ink,
-                  fontSize: 40,
+                style: const TextStyle(
+                  color: DuoTrapColors.primary,
+                  fontSize: 11,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: -1.0,
+                  letterSpacing: 1.4,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
+              Text(
+                s.appTitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: DuoTrapColors.ink,
+                  fontSize: 42,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1.6,
+                  height: 1.0,
+                ),
+              ),
+              const SizedBox(height: 10),
               Text(
                 s.homeHeadline,
                 textAlign: TextAlign.center,
@@ -177,22 +177,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const Spacer(),
+
+              const Spacer(flex: 3),
+
+              // Clear two-action bottom deck
               PlayfulButton(
                 key: const Key('home_host_button'),
                 label: s.hostGame,
-                icon: Icons.wifi_tethering_rounded,
-                primary: true,
-                loading: _busy,
-                onPressed: _busy ? null : _onHostTapped,
+                onPressed: _onHostTapped,
               ),
               const SizedBox(height: 12),
               PlayfulButton(
                 key: const Key('home_join_button'),
                 label: s.joinGame,
-                icon: Icons.qr_code_scanner_rounded,
-                primary: false,
-                onPressed: _busy ? null : _onJoinTapped,
+                outlined: true,
+                onPressed: _onJoinTapped,
               ),
             ],
           ),

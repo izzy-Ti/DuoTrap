@@ -203,10 +203,11 @@ ClientGameState _sampleState({
 
 void main() {
   test('white theme palette, longer timers, and JoinEndpoint work accurately', () {
-    expect(DuoTrapColors.canvas, const Color(0xFFF6F7FB));
+    expect(DuoTrapColors.canvas, const Color(0xFFFAF9F5));
     expect(DuoTrapColors.card, const Color(0xFFFFFFFF));
-    expect(DuoTrapColors.primary, const Color(0xFF2B59FF));
-    expect(DuoTrapColors.coral, const Color(0xFFE8544E));
+    expect(DuoTrapColors.ink, const Color(0xFF141417));
+    expect(DuoTrapColors.primary, const Color(0xFFE03E2D));
+    expect(DuoTrapColors.coral, DuoTrapColors.primary);
     expect(GameConstants.actionSeconds, 180);
     expect(GameConstants.trialSeconds, 240);
     expect(GameConstants.betrayalSeconds, 120);

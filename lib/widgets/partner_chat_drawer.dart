@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import 'package:duotrap/l10n/app_strings.dart';
-import 'package:duotrap/models/game_models.dart';
-import 'package:duotrap/theme/duotrap_theme.dart';
+import '../l10n/app_strings.dart';
+import '../models/game_models.dart';
+import '../theme/duotrap_theme.dart';
 
-/// Airy white 1-on-1 Partner Chat drawer with live latest-message preview on
-/// the collapsed bar and one-tap quick replies.
+/// Docked 1-on-1 team chat sheet with crisp hairline framing and quick replies.
 class PartnerChatDrawer extends StatefulWidget {
   const PartnerChatDrawer({
     super.key,
@@ -32,25 +32,21 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   bool _expanded = false;
-  int _lastSeenCount = 0;
+  int _seenCount = 0;
 
   @override
   void didUpdateWidget(covariant PartnerChatDrawer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.messages.length > oldWidget.messages.length && _expanded) {
-      _lastSeenCount = widget.messages.length;
+    if (_expanded) {
+      _seenCount = widget.messages.length;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scrollController.hasClients) {
-          _scrollController.animateTo(
-            _scrollController.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-          );
+          _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
         }
       });
     }
     if (widget.chatLocked && _expanded) {
-      _expanded = false;
+      setState(() => _expanded = false);
     }
   }
 
@@ -61,154 +57,140 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
     super.dispose();
   }
 
-  void _sendCurrent() {
-    if (widget.chatLocked) return;
-    final text = _controller.text.trim();
-    if (text.isEmpty) return;
+  void _send([String? override]) {
+    final text = (override ?? _controller.text).trim();
+    if (text.isEmpty || widget.chatLocked) return;
+    HapticFeedback.selectionClick();
     widget.onSendMessage(text);
-    _controller.clear();
+    if (override == null) _controller.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.strings;
-    final unread = _expanded
+    final unread = (_expanded || widget.chatLocked)
         ? 0
-        : (widget.messages.length - _lastSeenCount).clamp(0, 99);
+        : (widget.messages.length - _seenCount).clamp(0, 99);
     final latest = widget.messages.isNotEmpty ? widget.messages.last : null;
-
-    final headerText = widget.chatLocked
-        ? s.chatLockedTitle
-        : (unread > 0 && latest != null
-              ? '${latest.senderName}: ${latest.text}'
-              : s.chatWithTitle(widget.partnerName));
 
     return Container(
       decoration: const BoxDecoration(
         color: DuoTrapColors.card,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: DuoTrapColors.shadow,
-            blurRadius: 18,
-            offset: Offset(0, -5),
-          ),
-        ],
+        border: Border(
+          top: BorderSide(color: DuoTrapColors.ink, width: 1.5),
+        ),
       ),
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Header bar
             InkWell(
               onTap: widget.chatLocked
                   ? null
                   : () {
+                      HapticFeedback.selectionClick();
                       setState(() {
                         _expanded = !_expanded;
-                        if (_expanded) {
-                          _lastSeenCount = widget.messages.length;
-                        }
+                        if (_expanded) _seenCount = widget.messages.length;
                       });
                     },
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(24),
-              ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 14,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(
                   children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: widget.chatLocked
-                            ? DuoTrapColors.coralSoft
-                            : DuoTrapColors.primarySoft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        widget.chatLocked
-                            ? Icons.lock_rounded
-                            : Icons.chat_bubble_rounded,
-                        size: 16,
-                        color: widget.chatLocked
-                            ? DuoTrapColors.coral
-                            : DuoTrapColors.primary,
-                      ),
+                    Icon(
+                      widget.chatLocked
+                          ? Icons.lock_outline_rounded
+                          : Icons.chat_bubble_outline_rounded,
+                      size: 18,
+                      color: widget.chatLocked
+                          ? DuoTrapColors.primary
+                          : DuoTrapColors.ink,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        headerText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: DuoTrapColors.ink,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
-                      ),
+                      child: widget.chatLocked
+                          ? Text(
+                              s.chatLockedTitle,
+                              style: const TextStyle(
+                                color: DuoTrapColors.primary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            )
+                          : (latest != null && !_expanded)
+                              ? Text(
+                                  '${latest.senderName}: ${latest.text}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: DuoTrapColors.ink,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                )
+                              : Text(
+                                  s.chatWithTitle(widget.partnerName),
+                                  style: const TextStyle(
+                                    color: DuoTrapColors.ink,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                     ),
-                    if (unread > 0 && !widget.chatLocked)
+                    if (unread > 0) ...[
                       Container(
-                        margin: const EdgeInsets.only(right: 8),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
+                            horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
                           color: DuoTrapColors.primary,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           '$unread',
                           style: const TextStyle(
-                            color: DuoTrapColors.card,
-                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
                             fontSize: 11,
+                            fontWeight: FontWeight.w900,
+                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                    ],
                     if (!widget.chatLocked)
                       Icon(
                         _expanded
                             ? Icons.keyboard_arrow_down_rounded
                             : Icons.keyboard_arrow_up_rounded,
                         color: DuoTrapColors.muted,
+                        size: 20,
                       ),
                   ],
                 ),
               ),
             ),
-            if (!widget.chatLocked && _expanded) ...[
-              const Divider(height: 1),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 150),
+
+            // Expanded sheet
+            if (_expanded && !widget.chatLocked) ...[
+              const Divider(),
+              SizedBox(
+                height: 145,
                 child: widget.messages.isEmpty
                     ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Text(
-                            s.chatEmptyHint(widget.partnerName),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: DuoTrapColors.muted,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 12,
-                            ),
+                        child: Text(
+                          s.chatEmptyHint(widget.partnerName),
+                          style: const TextStyle(
+                            color: DuoTrapColors.muted,
+                            fontSize: 12,
                           ),
                         ),
                       )
                     : ListView.builder(
                         controller: _scrollController,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                         itemCount: widget.messages.length,
                         itemBuilder: (context, index) {
                           final msg = widget.messages[index];
@@ -220,23 +202,20 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                             child: Container(
                               margin: const EdgeInsets.only(bottom: 6),
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 13,
-                                vertical: 9,
-                              ),
+                                  horizontal: 11, vertical: 7),
+                              constraints: const BoxConstraints(maxWidth: 260),
                               decoration: BoxDecoration(
                                 color: isMe
-                                    ? DuoTrapColors.primary
+                                    ? DuoTrapColors.ink
                                     : DuoTrapColors.inputFill,
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(9),
                               ),
                               child: Text(
                                 msg.text,
                                 style: TextStyle(
-                                  color: isMe
-                                      ? DuoTrapColors.card
-                                      : DuoTrapColors.ink,
-                                  fontWeight: FontWeight.w600,
+                                  color: isMe ? Colors.white : DuoTrapColors.ink,
                                   fontSize: 13,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -244,66 +223,88 @@ class _PartnerChatDrawerState extends State<PartnerChatDrawer> {
                         },
                       ),
               ),
+
+              // Quick-reply pills
               SizedBox(
-                height: 40,
+                height: 36,
                 child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
                   scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: s.quickReplies.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
                   itemBuilder: (context, index) {
                     final pill = s.quickReplies[index];
-                    return ActionChip(
-                      label: Text(pill),
-                      backgroundColor: DuoTrapColors.primarySoft,
-                      side: BorderSide.none,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
+                    return GestureDetector(
+                      onTap: () => _send(pill),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 11),
+                        decoration: BoxDecoration(
+                          color: DuoTrapColors.canvas,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: DuoTrapColors.border,
+                            width: 1.25,
+                          ),
+                        ),
+                        child: Text(
+                          pill,
+                          style: const TextStyle(
+                            color: DuoTrapColors.ink,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                      labelStyle: const TextStyle(
-                        color: DuoTrapColors.primary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                      ),
-                      onPressed: () => widget.onSendMessage(pill),
                     );
                   },
                 ),
               ),
+              const SizedBox(height: 8),
+
+              // Input bar
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Row(
                   children: [
                     Expanded(
                       child: TextField(
                         key: const Key('partner_chat_input'),
                         controller: _controller,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => _sendCurrent(),
                         style: const TextStyle(
                           color: DuoTrapColors.ink,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
                         decoration: InputDecoration(
-                          hintText: s.chatInputHint,
                           isDense: true,
+                          hintText: s.chatInputHint,
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 11,
+                            horizontal: 12,
+                            vertical: 10,
                           ),
                         ),
+                        onSubmitted: (_) => _send(),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    IconButton.filled(
+                    InkWell(
                       key: const Key('partner_chat_send_button'),
-                      style: IconButton.styleFrom(
-                        backgroundColor: DuoTrapColors.primary,
-                        foregroundColor: DuoTrapColors.card,
+                      borderRadius: BorderRadius.circular(9),
+                      onTap: () => _send(),
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: DuoTrapColors.ink,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_upward_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                       ),
-                      icon: const Icon(Icons.send_rounded, size: 18),
-                      onPressed: _sendCurrent,
                     ),
                   ],
                 ),
