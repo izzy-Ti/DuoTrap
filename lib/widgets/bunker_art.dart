@@ -43,6 +43,161 @@ class SoftGameCard extends StatelessWidget {
   }
 }
 
+/// Custom blank-page Role Reveal vector graphic:
+/// Expressive hooded stealth Imposter vs innocent shielded Survivor.
+class RoleRevealGraphic extends StatelessWidget {
+  const RoleRevealGraphic({
+    super.key,
+    required this.isImposter,
+    this.size = 168,
+  });
+
+  final bool isImposter;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: isImposter ? _ImposterArtPainter() : _SurvivorArtPainter(),
+      ),
+    );
+  }
+}
+
+class _ImposterArtPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Subtle vermilion threat halo circle
+    canvas.drawCircle(
+      Offset(w * 0.5, h * 0.5),
+      w * 0.45,
+      Paint()..color = DuoTrapColors.primarySoft,
+    );
+
+    // Sharp hooded cape & shoulders
+    final cloak = Path()
+      ..moveTo(w * 0.16, h * 0.88)
+      ..quadraticBezierTo(w * 0.22, h * 0.60, w * 0.34, h * 0.52)
+      ..lineTo(w * 0.30, h * 0.24)
+      ..lineTo(w * 0.50, h * 0.10)
+      ..lineTo(w * 0.70, h * 0.24)
+      ..lineTo(w * 0.66, h * 0.52)
+      ..quadraticBezierTo(w * 0.78, h * 0.60, w * 0.84, h * 0.88)
+      ..close();
+    canvas.drawPath(cloak, Paint()..color = DuoTrapColors.ink);
+
+    // Dark face void under hood
+    final face = Path()
+      ..moveTo(w * 0.35, h * 0.30)
+      ..lineTo(w * 0.50, h * 0.22)
+      ..lineTo(w * 0.65, h * 0.30)
+      ..lineTo(w * 0.61, h * 0.52)
+      ..quadraticBezierTo(w * 0.50, h * 0.58, w * 0.39, h * 0.52)
+      ..close();
+    canvas.drawPath(face, Paint()..color = const Color(0xFF242429));
+
+    // Narrowed glowing vermilion stealth visor eyes
+    final eyePaint = Paint()..color = DuoTrapColors.primary;
+    final leftEye = Path()
+      ..moveTo(w * 0.38, h * 0.35)
+      ..lineTo(w * 0.47, h * 0.39)
+      ..lineTo(w * 0.40, h * 0.42)
+      ..close();
+    final rightEye = Path()
+      ..moveTo(w * 0.62, h * 0.35)
+      ..lineTo(w * 0.53, h * 0.39)
+      ..lineTo(w * 0.60, h * 0.42)
+      ..close();
+    canvas.drawPath(leftEye, eyePaint);
+    canvas.drawPath(rightEye, eyePaint);
+
+    // Small hidden dagger badge on chest collar
+    final blade = Path()
+      ..moveTo(w * 0.50, h * 0.62)
+      ..lineTo(w * 0.54, h * 0.76)
+      ..lineTo(w * 0.50, h * 0.80)
+      ..lineTo(w * 0.46, h * 0.76)
+      ..close();
+    canvas.drawPath(blade, Paint()..color = DuoTrapColors.primary);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _SurvivorArtPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Warm protective halo circle
+    canvas.drawCircle(
+      Offset(w * 0.5, h * 0.5),
+      w * 0.45,
+      Paint()..color = DuoTrapColors.inputFill,
+    );
+
+    // Clean shoulders / cozy hoodie bust
+    final torso = Path()
+      ..moveTo(w * 0.20, h * 0.86)
+      ..quadraticBezierTo(w * 0.26, h * 0.60, w * 0.50, h * 0.60)
+      ..quadraticBezierTo(w * 0.74, h * 0.60, w * 0.80, h * 0.86)
+      ..close();
+    canvas.drawPath(torso, Paint()..color = DuoTrapColors.ink);
+
+    // Open friendly rounded head
+    canvas.drawCircle(
+      Offset(w * 0.50, h * 0.38),
+      w * 0.19,
+      Paint()..color = Colors.white,
+    );
+    canvas.drawCircle(
+      Offset(w * 0.50, h * 0.38),
+      w * 0.19,
+      Paint()
+        ..color = DuoTrapColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.2,
+    );
+
+    // Calm open dot eyes & gentle smile
+    final ink = Paint()..color = DuoTrapColors.ink;
+    canvas.drawCircle(Offset(w * 0.43, h * 0.37), w * 0.025, ink);
+    canvas.drawCircle(Offset(w * 0.57, h * 0.37), w * 0.025, ink);
+
+    final smile = Path()
+      ..moveTo(w * 0.44, h * 0.44)
+      ..quadraticBezierTo(w * 0.50, h * 0.49, w * 0.56, h * 0.44);
+    canvas.drawPath(
+      smile,
+      Paint()
+        ..color = DuoTrapColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Small lantern / shield emblem cleanly on chest
+    final shield = Path()
+      ..moveTo(w * 0.44, h * 0.69)
+      ..lineTo(w * 0.56, h * 0.69)
+      ..lineTo(w * 0.55, h * 0.77)
+      ..quadraticBezierTo(w * 0.50, h * 0.82, w * 0.45, h * 0.77)
+      ..close();
+    canvas.drawPath(shield, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 /// Custom vector DuoTrap split-trap emblem matching the app launcher icon.
 class BunkerHeroGraphic extends StatelessWidget {
   const BunkerHeroGraphic({super.key, this.size = 112});

@@ -249,9 +249,11 @@ class DuoTrapEngine {
         GameConstants.teamIconIds[(_teamSequence - 1) %
             GameConstants.teamIconIds.length];
     final teamId = 'team_$_teamSequence';
+    final nameA = _players[playerAId]?.name ?? 'Player 1';
+    final nameB = _players[playerBId]?.name ?? 'Player 2';
     final team = EngineTeamRecord(
       teamId: teamId,
-      name: preset.defaultName,
+      name: '$nameA & $nameB',
       colorId: preset.id,
       iconId: iconId,
       playerIds: [playerAId, playerBId],
@@ -344,8 +346,8 @@ class DuoTrapEngine {
     _assignInitialRoles();
 
     _round = 1;
-    _phase = GamePhase.action;
-    _timer = GameConstants.actionSeconds;
+    _phase = GamePhase.roleReveal;
+    _timer = 0;
     return null;
   }
 
@@ -541,30 +543,23 @@ class DuoTrapEngine {
     _timer = 0;
   }
 
-  /// Decrements timer by 1 second and advances phase when timer hits 0.
-  /// Returns any discrete protocol events generated on phase transitions.
-  EngineDispatch tickSecond() {
-    if (_phase == GamePhase.lobby || _phase == GamePhase.gameOver) {
-      return const EngineDispatch();
-    }
-    if (_timer > 1) {
-      _timer--;
-      return const EngineDispatch();
-    }
-    _timer = 0;
-    return advancePhaseNow();
-  }
+  /// Timers are disabled; rounds advance when all players lock in or Host continues.
+  EngineDispatch tickSecond() => const EngineDispatch();
 
-  /// Resolves the active phase immediately (used on timer expiry or early lock-in).
+  /// Resolves the active phase immediately (used when all lock in or Host continues).
   EngineDispatch advancePhaseNow() {
     _skipVotes.clear();
     switch (_phase) {
       case GamePhase.lobby:
       case GamePhase.gameOver:
         return const EngineDispatch();
+      case GamePhase.roleReveal:
+        _phase = GamePhase.action;
+        _timer = 0;
+        return const EngineDispatch();
       case GamePhase.secretDeal:
         _phase = GamePhase.action;
-        _timer = GameConstants.actionSeconds;
+        _timer = 0;
         return const EngineDispatch();
       case GamePhase.action:
         return _resolveActionRound();
@@ -1154,8 +1149,8 @@ class DuoTrapEngine {
     _resetMatchStatsForStart();
     _assignInitialRoles();
     _round = 1;
-    _phase = GamePhase.action;
-    _timer = GameConstants.actionSeconds;
+    _phase = GamePhase.roleReveal;
+    _timer = 0;
     return null;
   }
 

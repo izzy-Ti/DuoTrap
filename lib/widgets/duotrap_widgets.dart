@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../l10n/app_strings.dart';
 import '../models/game_models.dart';
 import '../theme/duotrap_theme.dart';
 import 'bunker_art.dart';
 
-/// Minimal geometric player badge using monochrome ink or single vermilion accent.
+/// Minimal initial-letter avatar generated from the player's name (no avatar picker).
 class PlayerAvatarBadge extends StatelessWidget {
   const PlayerAvatarBadge({
     super.key,
-    required this.avatarId,
+    required this.name,
     this.size = 38,
     this.inverted = false,
   });
 
-  final String avatarId;
+  final String name;
   final double size;
   final bool inverted;
 
   @override
   Widget build(BuildContext context) {
-    final option = DuoTrapCatalog.avatarFor(avatarId);
-    final bg = inverted ? option.color : DuoTrapColors.inputFill;
-    final fg = inverted ? Colors.white : option.color;
+    final trimmed = name.trim();
+    final letter = trimmed.isNotEmpty ? trimmed[0].toUpperCase() : '?';
+    final bg = inverted ? DuoTrapColors.ink : DuoTrapColors.inputFill;
+    final fg = inverted ? Colors.white : DuoTrapColors.ink;
 
     return Container(
       width: size,
@@ -32,16 +32,25 @@ class PlayerAvatarBadge extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(size * 0.28),
         border: Border.all(
-          color: inverted ? option.color : DuoTrapColors.border,
+          color: inverted ? DuoTrapColors.ink : DuoTrapColors.border,
           width: 1.25,
         ),
       ),
-      child: Icon(option.icon, color: fg, size: size * 0.5),
+      alignment: Alignment.center,
+      child: Text(
+        letter,
+        style: TextStyle(
+          color: fg,
+          fontSize: size * 0.44,
+          fontWeight: FontWeight.w900,
+          height: 1.0,
+        ),
+      ),
     );
   }
 }
 
-/// Editorial square-cut team marker in monochrome Ink / Stone or Vermilion.
+/// Editorial square-cut duo chip displaying Player1 & Player2 directly.
 class TeamEmblemChip extends StatelessWidget {
   const TeamEmblemChip({
     super.key,
@@ -56,38 +65,27 @@ class TeamEmblemChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = DuoTrapCatalog.styleFor(team.colorId);
-    final icon = DuoTrapCatalog.teamIconFor(team.iconId);
     final displayName = strings.teamPresetName(team.colorId, team.name);
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 10,
-        vertical: compact ? 4 : 6,
+        horizontal: compact ? 9 : 11,
+        vertical: compact ? 5 : 6,
       ),
       decoration: BoxDecoration(
-        color: style.tint,
+        color: DuoTrapColors.inputFill,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: style.color.withValues(alpha: 0.35), width: 1.25),
+        border: Border.all(color: DuoTrapColors.border, width: 1.25),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon.icon, color: style.color, size: compact ? 13 : 15),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              displayName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: DuoTrapColors.ink,
-                fontSize: compact ? 12 : 13,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
+      child: Text(
+        displayName,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: DuoTrapColors.ink,
+          fontSize: compact ? 12 : 13,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }
@@ -177,7 +175,7 @@ Future<void> showHowToPlayDialog(BuildContext context, AppStrings strings) {
   );
 }
 
-/// Clean bottom sheet for Host setup (name + mark).
+/// Clean bottom sheet for Host setup (name only — initial badge auto-generated).
 class ProfileEditorSheet extends StatefulWidget {
   const ProfileEditorSheet({
     super.key,
@@ -202,14 +200,12 @@ class ProfileEditorSheet extends StatefulWidget {
 
 class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
   late final TextEditingController _nameController;
-  late String _avatar;
   String? _error;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.initialName);
-    _avatar = widget.initialAvatar;
   }
 
   @override
@@ -224,7 +220,7 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
       setState(() => _error = widget.strings.enterNicknameError);
       return;
     }
-    Navigator.of(context).pop((name: name, avatar: _avatar));
+    Navigator.of(context).pop((name: name, avatar: widget.initialAvatar));
   }
 
   @override
@@ -291,61 +287,6 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
             ),
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: 16),
-          Text(
-            s.pickAvatar.toUpperCase(),
-            style: const TextStyle(
-              color: DuoTrapColors.muted,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.9,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: List.generate(DuoTrapCatalog.avatars.length, (index) {
-              final item = DuoTrapCatalog.avatars[index];
-              final selected = item.id == _avatar;
-              return GestureDetector(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _avatar = item.id);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: selected ? DuoTrapColors.ink : DuoTrapColors.inputFill,
-                    borderRadius: BorderRadius.circular(9),
-                    border: Border.all(
-                      color: selected ? DuoTrapColors.ink : DuoTrapColors.border,
-                      width: 1.25,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        item.icon,
-                        size: 16,
-                        color: selected ? Colors.white : DuoTrapColors.ink,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        s.avatarLabel(item.id),
-                        style: TextStyle(
-                          color: selected ? Colors.white : DuoTrapColors.ink,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
-          ),
           const SizedBox(height: 22),
           PlayfulButton(
             label: widget.confirmLabel,
@@ -357,7 +298,7 @@ class _ProfileEditorSheetState extends State<ProfileEditorSheet> {
   }
 }
 
-/// Sleek flat header bar with round, tabular countdown, HP meter, role & wallet strip.
+/// Sleek timer-free header bar showing Round, Phase, Role & Personal Score.
 class TopBunkerHud extends StatelessWidget {
   const TopBunkerHud({
     super.key,
@@ -372,16 +313,9 @@ class TopBunkerHud extends StatelessWidget {
   final VoidCallback onToggleLanguage;
   final VoidCallback onCancelOrLeave;
 
-  String _formatTimer(int seconds) {
-    final m = seconds ~/ 60;
-    final s = (seconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
-
   @override
   Widget build(BuildContext context) {
     final isImposter = state.role == PlayerRole.imposter;
-    final urgent = state.timer <= 10;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
@@ -395,7 +329,6 @@ class TopBunkerHud extends StatelessWidget {
         children: [
           Row(
             children: [
-              // Round label & phase tag
               Text(
                 strings.roundHeader(state.round, GameConstants.totalRounds),
                 style: const TextStyle(
@@ -416,28 +349,6 @@ class TopBunkerHud extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              // Countdown
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: urgent ? DuoTrapColors.primarySoft : DuoTrapColors.inputFill,
-                  borderRadius: BorderRadius.circular(7),
-                  border: Border.all(
-                    color: urgent ? DuoTrapColors.primary : DuoTrapColors.border,
-                    width: 1,
-                  ),
-                ),
-                child: Text(
-                  _formatTimer(state.timer),
-                  style: TextStyle(
-                    color: urgent ? DuoTrapColors.primary : DuoTrapColors.ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
               LanguageTogglePill(
                 language: strings.lang,
                 onToggle: onToggleLanguage,
@@ -461,7 +372,6 @@ class TopBunkerHud extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              // Role indicator (no bubbly pills)
               Container(
                 width: 8,
                 height: 8,

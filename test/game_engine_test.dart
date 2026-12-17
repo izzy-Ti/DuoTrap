@@ -82,6 +82,7 @@ void main() {
 
     test('allows team name/style update and unpairing in lobby', () {
       final engine = _createPairedEngine(teamCount: 3);
+      expect(engine.buildStateForPlayer('p0').myTeam!.name, 'Player0 & Player1');
       expect(
         engine.updateTeamIdentity(
           playerId: 'p0',
@@ -106,6 +107,8 @@ void main() {
     test('calculates HELP, STEAL, mismatch sync, and -20% drain accurately', () {
       final engine = _createPairedEngine(teamCount: 3);
       expect(engine.startGame(), isNull);
+      expect(engine.phase, GamePhase.roleReveal);
+      engine.advancePhaseNow(); // roleReveal -> action
       expect(engine.phase, GamePhase.action);
       expect(engine.round, 1);
       expect(engine.battery, 100);
@@ -160,6 +163,7 @@ void main() {
     test('triggers immediate Imposter win if Bunker Battery reaches 0%', () {
       final engine = _createPairedEngine(teamCount: 3);
       engine.startGame();
+      engine.advancePhaseNow(); // roleReveal -> action
 
       // Round 1: All 3 teams STEAL -> 100 - 20 - 30 = 50%
       for (var i = 0; i < 6; i++) {
@@ -193,6 +197,7 @@ void main() {
     test('exposing real imposters penalizes -50 pts and converts another team', () {
       final engine = _createPairedEngine(seed: 7, teamCount: 3);
       engine.startGame();
+      engine.advancePhaseNow(); // roleReveal -> action
 
       // Identify initial imposter team so Good Guys HELP (keep battery > 0%)
       // while Imposters STEAL (+35 pts each/round -> 70 pts before Trial 2).
@@ -279,6 +284,8 @@ void main() {
     test('runs full 5 rounds, locks chat in Round 5, resolves Partner Betrayal, and rematches', () {
       final engine = _createPairedEngine(seed: 3, teamCount: 3);
       engine.startGame();
+      expect(engine.phase, GamePhase.roleReveal);
+      engine.advancePhaseNow(); // roleReveal -> action
 
       // Play Rounds 1..5 with HELP (plus keep battery alive)
       for (var round = 1; round <= 5; round++) {
@@ -367,6 +374,8 @@ void main() {
 
       // Instant Rematch (keep teams)
       expect(engine.rematch(shufflePartners: false), isNull);
+      expect(engine.phase, GamePhase.roleReveal);
+      engine.advancePhaseNow();
       expect(engine.phase, GamePhase.action);
       expect(engine.round, 1);
       expect(engine.battery, 100);
@@ -388,7 +397,7 @@ void main() {
       }
       expect(engine.rematch(shufflePartners: true), isNull);
       expect(engine.teamIds.length, 3);
-      expect(engine.phase, GamePhase.action);
+      expect(engine.phase, GamePhase.roleReveal);
 
       // Cancel mid-match returns all teams to lobby with reset state
       engine.cancelToLobby();
@@ -401,6 +410,7 @@ void main() {
     test('voting an innocent team deducts -30 pts and awards Imposters +40 pts', () {
       final engine = _createPairedEngine(seed: 11, teamCount: 3);
       engine.startGame();
+      engine.advancePhaseNow(); // roleReveal -> action
 
       final imposterTeamId = engine.teamIds.firstWhere((tid) {
         final pid = engine
@@ -473,12 +483,12 @@ void main() {
       );
     });
 
-    test('unanimous skip counter skips only once every active player votes', () {
+    test('roleReveal tap counter advances only when everyone taps, and timers are disabled', () {
       final engine = _createPairedEngine(seed: 7);
       expect(engine.startGame(), isNull);
-      expect(engine.phase, GamePhase.action);
+      expect(engine.phase, GamePhase.roleReveal);
 
-      // First 5 players vote skip -> does not advance yet
+      // First 5 players tap -> stays on roleReveal
       for (var i = 0; i < 5; i++) {
         expect(engine.submitSkipPhase('p$i'), isNull);
       }
@@ -489,14 +499,17 @@ void main() {
       expect(partial.mySkipVoted, isTrue);
       expect(engine.buildStateForPlayer('p5').mySkipVoted, isFalse);
 
-      // 6th player votes skip -> unanimous!
+      // 6th player taps -> unanimous -> advances to Round 1 Action!
       expect(engine.submitSkipPhase('p5'), isNull);
       expect(engine.allPlayersVotedSkip, isTrue);
 
       engine.advancePhaseNow();
-      expect(engine.phase, GamePhase.roundSummary);
+      expect(engine.phase, GamePhase.action);
 
-      // Skip votes reset cleanly on next phase
+      // No auto-advance from tickSecond() (Host controls rounds manually)
+      engine.tickSecond();
+      expect(engine.phase, GamePhase.action);
+
       final nextPhaseState = engine.buildStateForPlayer('p0');
       expect(nextPhaseState.skipVotesCount, 0);
       expect(nextPhaseState.mySkipVoted, isFalse);

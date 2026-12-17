@@ -367,6 +367,15 @@ class DuoTrapSessionController extends ChangeNotifier {
     _send(WsOutboundBuilders.skipPhase());
   }
 
+  void hostContinuePhase() {
+    final server = _hostServer;
+    if (_isHostMode && server != null) {
+      server.hostContinuePhase();
+      return;
+    }
+    _send(WsOutboundBuilders.hostContinue());
+  }
+
   String? hostRematch({required bool shufflePartners}) {
     final server = _hostServer;
     if (_isHostMode && server != null) {

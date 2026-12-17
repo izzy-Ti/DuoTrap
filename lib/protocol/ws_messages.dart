@@ -19,6 +19,7 @@ class WsMessageTypes {
   static const String cancelMatch = 'CANCEL_MATCH';
   static const String rematchRequest = 'REMATCH_REQUEST';
   static const String skipPhase = 'SKIP_PHASE';
+  static const String hostContinue = 'HOST_CONTINUE';
 
   // Host -> Client
   static const String stateSync = 'STATE_SYNC';
@@ -124,6 +125,9 @@ class WsOutboundBuilders {
 
   static String skipPhase() =>
       jsonEncode({'type': WsMessageTypes.skipPhase});
+
+  static String hostContinue() =>
+      jsonEncode({'type': WsMessageTypes.hostContinue});
 
   static String secretDeal(SecretDeal deal) => jsonEncode({
     'type': WsMessageTypes.secretDeal,

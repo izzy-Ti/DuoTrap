@@ -303,7 +303,7 @@ class _GameOverScreenState extends State<GameOverScreen> {
                                   ),
                                 ),
                                 PlayerAvatarBadge(
-                                  avatarId: entry.avatar,
+                                  name: entry.name,
                                   size: 36,
                                   inverted: isMvp,
                                 ),

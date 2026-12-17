@@ -85,6 +85,99 @@ class MatchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(language);
+    final hostIsBot = state.players.any(
+      (p) => p.isHost && p.playerId.startsWith('bot_'),
+    );
+    final isHostController = session.isHostMode || hostIsBot;
+
+    // Blank screen displaying Imposter / Survivor graphic until players tap to proceed
+    if (state.phase == GamePhase.roleReveal) {
+      final isImposter = state.role == PlayerRole.imposter;
+      return Scaffold(
+        backgroundColor: DuoTrapColors.canvas,
+        body: GestureDetector(
+          key: const Key('role_reveal_tap_area'),
+          behavior: HitTestBehavior.opaque,
+          onTap: state.mySkipVoted
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  session.voteSkipPhase();
+                },
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Spacer(flex: 2),
+                  Center(
+                    child: RoleRevealGraphic(
+                      isImposter: isImposter,
+                      size: 176,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Text(
+                    s.roleName(state.role),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: isImposter
+                          ? DuoTrapColors.primary
+                          : DuoTrapColors.ink,
+                      fontSize: 38,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -1.1,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    isImposter ? s.roleImposterDesc : s.roleSurvivorDesc,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: DuoTrapColors.muted,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(flex: 3),
+                  Text(
+                    state.mySkipVoted
+                        ? s.roleRevealWaiting(
+                            state.skipVotesCount, state.skipTotalCount)
+                        : s.roleRevealTap,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: state.mySkipVoted
+                          ? DuoTrapColors.muted
+                          : DuoTrapColors.ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  if (isHostController && state.mySkipVoted) ...[
+                    const SizedBox(height: 14),
+                    TextButton(
+                      key: const Key('host_continue_button'),
+                      onPressed: session.hostContinuePhase,
+                      child: Text(
+                        s.hostContinue,
+                        style: const TextStyle(
+                          color: DuoTrapColors.primary,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final partnerName = state.partner?.name ?? 'Partner';
 
     return Scaffold(
@@ -161,70 +254,32 @@ class MatchScreen extends StatelessWidget {
               },
             ),
 
-            // Unanimous round timer skip bar available in every active phase
+            // Host-only manual continue control (no countdown timers anywhere)
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
               decoration: const BoxDecoration(
                 color: DuoTrapColors.canvas,
                 border: Border(
                   top: BorderSide(color: DuoTrapColors.border, width: 1),
                 ),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      s.waitingAllSkip,
+              child: isHostController
+                  ? PlayfulButton(
+                      key: const Key('host_continue_button'),
+                      label: s.hostContinue,
+                      height: 46,
+                      onPressed: session.hostContinuePhase,
+                    )
+                  : Text(
+                      s.waitingHostContinue,
+                      textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: DuoTrapColors.muted,
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  GestureDetector(
-                    key: const Key('match_skip_button'),
-                    onTap: state.mySkipVoted
-                        ? null
-                        : () {
-                            HapticFeedback.selectionClick();
-                            session.voteSkipPhase();
-                          },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 13, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: state.mySkipVoted
-                            ? DuoTrapColors.ink
-                            : DuoTrapColors.card,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(
-                          color: state.mySkipVoted
-                              ? DuoTrapColors.ink
-                              : DuoTrapColors.ink,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Text(
-                        state.mySkipVoted
-                            ? s.skipTimerVoted(
-                                state.skipVotesCount, state.skipTotalCount)
-                            : s.skipTimerButton(
-                                state.skipVotesCount, state.skipTotalCount),
-                        style: TextStyle(
-                          color: state.mySkipVoted
-                              ? Colors.white
-                              : DuoTrapColors.ink,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
 
             PartnerChatDrawer(
@@ -307,7 +362,7 @@ class _SecretDealBriefingView extends StatelessWidget {
             ),
           ),
         ] else ...[
-          const SizedBox(height: 40),
+          const SizedBox(height: 36),
           Text(
             s.roundBriefingTitle(state.round),
             textAlign: TextAlign.center,
@@ -320,11 +375,11 @@ class _SecretDealBriefingView extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            s.roundBriefingBody(state.timer),
+            s.waitingHostContinue,
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: DuoTrapColors.muted,
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -397,7 +452,6 @@ class _ActionPhaseView extends StatelessWidget {
           const SizedBox(height: 14),
         ],
 
-        // Clean hairline partner sync status bar
         Row(
           children: [
             Container(
@@ -434,9 +488,8 @@ class _ActionPhaseView extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
 
-        // Two bold physical tabletop game cards (Heal vs Steal)
         _ActionChoiceCard(
           key: const Key('action_help_button'),
           title: s.helpTitle,
@@ -468,7 +521,7 @@ class _ActionPhaseView extends StatelessWidget {
         ),
 
         if (choice != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Text(
             s.lockedConfirmation(
               choice == ActionChoice.help ? s.helpTitle : s.stealTitle,
@@ -539,7 +592,7 @@ class _ActionChoiceCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: DuoTrapColors.ink,
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
@@ -778,7 +831,7 @@ class _TrialVoteView extends StatelessWidget {
                     orElse: () => PlayerInfo(
                       playerId: pid,
                       name: pid,
-                      avatar: 'fox',
+                      avatar: 'initial',
                       pairCode: '--',
                       teamId: null,
                       connected: true,
@@ -797,14 +850,13 @@ class _TrialVoteView extends StatelessWidget {
                   session.submitVote(team.teamId);
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
                   color: selected
                       ? DuoTrapColors.primarySoft
                       : Colors.transparent,
                   child: Row(
                     children: [
-                      TeamEmblemChip(team: team, strings: s, compact: true),
-                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           members,
@@ -812,8 +864,8 @@ class _TrialVoteView extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: DuoTrapColors.ink,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
