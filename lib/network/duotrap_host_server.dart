@@ -256,6 +256,14 @@ class DuoTrapHostServer {
           err = 'Only the Host can restart the match.';
         }
         break;
+      case WsMessageTypes.skipPhase:
+        err = engine.submitSkipPhase(playerId);
+        if (err == null && engine.allPlayersVotedSkip) {
+          final dispatch = engine.advancePhaseNow();
+          _emitDispatchAndSync(dispatch);
+          return;
+        }
+        break;
       default:
         err = 'Unknown message type: ${msg.type}';
     }

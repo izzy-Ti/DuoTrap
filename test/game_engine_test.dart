@@ -472,5 +472,34 @@ void main() {
         imposterBefore + GameConstants.imposterEscapedTrialBonus,
       );
     });
+
+    test('unanimous skip counter skips only once every active player votes', () {
+      final engine = _createPairedEngine(seed: 7);
+      expect(engine.startGame(), isNull);
+      expect(engine.phase, GamePhase.action);
+
+      // First 5 players vote skip -> does not advance yet
+      for (var i = 0; i < 5; i++) {
+        expect(engine.submitSkipPhase('p$i'), isNull);
+      }
+      expect(engine.allPlayersVotedSkip, isFalse);
+      final partial = engine.buildStateForPlayer('p0');
+      expect(partial.skipVotesCount, 5);
+      expect(partial.skipTotalCount, 6);
+      expect(partial.mySkipVoted, isTrue);
+      expect(engine.buildStateForPlayer('p5').mySkipVoted, isFalse);
+
+      // 6th player votes skip -> unanimous!
+      expect(engine.submitSkipPhase('p5'), isNull);
+      expect(engine.allPlayersVotedSkip, isTrue);
+
+      engine.advancePhaseNow();
+      expect(engine.phase, GamePhase.roundSummary);
+
+      // Skip votes reset cleanly on next phase
+      final nextPhaseState = engine.buildStateForPlayer('p0');
+      expect(nextPhaseState.skipVotesCount, 0);
+      expect(nextPhaseState.mySkipVoted, isFalse);
+    });
   });
 }

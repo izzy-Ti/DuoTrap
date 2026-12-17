@@ -456,13 +456,7 @@ class TopBunkerHud extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          BunkerReactorMeter(
-            battery: state.battery,
-            label: strings.hpLabel,
-            compact: true,
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           const Divider(),
           const SizedBox(height: 8),
           Row(

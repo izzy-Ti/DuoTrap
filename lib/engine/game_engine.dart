@@ -95,6 +95,7 @@ class DuoTrapEngine {
   final Map<String, ActionChoice> _actionChoices = {};
   final Map<String, String> _votes = {};
   final Map<String, BetrayalChoice> _betrayalChoices = {};
+  final Set<String> _skipVotes = {};
 
   String? _originalImposterTeamId;
   String? _currentImposterTeamId;
@@ -354,6 +355,7 @@ class DuoTrapEngine {
     _actionChoices.clear();
     _votes.clear();
     _betrayalChoices.clear();
+    _skipVotes.clear();
     _lastRoundResult = null;
     _lastTrialResult = null;
     _gameOverSummary = null;
@@ -497,6 +499,33 @@ class DuoTrapEngine {
           .where((p) => p.teamId != null)
           .every((p) => _betrayalChoices.containsKey(p.playerId));
 
+  List<EnginePlayerRecord> get _activeMatchPlayers {
+    final connected = _players.values
+        .where((p) => p.teamId != null && p.connected)
+        .toList();
+    if (connected.isNotEmpty) return connected;
+    return _players.values.where((p) => p.teamId != null).toList();
+  }
+
+  /// Registers a unanimous vote from [playerId] to skip the current phase timer.
+  String? submitSkipPhase(String playerId) {
+    if (_phase == GamePhase.lobby || _phase == GamePhase.gameOver) {
+      return 'Skip is only available during an active round.';
+    }
+    final player = _players[playerId];
+    if (player == null || player.teamId == null) {
+      return 'Only paired players can vote to skip.';
+    }
+    _skipVotes.add(playerId);
+    return null;
+  }
+
+  bool get allPlayersVotedSkip {
+    if (_phase == GamePhase.lobby || _phase == GamePhase.gameOver) return false;
+    final active = _activeMatchPlayers;
+    return active.isNotEmpty && active.every((p) => _skipVotes.contains(p.playerId));
+  }
+
   /// Shrinks remaining countdown to [seconds] when all players have locked in.
   void fastForwardTimerTo(int seconds) {
     if (_timer > seconds && seconds >= 1) {
@@ -528,6 +557,7 @@ class DuoTrapEngine {
 
   /// Resolves the active phase immediately (used on timer expiry or early lock-in).
   EngineDispatch advancePhaseNow() {
+    _skipVotes.clear();
     switch (_phase) {
       case GamePhase.lobby:
       case GamePhase.gameOver:
@@ -638,7 +668,7 @@ class DuoTrapEngine {
       _finalizeGameOver(
         winnerFaction: 'IMPOSTERS',
         winReason:
-            'Bunker Battery hit 0% in Round $_round — immediate Imposter victory!',
+            'Shared Money hit 0% in Round $_round — immediate Imposter victory!',
         betrayalReveals: const [],
       );
       return const EngineDispatch();
@@ -746,7 +776,7 @@ class DuoTrapEngine {
           type: type,
           roundIssued: roundIssued,
           description:
-              'Double Stakes: Your team\'s next move applies 2x points and 2x battery change.',
+              'Double Stakes: Your team\'s next move applies 2x points and 2x Money change.',
         );
     }
   }
@@ -972,14 +1002,14 @@ class DuoTrapEngine {
       _finalizeGameOver(
         winnerFaction: 'IMPOSTERS',
         winReason:
-            'The Bunker survived, but an Imposter finished as the richest player!',
+            'The group saved the Money, but an Imposter finished as the richest player!',
         betrayalReveals: reveals,
       );
     } else {
       _finalizeGameOver(
         winnerFaction: 'GOOD_GUYS',
         winReason:
-            'Bunker survived all 5 rounds at $_battery% and Good Guys topped the vault!',
+            'Shared Money survived all 5 rounds at $_battery% and Good Guys topped the vault!',
         betrayalReveals: reveals,
       );
     }
@@ -1185,6 +1215,11 @@ class DuoTrapEngine {
       _ => false,
     };
 
+    final activePlayers = _activeMatchPlayers;
+    final skipVotesCount = activePlayers
+        .where((p) => _skipVotes.contains(p.playerId))
+        .length;
+
     return ClientGameState(
       matchId: _matchId,
       phase: _phase,
@@ -1212,6 +1247,9 @@ class DuoTrapEngine {
       partnerLocked: partnerLocked,
       myVoteTeamId: _votes[playerId],
       myBetrayalChoice: _betrayalChoices[playerId],
+      skipVotesCount: skipVotesCount,
+      skipTotalCount: activePlayers.length,
+      mySkipVoted: _skipVotes.contains(playerId),
       secretDeal: myTeam?.activeDeal,
       privateNotice: target.privateNotice,
       lastRoundResult: _lastRoundResult,

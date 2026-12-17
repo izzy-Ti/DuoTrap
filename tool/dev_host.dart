@@ -298,6 +298,14 @@ class _BotClient {
     _state = state;
     onStateChanged(state, this);
 
+    // If a human tapped Skip Timer during an active round, bots unanimously vote skip too.
+    if (state.phase != GamePhase.lobby &&
+        state.phase != GamePhase.gameOver &&
+        state.skipVotesCount > 0 &&
+        !state.mySkipVoted) {
+      send(WsOutboundBuilders.skipPhase());
+    }
+
     if (state.phase == GamePhase.lobby && isPartnerBot) {
       _handlePartnerLobby(state);
     }
