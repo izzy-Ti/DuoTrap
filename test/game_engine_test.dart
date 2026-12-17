@@ -514,5 +514,71 @@ void main() {
       expect(nextPhaseState.skipVotesCount, 0);
       expect(nextPhaseState.mySkipVoted, isFalse);
     });
+
+    test('wiretap Spy Power unlocks on a random team in rounds 2-4 and leaks 1 real fact with anti-peek', () {
+      final engine = _createPairedEngine(seed: 19, teamCount: 3);
+      expect(engine.startGame(), isNull);
+      engine.advancePhaseNow(); // roleReveal -> Round 1 action
+
+      // Team 1 chats & all teams HELP in Round 1
+      engine.sendPartnerChat(senderId: 'p2', text: 'Let us STEAL next round');
+      for (var r = 1; r <= 4; r++) {
+        if (r > 1) {
+          engine.advancePhaseNow(); // secretDeal -> action
+        }
+
+        // Check if any player unlocked wiretap this round
+        String? holderPid;
+        for (var i = 0; i < 6; i++) {
+          if (engine.buildStateForPlayer('p$i').wiretapAvailable) {
+            holderPid = 'p$i';
+            break;
+          }
+        }
+        if (holderPid != null) {
+          final holderTeamId = engine.buildStateForPlayer(holderPid).myTeamId!;
+          final nonHolderPid = List.generate(6, (i) => 'p$i').firstWhere(
+            (pid) => engine.buildStateForPlayer(pid).myTeamId != holderTeamId,
+          );
+          final targetTeamId = engine.buildStateForPlayer(nonHolderPid).myTeamId!;
+
+          // Non-holder is strictly blocked & sees nothing
+          expect(engine.buildStateForPlayer(nonHolderPid).wiretapAvailable, isFalse);
+          expect(
+            engine.useWiretap(playerId: nonHolderPid, targetTeamId: holderTeamId),
+            isNotNull,
+          );
+
+          // Holder taps rival team -> succeeds 1-time only & exposes 1 real fact privately
+          expect(
+            engine.useWiretap(playerId: holderPid, targetTeamId: targetTeamId),
+            isNull,
+          );
+          final afterUse = engine.buildStateForPlayer(holderPid);
+          expect(afterUse.wiretapAvailable, isFalse);
+          expect(afterUse.wiretapLeak, isNotNull);
+          expect(afterUse.wiretapLeak!.targetTeamId, targetTeamId);
+          expect(engine.buildStateForPlayer(nonHolderPid).wiretapLeak, isNull);
+
+          // Cannot reuse once consumed
+          expect(
+            engine.useWiretap(playerId: holderPid, targetTeamId: targetTeamId),
+            isNotNull,
+          );
+          return;
+        }
+
+        for (var i = 0; i < 6; i++) {
+          engine.submitAction(playerId: 'p$i', round: r, choice: ActionChoice.help);
+        }
+        engine.advancePhaseNow(); // action -> summary
+        engine.advancePhaseNow(); // summary -> trial (r2/r3) or secretDeal
+        if (engine.phase == GamePhase.trial) {
+          engine.advancePhaseNow(); // trialResult
+          engine.advancePhaseNow(); // next round secretDeal
+        }
+      }
+      fail('Expected Wiretap Spy Power to unlock in round 2, 3, or 4');
+    });
   });
 }

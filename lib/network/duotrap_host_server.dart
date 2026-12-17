@@ -274,6 +274,12 @@ class DuoTrapHostServer {
           err = 'Only the Host can continue.';
         }
         break;
+      case WsMessageTypes.useWiretap:
+        err = engine.useWiretap(
+          playerId: playerId,
+          targetTeamId: raw['targetTeamId'] as String? ?? '',
+        );
+        break;
       default:
         err = 'Unknown message type: ${msg.type}';
     }

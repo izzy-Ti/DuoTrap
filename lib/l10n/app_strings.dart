@@ -188,6 +188,29 @@ class AppStrings {
   // Secret Deal
   String get secretDealTitle =>
       isAm ? 'ሚስጥራዊ ስምምነት' : 'Secret Deal';
+  String get wiretapBadge => isAm ? 'የስለላ ኃይል' : 'Spy Power';
+  String get wiretapButton => isAm ? 'ሰልል' : 'Wiretap';
+  String get wiretapSheetTitle =>
+      isAm ? 'የሚሰለል ቡድን ምረጥ' : 'Wiretap a Team';
+  String get wiretapSheetSub => isAm
+      ? '1 እውነተኛ መረጃ ይመልከቱ — እውነት ወይም ውሸት መናገር ይችላሉ!'
+      : 'See 1 real fact. Tell the truth — or lie.';
+  String get wiretapLeakTitle => isAm ? 'የስለላ ውጤት' : 'Wiretap Leak';
+  String get wiretapHiddenLabel =>
+      isAm ? 'መረጃ ተደብቋል (ለማየት ንካ)' : 'Leak hidden (tap to view)';
+  String wiretapMovedText(String teamName, String? rawMove) {
+    final moveLabel = switch (rawMove) {
+      'HELP' => helpTitle,
+      'STEAL' => stealTitle,
+      _ => isAm ? 'አልተስማሙም' : 'Missed',
+    };
+    return isAm
+        ? '$teamName ባለፈው ዙር "$moveLabel" መርጠዋል።'
+        : '$teamName pressed $moveLabel last round.';
+  }
+
+  String wiretapChatCaption(String teamName) =>
+      isAm ? 'ከ$teamName የሾለከ ቻት' : 'Chat screenshot · $teamName';
   String secretDealSharedNote(String partnerName) => isAm
       ? 'ለአንተ እና ለ$partnerName ብቻ'
       : 'Only you & $partnerName see this';

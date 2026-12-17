@@ -227,6 +227,14 @@ class MatchScreen extends StatelessWidget {
                 ),
               ),
 
+            if (state.phase != GamePhase.betrayal &&
+                (state.wiretapAvailable || state.wiretapLeak != null))
+              _WiretapBanner(
+                session: session,
+                state: state,
+                strings: s,
+              ),
+
             Expanded(
               child: switch (state.phase) {
                 GamePhase.secretDeal =>
@@ -1049,6 +1057,260 @@ class _BetrayalPhaseView extends StatelessWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+class _WiretapBanner extends StatefulWidget {
+  const _WiretapBanner({
+    required this.session,
+    required this.state,
+    required this.strings,
+  });
+
+  final DuoTrapSessionController session;
+  final ClientGameState state;
+  final AppStrings strings;
+
+  @override
+  State<_WiretapBanner> createState() => _WiretapBannerState();
+}
+
+class _WiretapBannerState extends State<_WiretapBanner> {
+  bool _hidden = false;
+
+  Future<void> _openTargetPicker() async {
+    final s = widget.strings;
+    final state = widget.state;
+    final rivals =
+        state.teams.where((t) => t.teamId != state.myTeamId).toList();
+    if (rivals.isEmpty) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: DuoTrapColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  s.wiretapSheetTitle,
+                  style: const TextStyle(
+                    color: DuoTrapColors.ink,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  s.wiretapSheetSub,
+                  style: const TextStyle(
+                    color: DuoTrapColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Divider(),
+                ...List.generate(rivals.length, (i) {
+                  final team = rivals[i];
+                  return Column(
+                    children: [
+                      InkWell(
+                        key: Key('wiretap_target_${team.teamId}'),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          widget.session.useWiretap(team.teamId);
+                          Navigator.of(ctx).pop();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  s.teamPresetName(team.colorId, team.name),
+                                  style: const TextStyle(
+                                    color: DuoTrapColors.ink,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 18,
+                                color: DuoTrapColors.primary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (i < rivals.length - 1) const Divider(),
+                    ],
+                  );
+                }),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.strings;
+    final leak = widget.state.wiretapLeak;
+
+    if (leak == null) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        decoration: const BoxDecoration(
+          color: DuoTrapColors.primarySoft,
+          border: Border(
+            bottom: BorderSide(color: DuoTrapColors.primary, width: 1.25),
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.hearing_rounded,
+              size: 18,
+              color: DuoTrapColors.primary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                s.wiretapBadge,
+                style: const TextStyle(
+                  color: DuoTrapColors.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+            GestureDetector(
+              key: const Key('wiretap_open_button'),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                _openTargetPicker();
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: DuoTrapColors.primary,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  s.wiretapButton,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return GestureDetector(
+      key: const Key('wiretap_leak_card'),
+      onTap: () => setState(() => _hidden = !_hidden),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(16, 10, 14, 10),
+        decoration: const BoxDecoration(
+          color: DuoTrapColors.card,
+          border: Border(
+            bottom: BorderSide(color: DuoTrapColors.ink, width: 1.5),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  s.wiretapLeakTitle.toUpperCase(),
+                  style: const TextStyle(
+                    color: DuoTrapColors.primary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const Spacer(),
+                Icon(
+                  _hidden
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  size: 16,
+                  color: DuoTrapColors.muted,
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            if (_hidden)
+              Text(
+                s.wiretapHiddenLabel,
+                style: const TextStyle(
+                  color: DuoTrapColors.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            else if (leak.factType == 'CHAT' && leak.chatText != null) ...[
+              Text(
+                s.wiretapChatCaption(leak.targetTeamName),
+                style: const TextStyle(
+                  color: DuoTrapColors.muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                decoration: BoxDecoration(
+                  color: DuoTrapColors.ink,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '${leak.chatSender ?? "Partner"}: ${leak.chatText}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ] else
+              Text(
+                s.wiretapMovedText(leak.targetTeamName, leak.leakedMove),
+                style: const TextStyle(
+                  color: DuoTrapColors.ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

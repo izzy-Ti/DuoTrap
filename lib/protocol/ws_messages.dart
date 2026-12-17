@@ -20,6 +20,7 @@ class WsMessageTypes {
   static const String rematchRequest = 'REMATCH_REQUEST';
   static const String skipPhase = 'SKIP_PHASE';
   static const String hostContinue = 'HOST_CONTINUE';
+  static const String useWiretap = 'USE_WIRETAP';
 
   // Host -> Client
   static const String stateSync = 'STATE_SYNC';
@@ -128,6 +129,11 @@ class WsOutboundBuilders {
 
   static String hostContinue() =>
       jsonEncode({'type': WsMessageTypes.hostContinue});
+
+  static String useWiretap(String targetTeamId) => jsonEncode({
+    'type': WsMessageTypes.useWiretap,
+    'targetTeamId': targetTeamId,
+  });
 
   static String secretDeal(SecretDeal deal) => jsonEncode({
     'type': WsMessageTypes.secretDeal,
