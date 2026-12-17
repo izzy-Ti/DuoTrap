@@ -113,7 +113,7 @@ ClientGameState _sampleState({
   const teams = [
     TeamInfo(
       teamId: 'team_1',
-      name: 'Team Blue',
+      name: 'Alex & Sam',
       colorId: 'blue',
       iconId: 'bolt',
       playerIds: ['p0', 'p1'],
@@ -223,7 +223,7 @@ void main() {
     expect(GameConstants.betrayalSeconds, 120);
 
     final am = const AppStrings(AppLanguage.am);
-    expect(am.avatarLabel('cat'), 'ድመት');
+    expect(am.roleName(PlayerRole.goodGuy), 'ተርፊ');
     expect(am.hostGame, 'ጨዋታ ክፈት');
     expect(am.joinGame, 'ጨዋታ ግባ');
 
@@ -287,9 +287,26 @@ void main() {
       ),
     );
     expect(find.text('Teams (3/3+)'), findsOneWidget);
-    expect(find.text('Team Blue'), findsWidgets);
+    expect(find.text('Alex & Sam'), findsWidgets);
+    expect(find.text('A'), findsOneWidget);
 
-    // Action phase with unread preview and quick-reply pills
+    // Role reveal screen displays blank page with custom Survivor graphic
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDuoTrapTheme(),
+        home: MatchScreen(
+          session: session,
+          state: _sampleState(phase: GamePhase.roleReveal, round: 1),
+          language: AppLanguage.en,
+          onToggleLanguage: () {},
+        ),
+      ),
+    );
+    expect(find.byType(RoleRevealGraphic), findsOneWidget);
+    expect(find.text('Survivor'), findsOneWidget);
+    expect(find.text('Tap anywhere to continue'), findsOneWidget);
+
+    // Action phase with unread preview, Money Bag meter, and Host Continue
     await tester.pumpWidget(
       MaterialApp(
         theme: buildDuoTrapTheme(),
@@ -301,7 +318,7 @@ void main() {
             secretDeal: const SecretDeal(
               dealId: 'deal_03',
               type: SecretDealType.doubleStakes,
-              description: 'Double Stakes: 2x points and 2x battery change.',
+              description: 'Double Stakes: 2x points and 2x Money change.',
               roundIssued: 2,
             ),
           ),
@@ -312,8 +329,7 @@ void main() {
     );
     expect(find.byType(BunkerReactorMeter), findsOneWidget);
     expect(find.byKey(const Key('match_cancel_button')), findsOneWidget);
-    expect(find.byKey(const Key('match_skip_button')), findsOneWidget);
-    expect(find.text('Skip Timer · 0/6'), findsOneWidget);
+    expect(find.text('Waiting for Host to continue...'), findsOneWidget);
     expect(find.text('Add Money'), findsOneWidget);
     expect(find.text('Steal Money'), findsOneWidget);
     expect(find.text('Sam: Press HELP 🟢'), findsOneWidget);
@@ -324,8 +340,11 @@ void main() {
     for (final pill in GameConstants.quickReplies) {
       expect(find.text(pill), findsWidgets);
     }
+    // Collapse chat drawer before verifying compact middle views
+    await tester.tap(find.text('Chat (Sam)'));
+    await tester.pump();
 
-    // Round Summary & voted skip state render cleanly with no layout errors
+    // Round Summary renders cleanly with no countdown timer clutter
     await tester.pumpWidget(
       MaterialApp(
         theme: buildDuoTrapTheme(),
@@ -334,8 +353,6 @@ void main() {
           state: _sampleState(
             phase: GamePhase.roundSummary,
             round: 2,
-            skipVotesCount: 3,
-            mySkipVoted: true,
             lastRoundResult: const RoundResultSummary(
               round: 2,
               helpedCount: 2,
@@ -352,9 +369,8 @@ void main() {
       ),
     );
     expect(find.byType(BunkerReactorMeter), findsOneWidget);
-    expect(find.text('Skipped ✓ · 3/6'), findsOneWidget);
 
-    // Trial Vote & Trial Result render cleanly
+    // Trial Vote & Trial Result render cleanly with Player1 & Player2 duo names
     await tester.pumpWidget(
       MaterialApp(
         theme: buildDuoTrapTheme(),
@@ -367,7 +383,7 @@ void main() {
       ),
     );
     expect(find.text('Vote Imposter'), findsOneWidget);
-    expect(find.byKey(const Key('match_skip_button')), findsOneWidget);
+    expect(find.text('Alex & Sam'), findsOneWidget);
 
     // Round 5 Betrayal locks chat
     await tester.pumpWidget(
@@ -403,7 +419,7 @@ void main() {
     );
     await tester.tap(find.text('እለፍ'));
     await tester.pump();
-    expect(find.text('ጥሩ ሰዎች አሸነፉ!'), findsOneWidget);
+    expect(find.text('ተርፊዎች አሸነፉ!'), findsOneWidget);
     expect(find.text('ደረጃ'), findsOneWidget);
     expect(find.text('70 ነጥብ'), findsOneWidget);
     expect(find.byKey(const Key('gameover_leave_button')), findsOneWidget);

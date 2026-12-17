@@ -298,11 +298,8 @@ class _BotClient {
     _state = state;
     onStateChanged(state, this);
 
-    // If a human tapped Skip Timer during an active round, bots unanimously vote skip too.
-    if (state.phase != GamePhase.lobby &&
-        state.phase != GamePhase.gameOver &&
-        state.skipVotesCount > 0 &&
-        !state.mySkipVoted) {
+    // Bots confirm Role Reveal screen automatically; follow human Skip only on Role Reveal
+    if (state.phase == GamePhase.roleReveal && !state.mySkipVoted) {
       send(WsOutboundBuilders.skipPhase());
     }
 

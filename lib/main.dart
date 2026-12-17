@@ -151,6 +151,7 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
           language: _language,
           onToggleLanguage: _toggleLanguage,
         );
+      case GamePhase.roleReveal:
       case GamePhase.secretDeal:
       case GamePhase.action:
       case GamePhase.roundSummary:

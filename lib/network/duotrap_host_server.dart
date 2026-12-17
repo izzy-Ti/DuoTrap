@@ -73,11 +73,6 @@ class DuoTrapHostServer {
       _attachSocket(socket);
     });
 
-    _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final dispatch = engine.tickSecond();
-      _emitDispatchAndSync(dispatch);
-    });
-
     return _boundPort!;
   }
 
@@ -204,7 +199,9 @@ class DuoTrapHostServer {
             choice: choice,
           );
           if (err == null && engine.allPlayersSubmittedAction) {
-            engine.fastForwardTimerTo(1);
+            final dispatch = engine.advancePhaseNow();
+            _emitDispatchAndSync(dispatch);
+            return;
           }
         }
         break;
@@ -227,7 +224,9 @@ class DuoTrapHostServer {
           targetTeamId: raw['targetTeamId'] as String? ?? '',
         );
         if (err == null && engine.allPlayersSubmittedVote) {
-          engine.fastForwardTimerTo(1);
+          final dispatch = engine.advancePhaseNow();
+          _emitDispatchAndSync(dispatch);
+          return;
         }
         break;
       case WsMessageTypes.finalBetrayal:
@@ -237,7 +236,9 @@ class DuoTrapHostServer {
         } else {
           err = engine.submitBetrayal(playerId: playerId, choice: choice);
           if (err == null && engine.allPlayersSubmittedBetrayal) {
-            engine.fastForwardTimerTo(1);
+            final dispatch = engine.advancePhaseNow();
+            _emitDispatchAndSync(dispatch);
+            return;
           }
         }
         break;
@@ -264,6 +265,15 @@ class DuoTrapHostServer {
           return;
         }
         break;
+      case WsMessageTypes.hostContinue:
+        if (playerId == hostPlayerId || allowRemoteHostControls) {
+          final dispatch = engine.advancePhaseNow();
+          _emitDispatchAndSync(dispatch);
+          return;
+        } else {
+          err = 'Only the Host can continue.';
+        }
+        break;
       default:
         err = 'Unknown message type: ${msg.type}';
     }
@@ -284,6 +294,11 @@ class DuoTrapHostServer {
       broadcastScopedStates();
     }
     return err;
+  }
+
+  void hostContinuePhase() {
+    final dispatch = engine.advancePhaseNow();
+    _emitDispatchAndSync(dispatch);
   }
 
   String? hostRematch({required bool shufflePartners}) {

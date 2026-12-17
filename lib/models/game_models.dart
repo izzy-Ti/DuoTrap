@@ -1,5 +1,6 @@
 enum GamePhase {
   lobby('LOBBY'),
+  roleReveal('ROLE_REVEAL'),
   secretDeal('SECRET_DEAL'),
   action('ACTION'),
   roundSummary('ROUND_SUMMARY'),
@@ -27,7 +28,7 @@ enum PlayerRole {
   final String wireValue;
 
   String get displayName =>
-      this == PlayerRole.imposter ? 'Imposter' : 'Good Guy';
+      this == PlayerRole.imposter ? 'Imposter' : 'Survivor';
 
   static PlayerRole fromWire(String value) {
     return value == 'IMPOSTER' ? PlayerRole.imposter : PlayerRole.goodGuy;

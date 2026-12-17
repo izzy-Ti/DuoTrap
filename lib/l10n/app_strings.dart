@@ -124,25 +124,7 @@ class AppStrings {
   String get waitingHostStart =>
       isAm ? 'ሆስቱን ይጠብቁ...' : 'Waiting for Host...';
 
-  String teamPresetName(String id, String rawName) {
-    if (!isAm) return rawName;
-    switch (id) {
-      case 'blue':
-        return 'ሰማያዊ ቡድን';
-      case 'coral':
-        return 'ቀይ ቡድን';
-      case 'slate':
-        return 'ጥቁር ቡድን';
-      case 'mint':
-        return 'ሞገድ ቡድን';
-      case 'violet':
-        return 'ንብረት ቡድን';
-      case 'gold':
-        return 'ብርሃን ቡድን';
-      default:
-        return rawName;
-    }
-  }
+  String teamPresetName(String id, String rawName) => rawName;
 
   String teamStyleLabel(String id) {
     switch (id) {
@@ -160,21 +142,31 @@ class AppStrings {
       isAm ? 'ዙር $round/$total' : 'Round $round/$total';
   String get hpLabel => isAm ? 'የጋራ ገንዘብ' : 'Shared Money';
   String pointsLabel(int pts) => isAm ? '$pts ነጥብ' : '$pts pts';
-  String skipTimerButton(int count, int total) =>
-      isAm ? 'ጊዜ እለፍ · $count/$total' : 'Skip Timer · $count/$total';
-  String skipTimerVoted(int count, int total) =>
-      isAm ? 'ተመርጧል ✓ · $count/$total' : 'Skipped ✓ · $count/$total';
-  String get waitingAllSkip =>
-      isAm ? 'ሁሉም ሲመርጡ ያልፋል' : 'Skips when everyone taps';
+  String get hostContinue => isAm ? 'ቀጥል' : 'Continue';
+  String get waitingHostContinue =>
+      isAm ? 'ሆስቱ እስኪቀጥል ይጠብቁ...' : 'Waiting for Host to continue...';
+  String get roleRevealTap =>
+      isAm ? 'ለመቀጠል እዚህ ንካ' : 'Tap anywhere to continue';
+  String roleRevealWaiting(int count, int total) => isAm
+      ? 'ዝግጁ ($count/$total) · ሌሎችን በመጠበቅ ላይ...'
+      : 'Ready ($count/$total) · Waiting for others...';
+  String get roleImposterDesc => isAm
+      ? 'ገንዘቡን 0% አድርግ ወይም በብዙ ነጥብ አሸንፍ።'
+      : 'Drop Money to 0% or finish richest.';
+  String get roleSurvivorDesc => isAm
+      ? 'በ5ቱ ዙር ገንዘቡን አድን።'
+      : 'Keep shared Money above 0% through Round 5.';
   String roleName(PlayerRole role) {
     if (role == PlayerRole.imposter) {
       return isAm ? 'አስመሳይ' : 'Imposter';
     }
-    return isAm ? 'ጥሩ ሰው' : 'Good Guy';
+    return isAm ? 'ተርፊ' : 'Survivor';
   }
 
   String phaseLabel(GamePhase phase) {
     switch (phase) {
+      case GamePhase.roleReveal:
+        return isAm ? 'ሚና' : 'Role';
       case GamePhase.secretDeal:
         return isAm ? 'ስምምነት' : 'Deal';
       case GamePhase.action:
@@ -319,7 +311,7 @@ class AppStrings {
   String get impostersWin =>
       isAm ? 'አስመሳዮች አሸነፉ!' : 'Imposters Win!';
   String get goodGuysWin =>
-      isAm ? 'ጥሩ ሰዎች አሸነፉ!' : 'Good Guys Win!';
+      isAm ? 'ተርፊዎች አሸነፉ!' : 'Survivors Win!';
   String get impostersWere => isAm ? 'አስመሳዮቹ' : 'Imposters';
   String get betrayalRevealTitle => isAm ? 'ክህደት' : 'Betrayals';
   String get loyalBadge => isAm ? 'ታማኝ' : 'Loyal';

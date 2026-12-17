@@ -44,178 +44,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
     _pairCodeController.clear();
   }
 
-  Future<void> _openTeamEditor(TeamInfo team, AppStrings s) async {
-    final nameController = TextEditingController(text: team.name);
-    String colorId = team.colorId;
-    String iconId = team.iconId;
-
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setModalState) {
-            return AlertDialog(
-              backgroundColor: DuoTrapColors.card,
-              surfaceTintColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: const BorderSide(color: DuoTrapColors.ink, width: 1.5),
-              ),
-              title: Text(
-                s.customizeTeam,
-                style: const TextStyle(
-                  color: DuoTrapColors.ink,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      s.teamName.toUpperCase(),
-                      style: const TextStyle(
-                        color: DuoTrapColors.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.9,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextField(
-                      controller: nameController,
-                      maxLength: 18,
-                      style: const TextStyle(
-                        color: DuoTrapColors.ink,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      decoration: const InputDecoration(counterText: ''),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      s.teamShade.toUpperCase(),
-                      style: const TextStyle(
-                        color: DuoTrapColors.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.9,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: DuoTrapCatalog.teamStyles.map((style) {
-                        final selected = style.id == colorId;
-                        return GestureDetector(
-                          onTap: () => setModalState(() => colorId = style.id),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 7),
-                            decoration: BoxDecoration(
-                              color: selected ? style.color : style.tint,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: selected
-                                    ? style.color
-                                    : DuoTrapColors.border,
-                                width: 1.25,
-                              ),
-                            ),
-                            child: Text(
-                              s.teamStyleLabel(style.id),
-                              style: TextStyle(
-                                color: selected
-                                    ? Colors.white
-                                    : DuoTrapColors.ink,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      s.teamEmblem.toUpperCase(),
-                      style: const TextStyle(
-                        color: DuoTrapColors.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.9,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: DuoTrapCatalog.teamIcons.map((item) {
-                        final selected = item.id == iconId;
-                        return GestureDetector(
-                          onTap: () => setModalState(() => iconId = item.id),
-                          child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? DuoTrapColors.ink
-                                  : DuoTrapColors.inputFill,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: selected
-                                    ? DuoTrapColors.ink
-                                    : DuoTrapColors.border,
-                              ),
-                            ),
-                            child: Icon(
-                              item.icon,
-                              size: 19,
-                              color: selected ? Colors.white : DuoTrapColors.ink,
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(
-                    s.cancel,
-                    style: const TextStyle(color: DuoTrapColors.muted),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    final nextName = nameController.text.trim();
-                    widget.session.updateTeamIdentity(
-                      name: nextName.isEmpty ? team.name : nextName,
-                      colorId: colorId,
-                      iconId: iconId,
-                    );
-                    Navigator.of(ctx).pop();
-                  },
-                  child: Text(
-                    s.save,
-                    style: const TextStyle(
-                      color: DuoTrapColors.ink,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-    nameController.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(widget.language);
@@ -232,7 +60,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Flat header bar
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
               decoration: const BoxDecoration(
@@ -296,10 +123,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 children: [
                   if (widget.session.isHostMode) ...[
                     _HostQrCard(session: widget.session, strings: s),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                   ],
 
-                  // Incoming pair requests
                   if (state.incomingPairRequests.isNotEmpty) ...[
                     ...state.incomingPairRequests.map((requesterId) {
                       final requester = state.players.firstWhere(
@@ -307,7 +133,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         orElse: () => PlayerInfo(
                           playerId: requesterId,
                           name: 'Player',
-                          avatar: 'fox',
+                          avatar: 'initial',
                           pairCode: '--',
                           teamId: null,
                           connected: true,
@@ -324,7 +150,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               horizontal: 14, vertical: 10),
                           child: Row(
                             children: [
-                              PlayerAvatarBadge(avatarId: requester.avatar),
+                              PlayerAvatarBadge(name: requester.name),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
@@ -376,15 +202,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     }),
                   ],
 
-                  // My profile & pair box
                   if (me != null)
                     _MyProfileCard(
                       me: me,
                       myTeam: myTeam,
                       strings: s,
-                      onEditTeam: myTeam == null
-                          ? null
-                          : () => _openTeamEditor(myTeam, s),
                       onUnpair: myTeam == null
                           ? null
                           : () => widget.session.unpair(),
@@ -438,7 +260,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   const Divider(),
                   const SizedBox(height: 14),
 
-                  // Teams list (clean open rows, no per-item card boxes)
                   Text(
                     s.pairedTeamsTitle(
                         state.teams.length, GameConstants.minTeamsToStart),
@@ -473,7 +294,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 orElse: () => PlayerInfo(
                                   playerId: pid,
                                   name: pid,
-                                  avatar: 'fox',
+                                  avatar: 'initial',
                                   pairCode: '--',
                                   teamId: null,
                                   connected: true,
@@ -490,12 +311,31 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: Row(
                               children: [
-                                TeamEmblemChip(
-                                  team: team,
-                                  strings: s,
-                                  compact: true,
+                                Container(
+                                  width: 26,
+                                  height: 26,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: isMyTeam
+                                        ? DuoTrapColors.ink
+                                        : DuoTrapColors.inputFill,
+                                    borderRadius: BorderRadius.circular(7),
+                                  ),
+                                  child: Text(
+                                    '${i + 1}',
+                                    style: TextStyle(
+                                      color: isMyTeam
+                                          ? Colors.white
+                                          : DuoTrapColors.ink,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w900,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     names,
@@ -503,8 +343,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       color: DuoTrapColors.ink,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 ),
@@ -562,7 +402,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               child: Row(
                                 children: [
                                   PlayerAvatarBadge(
-                                    avatarId: player.avatar,
+                                    name: player.name,
                                     size: 36,
                                   ),
                                   const SizedBox(width: 10),
@@ -629,7 +469,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
               ),
             ),
 
-            // Sticky bottom action bar
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
               decoration: const BoxDecoration(
@@ -676,6 +515,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   }
 }
 
+/// Large, high-contrast QR ticket designed for reliable scanning on low-res phone cameras.
 class _HostQrCard extends StatelessWidget {
   const _HostQrCard({required this.session, required this.strings});
 
@@ -690,98 +530,92 @@ class _HostQrCard extends StatelessWidget {
     final candidates = session.ipCandidates;
 
     return SoftGameCard(
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: DuoTrapColors.border),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: DuoTrapColors.ink, width: 1.5),
             ),
             child: QrImageView(
               data: qrData,
               version: QrVersions.auto,
-              size: 92,
+              errorCorrectionLevel: QrErrorCorrectLevel.L,
+              size: 220,
               backgroundColor: Colors.white,
               eyeStyle: const QrEyeStyle(
                 eyeShape: QrEyeShape.square,
-                color: DuoTrapColors.ink,
+                color: Colors.black,
               ),
               dataModuleStyle: const QrDataModuleStyle(
                 dataModuleShape: QrDataModuleShape.square,
-                color: DuoTrapColors.ink,
+                color: Colors.black,
               ),
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings.roomPin.toUpperCase(),
-                  style: const TextStyle(
-                    color: DuoTrapColors.muted,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.0,
-                  ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '${strings.roomPin}: ',
+                style: const TextStyle(
+                  color: DuoTrapColors.muted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  pin,
-                  style: const TextStyle(
-                    color: DuoTrapColors.primary,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 3,
-                    height: 1.05,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
+              ),
+              Text(
+                pin,
+                style: const TextStyle(
+                  color: DuoTrapColors.primary,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 3,
+                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  selectedIp ?? strings.detectingIp,
-                  style: const TextStyle(
-                    color: DuoTrapColors.ink,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
+              ),
+              const SizedBox(width: 14),
+              Text(
+                selectedIp ?? strings.detectingIp,
+                style: const TextStyle(
+                  color: DuoTrapColors.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
-                if (candidates.length > 1) ...[
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: candidates.map((c) {
-                      final active = c.address == selectedIp;
-                      return GestureDetector(
-                        onTap: () => session.selectHostIp(c.address),
-                        child: Text(
-                          c.address,
-                          style: TextStyle(
-                            color: active
-                                ? DuoTrapColors.primary
-                                : DuoTrapColors.muted,
-                            fontSize: 11,
-                            fontWeight:
-                                active ? FontWeight.w800 : FontWeight.w600,
-                            decoration: active
-                                ? TextDecoration.underline
-                                : TextDecoration.none,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ],
-            ),
+              ),
+            ],
           ),
+          if (candidates.length > 1) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 10,
+              runSpacing: 4,
+              children: candidates.map((c) {
+                final active = c.address == selectedIp;
+                return GestureDetector(
+                  onTap: () => session.selectHostIp(c.address),
+                  child: Text(
+                    c.address,
+                    style: TextStyle(
+                      color:
+                          active ? DuoTrapColors.primary : DuoTrapColors.muted,
+                      fontSize: 11,
+                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                      decoration: active
+                          ? TextDecoration.underline
+                          : TextDecoration.none,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
         ],
       ),
     );
@@ -793,14 +627,12 @@ class _MyProfileCard extends StatelessWidget {
     required this.me,
     required this.myTeam,
     required this.strings,
-    required this.onEditTeam,
     required this.onUnpair,
   });
 
   final PlayerInfo me;
   final TeamInfo? myTeam;
   final AppStrings strings;
-  final VoidCallback? onEditTeam;
   final VoidCallback? onUnpair;
 
   @override
@@ -809,7 +641,7 @@ class _MyProfileCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       child: Row(
         children: [
-          PlayerAvatarBadge(avatarId: me.avatar, size: 40, inverted: true),
+          PlayerAvatarBadge(name: me.name, size: 40, inverted: true),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -837,13 +669,10 @@ class _MyProfileCard extends StatelessWidget {
             ),
           ),
           if (myTeam != null) ...[
-            GestureDetector(
-              onTap: onEditTeam,
-              child: TeamEmblemChip(
-                team: myTeam!,
-                strings: strings,
-                compact: true,
-              ),
+            TeamEmblemChip(
+              team: myTeam!,
+              strings: strings,
+              compact: true,
             ),
             const SizedBox(width: 4),
             IconButton(

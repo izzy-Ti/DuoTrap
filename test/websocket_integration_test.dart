@@ -113,8 +113,16 @@ void main() {
         () => (clients[0].latestState?.teams.length ?? 0) == 3,
       );
 
-      // Host starts game
+      // Host starts game -> opens on blank Role Reveal screen
       expect(server.hostStartGame(), isNull);
+      await clients[2].waitFor(
+        () => clients[2].latestState?.phase == GamePhase.roleReveal,
+      );
+
+      // Everyone taps Role Reveal -> transitions into Round 1 Action
+      for (var i = 0; i < 6; i++) {
+        clients[i].socket.add(WsOutboundBuilders.skipPhase());
+      }
       await clients[2].waitFor(
         () => clients[2].latestState?.phase == GamePhase.action,
       );
@@ -158,17 +166,15 @@ void main() {
       expect(rejoined.latestState!.role, oldRole);
       expect(rejoined.latestState!.phase, GamePhase.action);
 
-      // Unanimous WebSocket SKIP_PHASE advances timer once all 6 click Skip
+      // Client cannot call HOST_CONTINUE; Host calls HOST_CONTINUE -> advances cleanly
       clients[2] = rejoined;
-      for (var i = 0; i < 5; i++) {
-        clients[i].socket.add(WsOutboundBuilders.skipPhase());
-      }
-      await clients[0].waitFor(
-        () => (clients[0].latestState?.skipVotesCount ?? 0) == 5,
+      clients[2].socket.add(WsOutboundBuilders.hostContinue());
+      await clients[2].waitFor(
+        () => clients[2].messages.any((m) => m['type'] == WsMessageTypes.error),
       );
-      expect(clients[0].latestState!.phase, GamePhase.action);
+      expect(clients[2].latestState!.phase, GamePhase.action);
 
-      clients[5].socket.add(WsOutboundBuilders.skipPhase());
+      clients[0].socket.add(WsOutboundBuilders.hostContinue());
       await clients[0].waitFor(
         () => clients[0].latestState?.phase == GamePhase.roundSummary,
       );
