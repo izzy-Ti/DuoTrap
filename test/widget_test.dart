@@ -41,6 +41,11 @@ ClientGameState _sampleState({
   int round = 1,
   bool chatLocked = false,
   SecretDeal? secretDeal,
+  int skipVotesCount = 0,
+  int skipTotalCount = 6,
+  bool mySkipVoted = false,
+  RoundResultSummary? lastRoundResult,
+  TrialResultSummary? lastTrialResult,
 }) {
   const players = [
     PlayerInfo(
@@ -155,7 +160,12 @@ ClientGameState _sampleState({
       ),
     ],
     partnerLocked: true,
+    skipVotesCount: skipVotesCount,
+    skipTotalCount: skipTotalCount,
+    mySkipVoted: mySkipVoted,
     secretDeal: secretDeal,
+    lastRoundResult: lastRoundResult,
+    lastTrialResult: lastTrialResult,
     gameOverSummary: phase == GamePhase.gameOver
         ? const GameOverSummary(
             winnerFaction: 'GOOD_GUYS',
@@ -302,8 +312,10 @@ void main() {
     );
     expect(find.byType(BunkerReactorMeter), findsOneWidget);
     expect(find.byKey(const Key('match_cancel_button')), findsOneWidget);
-    expect(find.text('Heal HP'), findsOneWidget);
-    expect(find.text('Steal HP'), findsOneWidget);
+    expect(find.byKey(const Key('match_skip_button')), findsOneWidget);
+    expect(find.text('Skip Timer · 0/6'), findsOneWidget);
+    expect(find.text('Add Money'), findsOneWidget);
+    expect(find.text('Steal Money'), findsOneWidget);
     expect(find.text('Sam: Press HELP 🟢'), findsOneWidget);
 
     await tester.tap(find.text('Sam: Press HELP 🟢'));
@@ -312,6 +324,50 @@ void main() {
     for (final pill in GameConstants.quickReplies) {
       expect(find.text(pill), findsWidgets);
     }
+
+    // Round Summary & voted skip state render cleanly with no layout errors
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDuoTrapTheme(),
+        home: MatchScreen(
+          session: session,
+          state: _sampleState(
+            phase: GamePhase.roundSummary,
+            round: 2,
+            skipVotesCount: 3,
+            mySkipVoted: true,
+            lastRoundResult: const RoundResultSummary(
+              round: 2,
+              helpedCount: 2,
+              stoleCount: 1,
+              failedSyncCount: 0,
+              previousBattery: 100,
+              newBattery: 100,
+              bunkerShutDown: false,
+            ),
+          ),
+          language: AppLanguage.en,
+          onToggleLanguage: () {},
+        ),
+      ),
+    );
+    expect(find.byType(BunkerReactorMeter), findsOneWidget);
+    expect(find.text('Skipped ✓ · 3/6'), findsOneWidget);
+
+    // Trial Vote & Trial Result render cleanly
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDuoTrapTheme(),
+        home: MatchScreen(
+          session: session,
+          state: _sampleState(phase: GamePhase.trial, round: 2),
+          language: AppLanguage.en,
+          onToggleLanguage: () {},
+        ),
+      ),
+    );
+    expect(find.text('Vote Imposter'), findsOneWidget);
+    expect(find.byKey(const Key('match_skip_button')), findsOneWidget);
 
     // Round 5 Betrayal locks chat
     await tester.pumpWidget(

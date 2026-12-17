@@ -121,8 +121,8 @@ class DuoTrapSessionController extends ChangeNotifier {
       ).toWebSocketUri();
       await _connectToUri(localUri);
       return true;
-    } catch (e) {
-      _lastError = 'Failed to host game on port $port: $e';
+    } catch (_) {
+      _lastError = 'Could not start room on port $port. Close any open game and retry.';
       await leaveSession();
       return false;
     }
@@ -179,8 +179,10 @@ class DuoTrapSessionController extends ChangeNotifier {
       );
       notifyListeners();
       return true;
-    } catch (e) {
-      _lastError = 'Could not connect to host (${uri.host}:${uri.port}): $e';
+    } catch (_) {
+      if (_reconnectAttempts == 0) {
+        _lastError = 'Could not connect to host (${uri.host}). Check Wi-Fi and PIN.';
+      }
       _scheduleReconnectIfNeeded();
       notifyListeners();
       return false;
@@ -359,6 +361,10 @@ class DuoTrapSessionController extends ChangeNotifier {
 
   void submitBetrayal(BetrayalChoice choice) {
     _send(WsOutboundBuilders.finalBetrayal(choice));
+  }
+
+  void voteSkipPhase() {
+    _send(WsOutboundBuilders.skipPhase());
   }
 
   String? hostRematch({required bool shufflePartners}) {

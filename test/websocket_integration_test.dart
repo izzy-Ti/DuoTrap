@@ -158,9 +158,24 @@ void main() {
       expect(rejoined.latestState!.role, oldRole);
       expect(rejoined.latestState!.phase, GamePhase.action);
 
-      await rejoined.close();
+      // Unanimous WebSocket SKIP_PHASE advances timer once all 6 click Skip
+      clients[2] = rejoined;
+      for (var i = 0; i < 5; i++) {
+        clients[i].socket.add(WsOutboundBuilders.skipPhase());
+      }
+      await clients[0].waitFor(
+        () => (clients[0].latestState?.skipVotesCount ?? 0) == 5,
+      );
+      expect(clients[0].latestState!.phase, GamePhase.action);
+
+      clients[5].socket.add(WsOutboundBuilders.skipPhase());
+      await clients[0].waitFor(
+        () => clients[0].latestState?.phase == GamePhase.roundSummary,
+      );
+      expect(clients[0].latestState!.skipVotesCount, 0);
+
       for (var i = 0; i < clients.length; i++) {
-        if (i != 2) await clients[i].close();
+        await clients[i].close();
       }
     } finally {
       await server.stop();

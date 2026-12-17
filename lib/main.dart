@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:duotrap/l10n/app_strings.dart';
@@ -12,6 +14,33 @@ import 'package:duotrap/theme/duotrap_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Graceful fallback instead of Flutter's jarring red error box if a transient
+  // frame layout/widget issue ever occurs.
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    return Container(
+      color: DuoTrapColors.canvas,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: DuoTrapColors.card,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: DuoTrapColors.border, width: 1.5),
+        ),
+        child: const Text(
+          'Syncing view...',
+          style: TextStyle(
+            color: DuoTrapColors.muted,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  };
+
   runApp(const DuoTrapApp());
 }
 
@@ -36,6 +65,8 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
   late final PlayerIdentityService _identityService;
   late final bool _ownsSession;
   AppLanguage _language = AppLanguage.en;
+  String? _bannerNotice;
+  Timer? _bannerTimer;
 
   @override
   void initState() {
@@ -60,15 +91,24 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
     _identityService.saveLanguage(next);
   }
 
+  void _showGracefulNotice(String raw) {
+    final localized = AppStrings(_language).translateError(raw);
+    _bannerTimer?.cancel();
+    setState(() => _bannerNotice = localized);
+    _bannerTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) {
+        setState(() => _bannerNotice = null);
+      }
+    });
+  }
+
   void _onSessionChanged() {
     if (!mounted) return;
     final err = _session.lastError;
     if (err != null && _session.gameState != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _messengerKey.currentState
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(err)));
+        _showGracefulNotice(err);
         _session.clearError();
       });
     }
@@ -77,6 +117,7 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
 
   @override
   void dispose() {
+    _bannerTimer?.cancel();
     _session.removeListener(_onSessionChanged);
     if (_ownsSession) {
       _session.dispose();
@@ -137,28 +178,55 @@ class _DuoTrapAppState extends State<DuoTrapApp> {
       home: Stack(
         children: [
           _buildActiveScreen(),
-          if (isReconnecting)
+          if (isReconnecting || _bannerNotice != null)
             Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
+              bottom: 72,
+              left: 16,
+              right: 16,
               child: SafeArea(
-                bottom: false,
+                top: false,
                 child: Material(
-                  color: DuoTrapColors.coral,
-                  child: Padding(
+                  color: Colors.transparent,
+                  child: Container(
                     padding: const EdgeInsets.symmetric(
-                      vertical: 6,
-                      horizontal: 12,
+                      horizontal: 14,
+                      vertical: 10,
                     ),
-                    child: Text(
-                      s.reconnecting,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: DuoTrapColors.card,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
+                    decoration: BoxDecoration(
+                      color: DuoTrapColors.ink,
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(
+                        color: DuoTrapColors.border.withValues(alpha: 0.25),
                       ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            isReconnecting ? s.reconnecting : _bannerNotice!,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        if (!isReconnecting)
+                          GestureDetector(
+                            onTap: () {
+                              _bannerTimer?.cancel();
+                              setState(() => _bannerNotice = null);
+                            },
+                            child: const Padding(
+                              padding: EdgeInsets.only(left: 10),
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 17,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),

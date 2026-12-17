@@ -581,6 +581,9 @@ class ClientGameState {
     this.partnerLocked = false,
     this.myVoteTeamId,
     this.myBetrayalChoice,
+    this.skipVotesCount = 0,
+    this.skipTotalCount = 0,
+    this.mySkipVoted = false,
     this.secretDeal,
     this.privateNotice,
     this.lastRoundResult,
@@ -608,6 +611,9 @@ class ClientGameState {
   final bool partnerLocked;
   final String? myVoteTeamId;
   final BetrayalChoice? myBetrayalChoice;
+  final int skipVotesCount;
+  final int skipTotalCount;
+  final bool mySkipVoted;
   final SecretDeal? secretDeal;
   final String? privateNotice;
   final RoundResultSummary? lastRoundResult;
@@ -663,6 +669,9 @@ class ClientGameState {
     bool? partnerLocked,
     String? myVoteTeamId,
     BetrayalChoice? myBetrayalChoice,
+    int? skipVotesCount,
+    int? skipTotalCount,
+    bool? mySkipVoted,
     SecretDeal? secretDeal,
     bool clearSecretDeal = false,
     String? privateNotice,
@@ -691,6 +700,9 @@ class ClientGameState {
       partnerLocked: partnerLocked ?? this.partnerLocked,
       myVoteTeamId: myVoteTeamId ?? this.myVoteTeamId,
       myBetrayalChoice: myBetrayalChoice ?? this.myBetrayalChoice,
+      skipVotesCount: skipVotesCount ?? this.skipVotesCount,
+      skipTotalCount: skipTotalCount ?? this.skipTotalCount,
+      mySkipVoted: mySkipVoted ?? this.mySkipVoted,
       secretDeal: clearSecretDeal ? null : (secretDeal ?? this.secretDeal),
       privateNotice: privateNotice ?? this.privateNotice,
       lastRoundResult: lastRoundResult ?? this.lastRoundResult,
@@ -715,6 +727,8 @@ class ClientGameState {
       'timer': timer,
       'battery': battery,
       'chatLocked': chatLocked,
+      'skipVotesCount': skipVotesCount,
+      'skipTotalCount': skipTotalCount,
       'players': players.map((e) => e.toJson()).toList(),
       'teams': teams.map((e) => e.toJson()).toList(),
       'lastRoundResult': lastRoundResult?.toJson(),
@@ -734,6 +748,7 @@ class ClientGameState {
       'partnerLocked': partnerLocked,
       'myVoteTeamId': myVoteTeamId,
       'myBetrayalChoice': myBetrayalChoice?.wireValue,
+      'mySkipVoted': mySkipVoted,
       'secretDeal': secretDeal?.toJson(),
       'privateNotice': privateNotice,
     },
@@ -777,6 +792,9 @@ class ClientGameState {
       myBetrayalChoice: BetrayalChoice.fromWire(
         priv['myBetrayalChoice'] as String?,
       ),
+      skipVotesCount: (pub['skipVotesCount'] as num?)?.toInt() ?? 0,
+      skipTotalCount: (pub['skipTotalCount'] as num?)?.toInt() ?? 0,
+      mySkipVoted: priv['mySkipVoted'] as bool? ?? false,
       secretDeal: priv['secretDeal'] != null
           ? SecretDeal.fromJson(priv['secretDeal'] as Map<String, dynamic>)
           : null,

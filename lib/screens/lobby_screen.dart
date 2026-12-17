@@ -290,23 +290,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
               ),
             ),
 
-            if (widget.session.status == ConnectionStatus.reconnecting)
-              Container(
-                width: double.infinity,
-                color: DuoTrapColors.primarySoft,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Text(
-                  s.reconnecting,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: DuoTrapColors.primary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),

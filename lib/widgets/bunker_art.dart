@@ -167,7 +167,7 @@ class _DuoTrapEmblemPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Crisp segmented 10-block HP meter — flat editorial geometry with no nested icon pills.
+/// Central figurative Money Bag meter showing exact proportional shared Money level.
 class BunkerReactorMeter extends StatelessWidget {
   const BunkerReactorMeter({
     super.key,
@@ -184,54 +184,201 @@ class BunkerReactorMeter extends StatelessWidget {
   Widget build(BuildContext context) {
     final int clamped = battery.clamp(0, 100);
     final bool isDanger = clamped <= 30;
-    final Color barColor = isDanger ? DuoTrapColors.primary : DuoTrapColors.ink;
-    final int activeSegments = (clamped / 10).ceil().clamp(0, 10);
+    final Color fillColor = isDanger ? DuoTrapColors.primary : DuoTrapColors.ink;
+    final double bagHeight = compact ? 74 : 96;
+    final double bagWidth = compact ? 64 : 84;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Text(
-              label.toUpperCase(),
-              style: const TextStyle(
-                color: DuoTrapColors.muted,
-                fontWeight: FontWeight.w800,
-                fontSize: 11,
-                letterSpacing: 1.0,
-              ),
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: clamped / 100.0),
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+      builder: (context, level, _) {
+        return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: compact ? 12 : 16,
+          ),
+          decoration: BoxDecoration(
+            color: DuoTrapColors.card,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isDanger ? DuoTrapColors.primary : DuoTrapColors.border,
+              width: 1.5,
             ),
-            const Spacer(),
-            Text(
-              '$clamped%',
-              style: TextStyle(
-                color: barColor,
-                fontWeight: FontWeight.w900,
-                fontSize: compact ? 16 : 19,
-                letterSpacing: -0.5,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: compact ? 6 : 8),
-        Row(
-          children: List.generate(10, (index) {
-            final bool filled = index < activeSegments;
-            return Expanded(
-              child: Container(
-                height: compact ? 8 : 10,
-                margin: EdgeInsets.only(right: index == 9 ? 0 : 4),
-                decoration: BoxDecoration(
-                  color: filled ? barColor : DuoTrapColors.border,
-                  borderRadius: BorderRadius.circular(2.5),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: bagWidth,
+                height: bagHeight,
+                child: CustomPaint(
+                  painter: _MoneyBagPainter(
+                    level: level.clamp(0.0, 1.0),
+                    fillColor: fillColor,
+                  ),
                 ),
               ),
-            );
-          }),
-        ),
-      ],
+              const SizedBox(width: 18),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label.toUpperCase(),
+                      style: const TextStyle(
+                        color: DuoTrapColors.muted,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$clamped%',
+                      style: TextStyle(
+                        color: fillColor,
+                        fontWeight: FontWeight.w900,
+                        fontSize: compact ? 30 : 36,
+                        height: 1.05,
+                        letterSpacing: -1.0,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: 136,
+                      child: Row(
+                        children: List.generate(10, (index) {
+                          final bool filled = index < (clamped / 10).ceil();
+                          return Expanded(
+                            child: Container(
+                              height: 6,
+                              margin: EdgeInsets.only(right: index == 9 ? 0 : 3),
+                              decoration: BoxDecoration(
+                                color: filled ? fillColor : DuoTrapColors.border,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
+  }
+}
+
+class _MoneyBagPainter extends CustomPainter {
+  const _MoneyBagPainter({
+    required this.level,
+    required this.fillColor,
+  });
+
+  final double level;
+  final Color fillColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Tied top ruffle + cinched neck + round sack silhouette
+    final bagPath = Path()
+      ..moveTo(w * 0.34, h * 0.08)
+      ..lineTo(w * 0.44, h * 0.14)
+      ..lineTo(w * 0.50, h * 0.06)
+      ..lineTo(w * 0.56, h * 0.14)
+      ..lineTo(w * 0.66, h * 0.08)
+      ..lineTo(w * 0.60, h * 0.25)
+      ..cubicTo(
+        w * 0.88,
+        h * 0.38,
+        w * 0.94,
+        h * 0.72,
+        w * 0.82,
+        h * 0.88,
+      )
+      ..quadraticBezierTo(w * 0.50, h * 0.98, w * 0.18, h * 0.88)
+      ..cubicTo(
+        w * 0.06,
+        h * 0.72,
+        w * 0.12,
+        h * 0.38,
+        w * 0.40,
+        h * 0.25,
+      )
+      ..close();
+
+    // Soft interior stone background inside bag
+    canvas.drawPath(
+      bagPath,
+      Paint()..color = DuoTrapColors.inputFill,
+    );
+
+    // Clipped fill rising proportionally from sack bottom (0.95) up to neck (0.28)
+    canvas.save();
+    canvas.clipPath(bagPath);
+    final bottomY = h * 0.96;
+    final topFillLimit = h * 0.27;
+    final waterTopY = bottomY - (bottomY - topFillLimit) * level;
+    if (level > 0.005) {
+      canvas.drawRect(
+        Rect.fromLTRB(0, waterTopY, w, h),
+        Paint()..color = fillColor,
+      );
+    }
+    canvas.restore();
+
+    // Clean outline around bag
+    canvas.drawPath(
+      bagPath,
+      Paint()
+        ..color = DuoTrapColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Cinched tie cord across neck
+    canvas.drawLine(
+      Offset(w * 0.36, h * 0.255),
+      Offset(w * 0.64, h * 0.255),
+      Paint()
+        ..color = DuoTrapColors.ink
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Crisp currency emblem '$' centered on sack belly (auto-contrasts fill!)
+    final bool darkBgBehindMark = waterTopY < h * 0.62;
+    final tp = TextPainter(
+      text: TextSpan(
+        text: '\$',
+        style: TextStyle(
+          color: darkBgBehindMark ? Colors.white : DuoTrapColors.ink,
+          fontSize: h * 0.30,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(
+      canvas,
+      Offset((w - tp.width) / 2, h * 0.61 - tp.height / 2),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _MoneyBagPainter oldDelegate) {
+    return oldDelegate.level != level || oldDelegate.fillColor != fillColor;
   }
 }
 

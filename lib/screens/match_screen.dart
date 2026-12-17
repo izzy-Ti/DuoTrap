@@ -100,40 +100,34 @@ class MatchScreen extends StatelessWidget {
               onCancelOrLeave: () => _confirmCancelOrLeave(context, s),
             ),
 
-            if (session.status == ConnectionStatus.reconnecting)
-              Container(
-                width: double.infinity,
-                color: DuoTrapColors.primarySoft,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                child: Text(
-                  s.reconnecting,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: DuoTrapColors.primary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-
             if (state.privateNotice != null)
               Container(
                 width: double.infinity,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                decoration: const BoxDecoration(
-                  color: DuoTrapColors.primarySoft,
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: state.privateNotice!.contains('EXPOSED') ||
+                          state.privateNotice!.contains('WRONGFULLY')
+                      ? DuoTrapColors.primarySoft
+                      : DuoTrapColors.inputFill,
                   border: Border(
-                    bottom:
-                        BorderSide(color: DuoTrapColors.primary, width: 1),
+                    bottom: BorderSide(
+                      color: state.privateNotice!.contains('EXPOSED') ||
+                              state.privateNotice!.contains('WRONGFULLY')
+                          ? DuoTrapColors.primary
+                          : DuoTrapColors.border,
+                      width: 1,
+                    ),
                   ),
                 ),
                 child: Text(
                   s.translateNotice(state.privateNotice!),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: DuoTrapColors.primary,
+                  style: TextStyle(
+                    color: state.privateNotice!.contains('EXPOSED') ||
+                            state.privateNotice!.contains('WRONGFULLY')
+                        ? DuoTrapColors.primary
+                        : DuoTrapColors.ink,
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
@@ -167,6 +161,72 @@ class MatchScreen extends StatelessWidget {
               },
             ),
 
+            // Unanimous round timer skip bar available in every active phase
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              decoration: const BoxDecoration(
+                color: DuoTrapColors.canvas,
+                border: Border(
+                  top: BorderSide(color: DuoTrapColors.border, width: 1),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.waitingAllSkip,
+                      style: const TextStyle(
+                        color: DuoTrapColors.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  GestureDetector(
+                    key: const Key('match_skip_button'),
+                    onTap: state.mySkipVoted
+                        ? null
+                        : () {
+                            HapticFeedback.selectionClick();
+                            session.voteSkipPhase();
+                          },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 13, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: state.mySkipVoted
+                            ? DuoTrapColors.ink
+                            : DuoTrapColors.card,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(
+                          color: state.mySkipVoted
+                              ? DuoTrapColors.ink
+                              : DuoTrapColors.ink,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Text(
+                        state.mySkipVoted
+                            ? s.skipTimerVoted(
+                                state.skipVotesCount, state.skipTotalCount)
+                            : s.skipTimerButton(
+                                state.skipVotesCount, state.skipTotalCount),
+                        style: TextStyle(
+                          color: state.mySkipVoted
+                              ? Colors.white
+                              : DuoTrapColors.ink,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
             PartnerChatDrawer(
               myPlayerId: state.myPlayerId,
               partnerName: partnerName,
@@ -197,8 +257,14 @@ class _SecretDealBriefingView extends StatelessWidget {
     final hasDeal = deal != null && deal.roundIssued == state.round;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
       children: [
+        BunkerReactorMeter(
+          battery: state.battery,
+          label: s.hpLabel,
+          compact: true,
+        ),
+        const SizedBox(height: 16),
         if (hasDeal) ...[
           SoftGameCard(
             color: DuoTrapColors.primarySoft,
@@ -288,8 +354,14 @@ class _ActionPhaseView extends StatelessWidget {
     final partnerName = state.partner?.name ?? 'Partner';
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
       children: [
+        BunkerReactorMeter(
+          battery: state.battery,
+          label: s.hpLabel,
+          compact: true,
+        ),
+        const SizedBox(height: 14),
         if (hasActiveDeal) ...[
           Container(
             padding: const EdgeInsets.all(12),
@@ -525,8 +597,14 @@ class _RoundSummaryView extends StatelessWidget {
     if (result == null) return const SizedBox.shrink();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       children: [
+        BunkerReactorMeter(
+          battery: state.battery,
+          label: s.hpLabel,
+          compact: true,
+        ),
+        const SizedBox(height: 16),
         Text(
           s.roundResultsTitle(result.round),
           style: const TextStyle(
@@ -538,28 +616,26 @@ class _RoundSummaryView extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         const Divider(),
-        IntrinsicHeight(
-          child: Row(
-            children: [
-              _SummaryStatCell(
-                label: s.helpedLabel,
-                value: '${result.helpedCount}',
-                accent: DuoTrapColors.ink,
-              ),
-              const VerticalDivider(),
-              _SummaryStatCell(
-                label: s.stoleLabel,
-                value: '${result.stoleCount}',
-                accent: DuoTrapColors.primary,
-              ),
-              const VerticalDivider(),
-              _SummaryStatCell(
-                label: s.missedLabel,
-                value: '${result.failedSyncCount}',
-                accent: DuoTrapColors.muted,
-              ),
-            ],
-          ),
+        Row(
+          children: [
+            _SummaryStatCell(
+              label: s.helpedLabel,
+              value: '${result.helpedCount}',
+              accent: DuoTrapColors.ink,
+            ),
+            Container(width: 1, height: 42, color: DuoTrapColors.border),
+            _SummaryStatCell(
+              label: s.stoleLabel,
+              value: '${result.stoleCount}',
+              accent: DuoTrapColors.primary,
+            ),
+            Container(width: 1, height: 42, color: DuoTrapColors.border),
+            _SummaryStatCell(
+              label: s.missedLabel,
+              value: '${result.failedSyncCount}',
+              accent: DuoTrapColors.muted,
+            ),
+          ],
         ),
         const Divider(),
         const SizedBox(height: 18),
@@ -664,8 +740,14 @@ class _TrialVoteView extends StatelessWidget {
     final s = strings;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
       children: [
+        BunkerReactorMeter(
+          battery: state.battery,
+          label: s.hpLabel,
+          compact: true,
+        ),
+        const SizedBox(height: 14),
         Text(
           s.trialTitle,
           style: const TextStyle(
@@ -783,8 +865,14 @@ class _TrialResultView extends StatelessWidget {
     final isImposterCaught = res.wasImposter == true;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
+        BunkerReactorMeter(
+          battery: state.battery,
+          label: s.hpLabel,
+          compact: true,
+        ),
+        const SizedBox(height: 14),
         SoftGameCard(
           color: isImposterCaught
               ? DuoTrapColors.inputFill
@@ -853,8 +941,14 @@ class _BetrayalPhaseView extends StatelessWidget {
     final partnerName = state.partner?.name ?? 'Partner';
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 24),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
       children: [
+        BunkerReactorMeter(
+          battery: state.battery,
+          label: s.hpLabel,
+          compact: true,
+        ),
+        const SizedBox(height: 14),
         Text(
           s.finalChoiceTitle,
           style: const TextStyle(

@@ -10,7 +10,7 @@ enum AppLanguage {
 }
 
 /// Complete English (`en`) and native Amharic (`am`, Ethiopic script)
-/// localization with concise copy and universal `HP` terminology.
+/// localization with concise copy and Money pool terminology.
 class AppStrings {
   const AppStrings(this.lang);
 
@@ -40,7 +40,7 @@ class AppStrings {
   // Home Screen
   String get homePill => isAm ? 'ያለ ኢንተርኔት • 2v2' : 'Offline • Teams of 2';
   String get homeHeadline =>
-      isAm ? 'HP አድን። ጓደኛህን እመን።' : 'Save the HP. Outsmart the room.';
+      isAm ? 'ገንዘቡን አድን። ጓደኛህን እመን።' : 'Save the Money. Outsmart the room.';
   String get hostGame => isAm ? 'ጨዋታ ክፈት' : 'Host Game';
   String get joinGame => isAm ? 'ጨዋታ ግባ' : 'Join Game';
 
@@ -158,8 +158,14 @@ class AppStrings {
   // Match HUD & Roles
   String roundHeader(int round, int total) =>
       isAm ? 'ዙር $round/$total' : 'Round $round/$total';
-  String get hpLabel => 'HP';
+  String get hpLabel => isAm ? 'የጋራ ገንዘብ' : 'Shared Money';
   String pointsLabel(int pts) => isAm ? '$pts ነጥብ' : '$pts pts';
+  String skipTimerButton(int count, int total) =>
+      isAm ? 'ጊዜ እለፍ · $count/$total' : 'Skip Timer · $count/$total';
+  String skipTimerVoted(int count, int total) =>
+      isAm ? 'ተመርጧል ✓ · $count/$total' : 'Skipped ✓ · $count/$total';
+  String get waitingAllSkip =>
+      isAm ? 'ሁሉም ሲመርጡ ያልፋል' : 'Skips when everyone taps';
   String roleName(PlayerRole role) {
     if (role == PlayerRole.imposter) {
       return isAm ? 'አስመሳይ' : 'Imposter';
@@ -207,7 +213,7 @@ class AppStrings {
         final target = deal.targetTeamName ?? 'ሌላ ቡድን';
         return '$target በችሎቱ እንዲጋለጥ አድርጉ — +${GameConstants.frameTeamDealBonus} ነጥብ!';
       case SecretDealType.doubleStakes:
-        return 'እጥፍ: በዚህ ዙር 2x ነጥብ እና 2x HP ለውጥ!';
+        return 'እጥፍ: በዚህ ዙር 2x ነጥብ እና 2x ገንዘብ ለውጥ!';
     }
   }
 
@@ -218,12 +224,12 @@ class AppStrings {
   String actionInstruction(String partnerName) => isAm
       ? 'ከ$partnerName ጋር አንድ አይነት ምረጥ'
       : 'Match $partnerName\'s move';
-  String get helpTitle => isAm ? 'HP ጨምር' : 'Heal HP';
+  String get helpTitle => isAm ? 'ገንዘብ ጨምር' : 'Add Money';
   String helpReward(int hp, int pts) =>
-      isAm ? '+$hp% HP • +$pts ነጥብ' : '+$hp% HP • +$pts pts';
-  String get stealTitle => isAm ? 'HP ስረቅ' : 'Steal HP';
+      isAm ? '+$hp% ገንዘብ • +$pts ነጥብ' : '+$hp% Money • +$pts pts';
+  String get stealTitle => isAm ? 'ገንዘብ ስረቅ' : 'Steal Money';
   String stealReward(int hp, int pts) =>
-      isAm ? '$hp% HP • +$pts ነጥብ' : '$hp% HP • +$pts pts';
+      isAm ? '$hp% ገንዘብ • +$pts ነጥብ' : '$hp% Money • +$pts pts';
   String lockedConfirmation(String choiceLabel, String partnerName) => isAm
       ? 'ተመርጧል: $choiceLabel'
       : 'Locked: $choiceLabel';
@@ -231,15 +237,15 @@ class AppStrings {
   // Round Summary
   String roundResultsTitle(int round) =>
       isAm ? 'ዙር $round ውጤት' : 'Round $round Result';
-  String get helpedLabel => isAm ? 'ረዱ' : 'Healed';
+  String get helpedLabel => isAm ? 'ጨመሩ' : 'Added';
   String get stoleLabel => isAm ? 'ሰረቁ' : 'Stole';
   String get missedLabel => isAm ? 'ተለያዩ' : 'Missed';
   String failedSyncBanner(int n) =>
       isAm ? '$n ቡድን አልተስማማም!' : '$n failed to match!';
   String get hpZeroAlert =>
-      isAm ? 'HP 0% ገባ — አስመሳዮች አሸነፉ!' : 'HP hit 0% — Imposters win!';
+      isAm ? 'ገንዘቡ 0% ደረሰ — አስመሳዮች አሸነፉ!' : 'Money hit 0% — Imposters win!';
   String hpUpdateLine(int drain, int prev, int next) => isAm
-      ? 'ከ-$drain% በኋላ: $prev% → $next%'
+      ? 'ከ-$drain% ቅነሳ በኋላ: $prev% → $next%'
       : 'After -$drain%: $prev% → $next%';
 
   // Trial & Vote
@@ -325,12 +331,32 @@ class AppStrings {
   String translateWinReason(GameOverSummary summary) {
     if (!isAm) return summary.winReason;
     if (summary.winReason.contains('0%')) {
-      return 'HP 0% ገባ — አስመሳዮች አሸነፉ!';
+      return 'ገንዘቡ 0% ደረሰ — አስመሳዮች አሸነፉ!';
     }
     if (summary.winnerFaction == 'IMPOSTERS') {
       return 'አስመሳይ በከፍተኛ ነጥብ አሸነፈ!';
     }
-    return 'HP በ5ቱ ዙር ተረፈ!';
+    return 'ገንዘቡ በ5ቱ ዙር ተረፈ!';
+  }
+
+  String translateError(String raw) {
+    final lower = raw.toLowerCase();
+    if (lower.contains('own team')) {
+      return isAm ? 'በራስህ ቡድን ላይ መምረጥ አትችልም።' : 'Pick another team — not your own.';
+    }
+    if (lower.contains('not active') || lower.contains('phase')) {
+      return isAm ? 'ዙሩ ቀድሞ አልፏል።' : 'That step just moved forward.';
+    }
+    if (lower.contains('chat is locked')) {
+      return isAm ? 'በዙር 5 ቻት ተቆልፏል።' : 'Partner chat is locked for Round 5.';
+    }
+    if (lower.contains('not connected') || lower.contains('socket')) {
+      return isAm ? 'ግንኙነቱን በማደስ ላይ...' : 'Refreshing connection...';
+    }
+    if (lower.contains('pin')) {
+      return invalidIpPin;
+    }
+    return isAm ? 'እባክህ እንደገና ሞክር።' : raw;
   }
 
   String? translatePlayerTitle(String? title) {
@@ -354,14 +380,14 @@ class AppStrings {
   List<String> get howToPlayBullets => isAm
       ? const [
           '1. 2-ሰው ቡድን ሁኑ። አንድ ቡድን አስመሳይ ነው።',
-          '2. ከጓደኛህ ጋር አንድ አይነት (HP ጨምር / ስረቅ) ምረጥ።',
-          '3. በዙር -20% HP ይቀንሳል። 0% ከገባ አስመሳዮች ያሸንፋሉ።',
+          '2. ከጓደኛህ ጋር አንድ አይነት (ገንዘብ ጨምር / ስረቅ) ምረጥ።',
+          '3. በዙር -20% ገንዘብ ይቀንሳል። 0% ከደረሰ አስመሳዮች ያሸንፋሉ።',
           '4. በዙር 5 ቻት ይዘጋል — ታማኝ ሁን ወይም ክዳ!',
         ]
       : const [
           '1. Pair into Teams of 2. One team is secretly the Imposters.',
-          '2. Match your partner\'s move: Heal HP (+15% HP, +10 pts) or Steal (-10% HP, +35 pts).',
-          '3. HP drops -20% every round. At 0%, Imposters win immediately.',
+          '2. Match your partner\'s move: Add Money (+15% Money, +10 pts) or Steal (-10% Money, +35 pts).',
+          '3. Shared Money drops -20% every round. At 0%, Imposters win immediately.',
           '4. In Round 5 chat locks — Stay Loyal (+25 pts) or Betray (steal 50%)!',
         ];
 }
