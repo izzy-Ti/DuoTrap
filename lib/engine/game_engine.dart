@@ -101,6 +101,7 @@ class DuoTrapEngine {
   String? _originalImposterTeamId;
   String? _currentImposterTeamId;
   bool _convertedTeamHappened = false;
+  bool _roleRevealBeforeSecretDeal = false;
 
   int _wiretapRound = 2;
   String? _wiretapHolderTeamId;
@@ -368,6 +369,7 @@ class DuoTrapEngine {
     _lastTrialResult = null;
     _gameOverSummary = null;
     _convertedTeamHappened = false;
+    _roleRevealBeforeSecretDeal = false;
     _wiretapRound = 2 + _random.nextInt(3); // random round 2, 3, or 4
     _wiretapHolderTeamId = null;
     _wiretapUsed = false;
@@ -621,6 +623,10 @@ class DuoTrapEngine {
       case GamePhase.gameOver:
         return const EngineDispatch();
       case GamePhase.roleReveal:
+        if (_roleRevealBeforeSecretDeal) {
+          _roleRevealBeforeSecretDeal = false;
+          return _beginRoundWithSecretDeals(_round);
+        }
         _phase = GamePhase.action;
         _timer = 0;
         return const EngineDispatch();
@@ -989,6 +995,16 @@ class DuoTrapEngine {
   }
 
   EngineDispatch _advanceFromTrialResult() {
+    if (_lastTrialResult?.wasImposter == true) {
+      for (final p in _players.values) {
+        p.privateNotice = null;
+      }
+      _round++;
+      _roleRevealBeforeSecretDeal = true;
+      _phase = GamePhase.roleReveal;
+      _timer = 0;
+      return const EngineDispatch();
+    }
     return _beginRoundWithSecretDeals(_round + 1);
   }
 
