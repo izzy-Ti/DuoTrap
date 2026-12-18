@@ -301,6 +301,46 @@ class SecretDeal {
   );
 }
 
+class WiretapLeak {
+  const WiretapLeak({
+    required this.targetTeamId,
+    required this.targetTeamName,
+    required this.factRound,
+    required this.factType,
+    this.leakedMove,
+    this.chatSender,
+    this.chatText,
+  });
+
+  final String targetTeamId;
+  final String targetTeamName;
+  final int factRound;
+  final String factType; // 'MOVE' | 'CHAT'
+  final String? leakedMove;
+  final String? chatSender;
+  final String? chatText;
+
+  Map<String, dynamic> toJson() => {
+    'targetTeamId': targetTeamId,
+    'targetTeamName': targetTeamName,
+    'factRound': factRound,
+    'factType': factType,
+    'leakedMove': leakedMove,
+    'chatSender': chatSender,
+    'chatText': chatText,
+  };
+
+  factory WiretapLeak.fromJson(Map<String, dynamic> json) => WiretapLeak(
+    targetTeamId: json['targetTeamId'] as String? ?? '',
+    targetTeamName: json['targetTeamName'] as String? ?? 'Team',
+    factRound: (json['factRound'] as num?)?.toInt() ?? 1,
+    factType: json['factType'] as String? ?? 'MOVE',
+    leakedMove: json['leakedMove'] as String?,
+    chatSender: json['chatSender'] as String?,
+    chatText: json['chatText'] as String?,
+  );
+}
+
 class RoundResultSummary {
   const RoundResultSummary({
     required this.round,
@@ -585,6 +625,8 @@ class ClientGameState {
     this.skipVotesCount = 0,
     this.skipTotalCount = 0,
     this.mySkipVoted = false,
+    this.wiretapAvailable = false,
+    this.wiretapLeak,
     this.secretDeal,
     this.privateNotice,
     this.lastRoundResult,
@@ -615,6 +657,8 @@ class ClientGameState {
   final int skipVotesCount;
   final int skipTotalCount;
   final bool mySkipVoted;
+  final bool wiretapAvailable;
+  final WiretapLeak? wiretapLeak;
   final SecretDeal? secretDeal;
   final String? privateNotice;
   final RoundResultSummary? lastRoundResult;
@@ -673,6 +717,8 @@ class ClientGameState {
     int? skipVotesCount,
     int? skipTotalCount,
     bool? mySkipVoted,
+    bool? wiretapAvailable,
+    WiretapLeak? wiretapLeak,
     SecretDeal? secretDeal,
     bool clearSecretDeal = false,
     String? privateNotice,
@@ -704,6 +750,8 @@ class ClientGameState {
       skipVotesCount: skipVotesCount ?? this.skipVotesCount,
       skipTotalCount: skipTotalCount ?? this.skipTotalCount,
       mySkipVoted: mySkipVoted ?? this.mySkipVoted,
+      wiretapAvailable: wiretapAvailable ?? this.wiretapAvailable,
+      wiretapLeak: wiretapLeak ?? this.wiretapLeak,
       secretDeal: clearSecretDeal ? null : (secretDeal ?? this.secretDeal),
       privateNotice: privateNotice ?? this.privateNotice,
       lastRoundResult: lastRoundResult ?? this.lastRoundResult,
@@ -750,6 +798,8 @@ class ClientGameState {
       'myVoteTeamId': myVoteTeamId,
       'myBetrayalChoice': myBetrayalChoice?.wireValue,
       'mySkipVoted': mySkipVoted,
+      'wiretapAvailable': wiretapAvailable,
+      'wiretapLeak': wiretapLeak?.toJson(),
       'secretDeal': secretDeal?.toJson(),
       'privateNotice': privateNotice,
     },
@@ -796,6 +846,10 @@ class ClientGameState {
       skipVotesCount: (pub['skipVotesCount'] as num?)?.toInt() ?? 0,
       skipTotalCount: (pub['skipTotalCount'] as num?)?.toInt() ?? 0,
       mySkipVoted: priv['mySkipVoted'] as bool? ?? false,
+      wiretapAvailable: priv['wiretapAvailable'] as bool? ?? false,
+      wiretapLeak: priv['wiretapLeak'] != null
+          ? WiretapLeak.fromJson(priv['wiretapLeak'] as Map<String, dynamic>)
+          : null,
       secretDeal: priv['secretDeal'] != null
           ? SecretDeal.fromJson(priv['secretDeal'] as Map<String, dynamic>)
           : null,

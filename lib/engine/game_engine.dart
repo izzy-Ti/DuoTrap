@@ -51,6 +51,7 @@ class EngineTeamRecord {
   final List<String> playerIds;
   final List<PartnerMessage> chatHistory = [];
   SecretDeal? activeDeal;
+  String? lastRoundMove;
   final Set<int> stoleSyncedRounds = {};
 }
 
@@ -100,6 +101,11 @@ class DuoTrapEngine {
   String? _originalImposterTeamId;
   String? _currentImposterTeamId;
   bool _convertedTeamHappened = false;
+
+  int _wiretapRound = 2;
+  String? _wiretapHolderTeamId;
+  bool _wiretapUsed = false;
+  WiretapLeak? _wiretapLeak;
 
   RoundResultSummary? _lastRoundResult;
   TrialResultSummary? _lastTrialResult;
@@ -362,6 +368,10 @@ class DuoTrapEngine {
     _lastTrialResult = null;
     _gameOverSummary = null;
     _convertedTeamHappened = false;
+    _wiretapRound = 2 + _random.nextInt(3); // random round 2, 3, or 4
+    _wiretapHolderTeamId = null;
+    _wiretapUsed = false;
+    _wiretapLeak = null;
 
     for (final player in _players.values) {
       player.wallet = 0;
@@ -377,6 +387,7 @@ class DuoTrapEngine {
 
     for (final team in _teams.values) {
       team.activeDeal = null;
+      team.lastRoundMove = null;
       team.stoleSyncedRounds.clear();
       team.chatHistory.clear();
     }
@@ -543,6 +554,62 @@ class DuoTrapEngine {
     _timer = 0;
   }
 
+  String? useWiretap({
+    required String playerId,
+    required String targetTeamId,
+  }) {
+    if (_phase == GamePhase.lobby ||
+        _phase == GamePhase.gameOver ||
+        _phase == GamePhase.roleReveal) {
+      return 'Wiretap is not available right now.';
+    }
+    final player = _players[playerId];
+    if (player == null || player.teamId == null) {
+      return 'Only paired players can use Wiretap.';
+    }
+    if (player.teamId != _wiretapHolderTeamId || _round < _wiretapRound) {
+      return 'Your team does not have Spy Power.';
+    }
+    if (_wiretapUsed) {
+      return 'Spy Power was already used this match.';
+    }
+    if (targetTeamId == player.teamId) {
+      return 'Pick a different team to wiretap.';
+    }
+    final targetTeam = _teams[targetTeamId];
+    if (targetTeam == null) {
+      return 'Selected team does not exist.';
+    }
+
+    final hasChat = targetTeam.chatHistory.isNotEmpty;
+    final hasMove = targetTeam.lastRoundMove != null;
+    final showChat = hasChat && (!hasMove || _random.nextBool());
+
+    if (showChat) {
+      final msg =
+          targetTeam.chatHistory[_random.nextInt(targetTeam.chatHistory.length)];
+      _wiretapLeak = WiretapLeak(
+        targetTeamId: targetTeam.teamId,
+        targetTeamName: targetTeam.name,
+        factRound: max(1, _round - 1),
+        factType: 'CHAT',
+        chatSender: msg.senderName,
+        chatText: msg.text,
+      );
+    } else {
+      _wiretapLeak = WiretapLeak(
+        targetTeamId: targetTeam.teamId,
+        targetTeamName: targetTeam.name,
+        factRound: max(1, _round - 1),
+        factType: 'MOVE',
+        leakedMove: targetTeam.lastRoundMove ?? 'NO_SYNC',
+      );
+    }
+
+    _wiretapUsed = true;
+    return null;
+  }
+
   /// Timers are disabled; rounds advance when all players lock in or Host continues.
   EngineDispatch tickSecond() => const EngineDispatch();
 
@@ -597,6 +664,7 @@ class DuoTrapEngine {
       if (cA != null && cA == cB) {
         if (cA == ActionChoice.help) {
           helpedCount++;
+          team.lastRoundMove = 'HELP';
           teamBatteryDelta += GameConstants.helpBatteryDelta * multiplier;
           final pts = GameConstants.helpPointsPerPlayer * multiplier;
           pA.wallet += pts;
@@ -605,6 +673,7 @@ class DuoTrapEngine {
           pB.helpedSyncCount++;
         } else {
           stoleCount++;
+          team.lastRoundMove = 'STEAL';
           teamBatteryDelta += GameConstants.stealBatteryDelta * multiplier;
           final pts = GameConstants.stealPointsPerPlayer * multiplier;
           pA.wallet += pts;
@@ -621,6 +690,7 @@ class DuoTrapEngine {
         }
       } else {
         failedSyncCount++;
+        team.lastRoundMove = 'NO_SYNC';
         if (isDoubleStakes) {
           team.activeDeal = team.activeDeal!.copyWith(
             resolved: true,
@@ -701,6 +771,11 @@ class DuoTrapEngine {
 
   EngineDispatch _beginRoundWithSecretDeals(int nextRound) {
     _round = nextRound;
+    if (nextRound == _wiretapRound &&
+        _wiretapHolderTeamId == null &&
+        _teamOrder.isNotEmpty) {
+      _wiretapHolderTeamId = _teamOrder[_random.nextInt(_teamOrder.length)];
+    }
     for (final team in _teams.values) {
       team.activeDeal = null;
     }
@@ -1214,6 +1289,16 @@ class DuoTrapEngine {
     final skipVotesCount = activePlayers
         .where((p) => _skipVotes.contains(p.playerId))
         .length;
+    final isWiretapHolder =
+        target.teamId != null &&
+        target.teamId == _wiretapHolderTeamId &&
+        _round >= _wiretapRound;
+    final wiretapAvailable =
+        isWiretapHolder &&
+        !_wiretapUsed &&
+        _phase != GamePhase.lobby &&
+        _phase != GamePhase.gameOver &&
+        _phase != GamePhase.roleReveal;
 
     return ClientGameState(
       matchId: _matchId,
@@ -1245,6 +1330,8 @@ class DuoTrapEngine {
       skipVotesCount: skipVotesCount,
       skipTotalCount: activePlayers.length,
       mySkipVoted: _skipVotes.contains(playerId),
+      wiretapAvailable: wiretapAvailable,
+      wiretapLeak: isWiretapHolder ? _wiretapLeak : null,
       secretDeal: myTeam?.activeDeal,
       privateNotice: target.privateNotice,
       lastRoundResult: _lastRoundResult,

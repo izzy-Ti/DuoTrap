@@ -44,6 +44,8 @@ ClientGameState _sampleState({
   int skipVotesCount = 0,
   int skipTotalCount = 6,
   bool mySkipVoted = false,
+  bool wiretapAvailable = false,
+  WiretapLeak? wiretapLeak,
   RoundResultSummary? lastRoundResult,
   TrialResultSummary? lastTrialResult,
 }) {
@@ -120,14 +122,14 @@ ClientGameState _sampleState({
     ),
     TeamInfo(
       teamId: 'team_2',
-      name: 'Team Coral',
+      name: 'Kai & Mia',
       colorId: 'coral',
       iconId: 'shield',
       playerIds: ['p2', 'p3'],
     ),
     TeamInfo(
       teamId: 'team_3',
-      name: 'Team Mint',
+      name: 'Leo & Zoe',
       colorId: 'mint',
       iconId: 'moon',
       playerIds: ['p4', 'p5'],
@@ -163,6 +165,8 @@ ClientGameState _sampleState({
     skipVotesCount: skipVotesCount,
     skipTotalCount: skipTotalCount,
     mySkipVoted: mySkipVoted,
+    wiretapAvailable: wiretapAvailable,
+    wiretapLeak: wiretapLeak,
     secretDeal: secretDeal,
     lastRoundResult: lastRoundResult,
     lastTrialResult: lastTrialResult,
@@ -384,6 +388,55 @@ void main() {
     );
     expect(find.text('Vote Imposter'), findsOneWidget);
     expect(find.text('Alex & Sam'), findsOneWidget);
+
+    // Wiretap Spy Power opens team picker and leaked chat card renders cleanly
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDuoTrapTheme(),
+        home: MatchScreen(
+          session: session,
+          state: _sampleState(
+            phase: GamePhase.action,
+            round: 2,
+            wiretapAvailable: true,
+          ),
+          language: AppLanguage.en,
+          onToggleLanguage: () {},
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('wiretap_open_button')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('wiretap_open_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Wiretap a Team'), findsOneWidget);
+    expect(find.text('Kai & Mia'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDuoTrapTheme(),
+        home: MatchScreen(
+          session: session,
+          state: _sampleState(
+            phase: GamePhase.trial,
+            round: 2,
+            wiretapLeak: const WiretapLeak(
+              targetTeamId: 'team_2',
+              targetTeamName: 'Kai & Mia',
+              factRound: 1,
+              factType: 'CHAT',
+              chatSender: 'Kai',
+              chatText: 'Press STEAL 🔴',
+            ),
+          ),
+          language: AppLanguage.en,
+          onToggleLanguage: () {},
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('wiretap_leak_card')), findsOneWidget);
+    expect(find.text('Kai: Press STEAL 🔴'), findsOneWidget);
 
     // Round 5 Betrayal locks chat
     await tester.pumpWidget(

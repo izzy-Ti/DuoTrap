@@ -376,6 +376,10 @@ class DuoTrapSessionController extends ChangeNotifier {
     _send(WsOutboundBuilders.hostContinue());
   }
 
+  void useWiretap(String targetTeamId) {
+    _send(WsOutboundBuilders.useWiretap(targetTeamId));
+  }
+
   String? hostRematch({required bool shufflePartners}) {
     final server = _hostServer;
     if (_isHostMode && server != null) {
