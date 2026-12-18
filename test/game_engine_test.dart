@@ -279,6 +279,14 @@ void main() {
         }
       }
       expect(newImposterTeams, 1);
+
+      // Continuing from Trial Result after exposing Imposter shows Role Reveal again
+      engine.advancePhaseNow();
+      expect(engine.phase, GamePhase.roleReveal);
+      expect(engine.round, 3);
+      engine.advancePhaseNow();
+      expect(engine.phase, GamePhase.secretDeal);
+      expect(engine.round, 3);
     });
 
     test('runs full 5 rounds, locks chat in Round 5, resolves Partner Betrayal, and rematches', () {
